@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BrickBell 스토리보드</title>
+<meta name="claude:search" content="BrickBell(브릭벨) 레고 팬 앱의 화면 스토리보드. 스케치북 종이 위에 12개 장면을 번호 순서대로 휴대폰 화면 시안과 손글씨 메모로 배치했다. 홈, 카탈로그, 세트 상세, 가격 그래프, 단종 캘린더, 관심 세트, 진열장 매칭, 정품 체크, 게시판, 모자이크 메이커, 설명서 PDF, 로그인 화면. UI 시안, 와이어프레임, 화면 흐름도.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;800&family=Noto+Sans+KR:wght@400;500;700;800&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a planner's working storyboard, pinned to a desk
+   IDEA a sketchbook storyboard: numbered panels, phone screens taped in, pen notes in the margins
+   PICTURE twelve phone screens of the real BrickBell UI, in flow order, each with a handwritten note
+   COLOUR paper #f3efe6 ground, BrickBell green #1e8e4e and orange #ff7a1a inside screens, blue pen #2346a8 for notes
+   TYPE Outfit + Noto Sans KR inside screens, Nanum Pen Script for annotations
+   LAYOUT laptop: 3-4 panels per row; 720px: 2; phone: 1 panel per row, notes under each screen */
+:root{color-scheme:light;--paper:#f3efe6;--paper2:#ebe5d8;--ink:#15171c;--mute:#6b6f76;--line:#e4e1da;--g:#1e8e4e;--g2:#e7f3ec;--o:#ff7a1a;--o2:#fff0e4;--sky:#2f80ed;--pen:#2346a8;--card:#ffffff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font:15px/1.5 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;background-image:linear-gradient(rgba(35,70,168,.06) 1px,transparent 1px);background-size:100% 28px}
+.band{padding:clamp(24px,4vw,56px) max(4vw,16px)}
+.wrap{max-width:1320px;margin:0 auto}
+.head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end;border-bottom:2px solid var(--ink);padding-bottom:16px}
+.head h1{font:800 clamp(30px,4vw,46px)/1.08 "Noto Sans KR",sans-serif;letter-spacing:-.02em;margin:6px 0 8px;text-wrap:balance}
+.head p{margin:0;color:var(--mute);max-width:44em}
+.logo{display:flex;align-items:center;gap:10px;font:800 22px "Outfit",sans-serif;letter-spacing:-.02em}
+.logo svg{width:34px;height:34px}
+.meta{font:22px/1.2 "Nanum Pen Script",cursive;color:var(--pen);text-align:right;white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin:14px 0 0;font-size:13.5px;color:var(--mute)}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:34px 26px;margin-top:30px}
+.panel{position:relative}
+.pn{display:flex;align-items:baseline;gap:8px;margin:0 0 8px}
+.pn b{font:800 26px "Outfit",sans-serif;color:var(--ink)}
+.pn span{font-weight:700;font-size:15px}
+.pn em{font-style:normal;color:var(--mute);font-size:13px;margin-left:auto}
+.phone{position:relative;background:var(--card);border:2px solid var(--ink);border-radius:30px;padding:10px 10px 0;height:560px;overflow:hidden;box-shadow:4px 5px 0 rgba(21,23,28,.12)}
+.panel:nth-child(3n+1) .phone{transform:rotate(-.6deg)}
+.panel:nth-child(3n+2) .phone{transform:rotate(.4deg)}
+.tape{position:absolute;top:30px;left:50%;width:84px;height:22px;margin-left:-42px;background:rgba(255,232,160,.75);transform:rotate(-3deg);z-index:2;box-shadow:0 1px 0 rgba(0,0,0,.05)}
+.sb{display:flex;justify-content:space-between;font:600 11px "Outfit",sans-serif;padding:2px 10px 6px;color:var(--ink)}
+.scr{height:calc(100% - 26px);display:flex;flex-direction:column;font-size:13px;line-height:1.42}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 6px 8px}
+.top h3{margin:0;font-size:17px;font-weight:800;letter-spacing:-.01em}
+.top .ic{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);font-size:14px;color:var(--mute)}
+.body{flex:1;overflow:hidden;padding:0 6px}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);padding:6px 0 12px;font-size:10.5px;color:var(--mute);text-align:center}
+.tabs i{display:block;width:18px;height:18px;margin:0 auto 2px;border:1.8px solid currentColor;border-radius:5px}
+.tabs .on{color:var(--g);font-weight:700}
+.search{display:flex;align-items:center;gap:8px;background:#f2f1ed;border-radius:12px;padding:9px 12px;color:var(--mute);margin-bottom:12px}
+.search::before{content:"";width:12px;height:12px;border:2px solid var(--mute);border-radius:50%}
+.lbl{display:flex;justify-content:space-between;align-items:baseline;margin:12px 0 6px;font-weight:800;font-size:14px}
+.lbl small{font-weight:500;color:var(--mute);font-size:12px}
+.hs{display:grid;grid-auto-flow:column;grid-auto-columns:46%;gap:8px;overflow:hidden}
+.set{border:1px solid var(--line);border-radius:12px;padding:8px;background:#fff}
+.set .nm{font-weight:700;font-size:12.5px;line-height:1.3;margin-top:6px}
+.set .sub{color:var(--mute);font-size:11.5px}
+.thumb{position:relative;height:70px;border-radius:8px;background:var(--bgc,#e9e6df);overflow:hidden}
+.thumb::before{content:"";position:absolute;left:14%;right:14%;bottom:12px;height:34%;background:var(--bc,#8d8d8d);border-radius:2px;box-shadow:inset 0 -5px 0 rgba(0,0,0,.18)}
+.thumb::after{content:"";position:absolute;left:18%;right:18%;bottom:calc(12px + 34% - 1px);height:7px;background:radial-gradient(circle at 5px 4px,var(--bc,#8d8d8d) 0 4px,transparent 4.5px) 0 0/14px 7px repeat-x}
+.dd{display:inline-block;font:800 12px "Outfit",sans-serif;padding:2px 7px;border-radius:6px;background:var(--o2);color:#b4480a;white-space:nowrap}
+.dd.hot{background:var(--o);color:#fff}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row b{white-space:nowrap}
+.down{color:var(--g);font-weight:800;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chips span{border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:12px;white-space:nowrap}
+.chips .on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn{display:block;text-align:center;border-radius:12px;padding:11px;font-weight:800;font-size:14px}
+.btn.g{background:var(--g);color:#fff}
+.btn.o{background:var(--o);color:#fff}
+.btn.l{border:1.5px solid var(--ink)}
+.sm{font-size:11.5px;color:var(--mute)}
+.ad{font-size:11px;background:#fff6dd;border-radius:8px;padding:6px 8px;margin-bottom:8px;color:#5a4a1a;line-height:1.35}
+.tg{font-size:10.5px;border:1px solid var(--line);border-radius:4px;padding:0 5px;color:var(--mute);margin-left:4px;white-space:nowrap}
+.big{font:800 26px/1.1 "Outfit",sans-serif;letter-spacing:-.02em}
+.sw{width:36px;height:20px;border-radius:999px;background:#d7d5cf;position:relative;flex:none}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff}
+.sw.on{background:var(--g)}
+.sw.on::after{left:18px}
+.box{border:1px solid var(--line);border-radius:12px;padding:10px;background:#fff}
+.inp{display:flex;justify-content:space-between;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:6px}
+.inp b{font-family:"Outfit",sans-serif}
+.check{display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--line)}
+.check i{flex:none;width:18px;height:18px;border-radius:5px;border:2px solid var(--line);margin-top:1px}
+.check.y i{background:var(--g);border-color:var(--g)}
+.check.y i::after{content:"";display:block;width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:translate(5px,1px) rotate(45deg)}
+.post{padding:9px 0;border-bottom:1px solid var(--line)}
+.post .t{font-weight:700}
+.post .m{font-size:11.5px;color:var(--mute)}
+.fab{position:absolute;right:20px;bottom:70px;background:var(--g);color:#fff;font-weight:800;border-radius:999px;padding:10px 16px;box-shadow:0 3px 0 rgba(0,0,0,.15)}
+.mos{display:grid;grid-template-columns:repeat(16,1fr);gap:1px;background:#d8d4ca;border-radius:6px;overflow:hidden;padding:1px}
+.mos i{aspect-ratio:1;background:var(--c,#f2efe6);border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+.page{border:1px solid var(--line);border-radius:6px;padding:10px;background:#fff;box-shadow:3px 3px 0 #e8e5de}
+.stepno{font:800 34px/1 "Outfit",sans-serif}
+.social{display:block;border-radius:12px;padding:12px;text-align:center;font-weight:700;margin-bottom:8px}
+.note{position:relative;margin:12px 4px 0 10px;font:23px/1.15 "Nanum Pen Script",cursive;color:var(--pen)}
+.note::before{content:"";position:absolute;left:-12px;top:-14px;width:22px;height:20px;border-left:2px solid var(--pen);border-bottom:2px solid var(--pen);border-radius:0 0 0 10px}
+.note u{text-decoration-color:var(--o);text-decoration-thickness:2px}
+.circle{position:absolute;border:2.5px solid var(--o);border-radius:50%;pointer-events:none;transform:rotate(-4deg)}
+.flow{margin-top:40px;border-top:2px solid var(--ink);padding-top:16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+.flow h2{font:800 22px "Noto Sans KR",sans-serif;margin:0 0 8px}
+.flow ol{margin:0;padding-left:1.2em}
+.flow li{margin-bottom:4px}
+.hand{font:24px/1.25 "Nanum Pen Script",cursive;color:var(--pen)}
+footer{font-size:12.5px;color:var(--mute);border-top:1px solid #d9d3c5;margin-top:36px;padding-top:12px}
+@media(max-width:720px){.head{grid-template-columns:minmax(0,1fr)}.meta{text-align:left}.flow{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference){.panel:hover .phone{transform:rotate(0) translateY(-3px);transition:transform .2s}}
+</style>
+</head>
+<body>
+<div class="band"><div class="wrap">
+
+<div class="head">
+<div>
+<div class="logo"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#1e8e4e"/><path d="M24 11h16a2 2 0 0 1 2 2v5H22v-5a2 2 0 0 1 2-2z" fill="#fff"/><path d="M18 46c0-6 1-11 2-16 1.5-6 6-11 12-11s10.5 5 12 11c1 5 2 10 2 16z" fill="#fff"/><rect x="10" y="44" width="44" height="9" rx="3" fill="#fff"/><circle cx="32" cy="58" r="4.5" fill="#ff7a1a"/></svg>BrickBell</div>
+<h1>스토리보드 v0.1: 앱을 열고 세트를 사기까지, 그리고 직접 만들기까지</h1>
+<p>필수 기능 12개를 실제로 쓰는 순서대로 그렸습니다. 화면 속 세트 이름, 가격, 날짜, 닉네임은 전부 샘플이고 박스 그림은 LDraw 렌더 자리입니다.</p>
+</div>
+<div class="meta">12/9 · 1차 스케치<br>다음: 홈 피드 순서 다시 보기</div>
+</div>
+<div class="legend"><span style="--c:#1e8e4e">그린: 주요 버튼, 가격 내림</span><span style="--c:#ff7a1a">오렌지: 단종 D-day, 알림</span><span style="--c:#2346a8">파란 펜: 기획 메모</span></div>
+
+<div class="board">
+
+<!-- 1 home -->
+<section class="panel">
+<div class="pn"><b>01</b><span>홈</span><em>앱 첫 화면</em></div>
+<div class="phone"><div class="tape"></div><div class="sb"><span>9:41</span><span>●●● 5G</span></div>
+<div class="scr"><div class="top"><div class="logo" style="font-size:18px"><svg viewBox="0 0 64 64" style="width:26px;height:26px" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#1e8e4e"/><path d="M24 11h16a2 2 0 0 1 2 2v5H22v-5a2 2 0 0 1 2-2z" fill="#fff"/><path d="M18 46c0-6 1-11 2-16 1.5-6 6-11 12-11s10.5 5 12 11c1 5 2 10 2 16z" fill="#fff"/><rect x="10" y="44" width="44" height="9" rx="3" fill="#fff"/><circle cx="32" cy="58" r="4.5" fill="#ff7a1a"/></svg>BrickBell</div><span class="ic">3</span></div>
+<div class="body">
+<div class="search">세트 번호나 이름 (예: 10305)</div>
+<div class="lbl">곧 사라져요 <small>관심 세트 중</small></div>
+<div class="hs">
+<div class="set"><div class="thumb" style="--bgc:#e4ecf3;--bc:#6d7f8f"></div><div class="nm">항구 마을 모듈러</div><span class="dd hot">D-12</span></div>
+<div class="set"><div class="thumb" style="--bgc:#f1e8e1;--bc:#a0522d"></div><div class="nm">사자 기사의 성</div><span class="dd">D-31</span></div>
+<div class="set"><div class="thumb" style="--bgc:#eaf1e6;--bc:#5b8c3a"></div><div class="nm">꽃다발</div><span class="dd">D-58</span></div>
+</div>
+<div class="lbl">어제보다 내려갔어요 <small>12분 전 기준</small></div>
+<div class="row"><span>테크닉 슈퍼카<br><span class="sm">쿠팡</span></span><span class="down">▼ 21,000원</span></div>
+<div class="row"><span>우주 왕복선 탐사<br><span class="sm">오픈마켓 A</span></span><span class="down">▼ 8,500원</span></div>
+<div class="lbl">세일 제보 <small>게시판</small></div>
+<div class="row"><span>포인트 2배 오늘 자정까지</span><span class="sm">댓글 14</span></div>
+</div>
+<div class="tabs"><span class="on"><i></i>홈</span><span><i></i>카탈로그</span><span><i></i>관심</span><span><i></i>게시판</span><span><i></i>만들기</span></div>
+</div></div>
+<p class="note">열자마자 <u>"곧 사라지는 것"</u>이랑 <u>"싸진 것"</u>. 이게 앱 여는 이유.</p>
+</section>
+
+<!-- 2 catalog -->
+<section class="panel">
+<div class="pn"><b>02</b><span>카탈로그</span><em>테마별, 구제품 포함</em></div>
+<div class="phone"><div class="sb"><span>9:42</span><span>●●● 5G</span></div>
+<div class="scr"><div class="top"><h3>카탈로그</h3><span class="ic">⇅</span></div>
+<div class="body">
+<div class="chips"><span class="on">캐슬</span><span>시티</span><span>해적</span><span>스타워즈</span><span>테크닉</span><span>아이콘</span><span>보태니컬</span></div>
+<div class="row" style="border:0;padding-top:0"><span class="sm">1978–2026 · 단종 포함 · 186개</span><span class="sw on"></span></div>
+<div class="grid2">
+<div class="set"><div class="thumb" style="--bgc:#efe7e0;--bc:#9a8f84"></div><div class="nm">노란 성</div><div class="sub">1978 · 767개</div><span class="tg">단종</span></div>
+<div class="set"><div class="thumb" style="--bgc:#e9e3ef;--bc:#5a4f7a"></div><div class="nm">검은 매의 요새</div><div class="sub">1986 · 435개</div><span class="tg">단종</span></div>
+<div class="set"><div class="thumb" style="--bgc:#f1e8e1;--bc:#a0522d"></div><div class="nm">사자 기사의 성</div><div class="sub">2022 · 4,514개</div><span class="dd">D-31</span></div>
+<div class="set"><div class="thumb" style="--bgc:#e6eee8;--bc:#4f6f5a"></div><div class="nm">숲속 매복</div><div class="sub">2025 · 612개</div><span class="tg">판매 중</span></div>
+</div>
+</div>
+<div class="tabs"><span><i></i>홈</span><span class="on"><i></i>카탈로그</span><span><i></i>관심</span><span><i></i>게시판</span><span><i></i>만들기</span></div>
+</div></div>
+<p class="note">카페 리뷰 게시판이랑 <u>테마 이름 똑같이</u>. 옛날 성도 같은 줄에.</p>
+</section>
+
+<!-- 3 detail -->
+<section class="panel">
+<div class="pn"><b>03</b><span>세트 상세</span><em>가격·단종·댓글이 다 여기</em></div>
+<div class="phone"><div class="tape" style="left:70%"></div><div class="sb"><span>9:42</span><span>●●● 5G</span></div>
+<div class="scr"><div class="top"><span class="ic">←</span><h3 style="font-size:15px">10305 사자 기사의 성</h3><span class="ic" style="color:var(--o)">♥</span></div>
+<div class="body">
+<div class="thumb" style="height:96px;--bgc:#f1e8e1;--bc:#a0522d"></div>
+<div style="display:flex;gap:6px;align-items:center;margin:8px 0 4px"><span class="dd hot">D-31</span><span class="sm">공식몰 '마지막 구매 기회' 표시 · 12/9 확인</span></div>
+<div class="ad">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</div>
+<div class="lbl" style="margin-top:2px">제휴 판매처 3곳 <small>실시간 아님 · 배송비 별도</small></div>
+<div class="row"><span>오픈마켓 A <span class="sm">8분 전</span><span class="tg">제휴</span></span><b>478,000원</b></div>
+<div class="row"><span>쿠팡 <span class="sm">41분 전</span><span class="tg">제휴</span></span><b>489,000원</b></div>
+<div class="row"><span>레고 공식몰 <span class="sm">8분 전</span></span><b>519,900원</b></div>
+<div style="display:flex;justify-content:space-between;align-items:center;margin:6px 0"><span class="btn l" style="padding:6px 10px;font-size:12.5px">↻ 새로고침</span><span class="sm">쿠팡은 다음 갱신 14:00</span></div>
+<div class="row"><span>내 장식장에 들어갈까?</span><b style="color:var(--g)">확인 →</b></div>
+<div class="row"><span>댓글 23 · ★ 4.6</span><span class="sm">"성벽 조립이 제일 재밌음"</span></div>
+</div>
+</div></div>
+<div class="circle" style="left:16px;top:190px;width:70px;height:34px"></div>
+<p class="note">D-day는 <u>오렌지</u>! 빨강은 레고 느낌이라 안 씀. 새로고침은 쿠팡만 대기열.</p>
+</section>
+
+<!-- 4 price graph -->
+<section class="panel">
+<div class="pn"><b>04</b><span>가격 그래프·목표가</span><em>03에서 가격 탭</em></div>
+<div class="phone"><div class="sb"><span>9:43</span><span>●●● 5G</span></div>
+<div class="scr"><div class="top"><span class="ic">←</span><h3>가격 기록</h3><span class="ic">?</span></div>
+<div class="body">
+<div class="chips"><span class="on">90일</span><span>1년</span><span>전체</span></div>
+<svg viewBox="0 0 280 150" style="width:100%" aria-hidden="true"><g stroke="#e4e1da"><line x1="0" y1="30" x2="280" y2="30"/><line x1="0" y1="70" x2="280" y2="70"/><line x1="0" y1="110" x2="280" y2="110"/></g><line x1="0" y1="96" x2="280" y2="96" stroke="#ff7a1a" stroke-width="2" stroke-dasharray="6 5"/><text x="4" y="92" font-size="11" fill="#b4480a">목표 460,000</text><polyline points="0,40 25,42 50,38 75,48 100,46 125,60 150,58 175,72 200,66 225,82 250,80 280,88" fill="none" stroke="#1e8e4e" stroke-width="3" stroke-linejoin="round"/><circle cx="280" cy="88" r="4" fill="#1e8e4e"/><text x="180" y="140" font-size="10.5" fill="#6b6f76">9월        10월        11월</text></svg>
+<div class="box" style="margin-top:6px"><div class="sm">이 사이트 수집 기간 중 최저</div><div class="big">474,000원</div><div class="sm">11/28 · 오픈마켓 A</div></div>
+<div class="lbl">목표가 알림</div>
+<div class="inp"><span>이 가격 이하면 알려줘</span><b>460,000원</b></div>
+<span class="btn g">알림 켜기</span>
+<p class="sm" style="margin:6px 0 0">쿠팡 가격은 그래프에 저장하지 않아요. 알림은 (광고) 표기로, 밤 9시~아침 8시엔 안 보내요.</p>
+</div>
+</div></div>
+<p class="note">"역대 최저" 금지 → <u>"수집 기간 중 최저"</u></p>
+</section>
+
+<!-- 5 retire calendar -->
+<section class="panel">
+<div class="pn"><b>05</b><span>단종 캘린더</span><em>홈 "곧 사라져요" 더보기</em></div>
+<div class="phone"><div class="sb"><span>9:44</span><span>●●● 5G</span></div>
+<div class="scr"><div class="top"><h3>단종 캘린더</h3><span class="ic">♥</span></div>
+<div class="body">
+<div class="chips"><span class="on">전체 41</span><span>관심만 3</span><span>2만 원 이하</span></div>
+<div class="lbl">이번 달 <small>12월</small></div>
+<div class="row"><span><span class="dd hot">D-12</span> 항구 마을 모듈러</span><span style="color:var(--o)">♥</span></div>
+<div class="row"><span><span class="dd hot">D-12</span> 미니 정원 화분</span><span class="sm">♡</span></div>
+<div class="row"><span><span class="dd hot">D-19</span> 소방 헬기 구조대</span><span class="sm">♡</span></div>
+<div class="lbl">다음 달</div>
+<div class="row"><span><span class="dd">D-31</span> 사자 기사의 성</span><span style="color:var(--o)">♥</span></div>
+<div class="row"><span><span class="dd">D-45</span> 레트로 카메라</span><span class="sm">♡</span></div>
+<div class="row"><span><span class="dd">D-58</span> 꽃다발</span><span style="color:var(--o)">♥</span></div>
+<p class="sm" style="margin-top:8px">공식몰 '마지막 구매 기회' 표시를 매일 사람이 확인해요. 날짜는 예상이에요.</p>
+</div>
+<div class="tabs"><span class="on"><i></i>홈</span><span><i></i>카탈로그</span><span><i></i>관심</span><span><i></i>게시판</span><span><i></i>만들기</span></div>
+</div></div>
+<p class="note">"단종 확정"이라고 쓰지 말기. <u>예상</u> + 확인 날짜.</p>
+</section>
+
+<!-- 6 wishlist -->
+<section class="panel">
+<div class="pn"><b>06</b><span>관심 세트</span><em>♥ 누른 것만</em></div>
+<div class="phone"><div class="sb"><span>9:45</span><span>●●● 5G</span></div>
+<div class="scr"><div class="top"><h3>관심 세트 9</h3><span class="ic">↗</span></div>
+<div class="body">
+<div class="box" style="display:flex;gap:10px;align-items:center;margin-bottom:8px"><div class="thumb" style="width:64px;height:54px;flex:none;--bgc:#e4ecf3;--bc:#6d7f8f"></div><div style="flex:1"><b>항구 마을 모듈러</b><div class="sm">단종 D-12 · 목표가 없음</div></div><span class="sw on"></span></div>
+<div class="box" style="display:flex;gap:10px;align-items:center;margin-bottom:8px"><div class="thumb" style="width:64px;height:54px;flex:none;--bgc:#f1e8e1;--bc:#a0522d"></div><div style="flex:1"><b>사자 기사의 성</b><div class="sm">목표 460,000원 · 지금 478,000원</div></div><span class="sw on"></span></div>
+<div class="box" style="display:flex;gap:10px;align-items:center;margin-bottom:8px"><div class="thumb" style="width:64px;height:54px;flex:none;--bgc:#eef0f3;--bc:#3a3f47"></div><div style="flex:1"><b>테크닉 슈퍼카</b><div class="sm">목표 320,000원 · 지금 329,000원</div></div><span class="sw on"></span></div>
+<div class="box" style="display:flex;gap:10px;align-items:center"><div class="thumb" style="width:64px;height:54px;flex:none;--bgc:#eaf1e6;--bc:#5b8c3a"></div><div style="flex:1"><b>꽃다발</b><div class="sm">알림 꺼짐</div></div><span class="sw"></span></div>
+<span class="btn l" style="margin-top:10px">선물용 링크 복사</span>
+</div>
+<div class="tabs"><span><i></i>홈</span><span><i></i>카탈로그</span><span class="on"><i></i>관심</span><span><i></i>게시판</span><span><i></i>만들기</span></div>
+</div></div>
+<p class="note">알림은 <u>관심 세트에만</u>. 생일 전에 링크 보내기 ㅎㅎ</p>
+</section>
+
+<!-- 7 cabinet -->
+<section class="panel">
+<div class="pn"><b>07</b><span>진열장 매칭</span><em>03 "들어갈까?"에서</em></div>
+<div class="phone"><div class="tape" style="left:30%"></div><div class="sb"><span>9:46</span><span>●●● 5G</span></div>
+<div class="scr"><div class="top"><span class="ic">←</span><h3>들어갈까?</h3><span class="ic">?</span></div>
+<div class="body">
+<div class="sm" style="margin-bottom:4px">내 장식장 한 칸 (cm)</div>
+<div class="grid2" style="grid-template-columns:1fr 1fr 1fr;gap:6px"><div class="inp"><span class="sm">가로</span><b>60</b></div><div class="inp"><span class="sm">깊이</span><b>35</b></div><div class="inp"><span class="sm">높이</span><b>40</b></div></div>
+<svg viewBox="0 0 260 140" style="width:100%;margin:4px 0" aria-hidden="true"><rect x="20" y="10" width="220" height="120" fill="#faf9f6" stroke="#15171c" stroke-width="2.5"/><rect x="38" y="38" width="170" height="92" fill="#a0522d" opacity=".85"/><rect x="38" y="38" width="170" height="10" fill="#7b3e22" opacity=".6"/><line x1="208" y1="70" x2="240" y2="70" stroke="#1e8e4e" stroke-width="2"/><text x="207" y="64" font-size="11" fill="#1e8e4e" font-weight="700">+3cm</text><line x1="38" y1="34" x2="38" y2="10" stroke="#1e8e4e" stroke-width="2"/><text x="44" y="26" font-size="11" fill="#1e8e4e" font-weight="700">위 +2cm</text></svg>
+<div class="row"><span><b style="color:var(--g)">들어가요</b> · 성 57×32×38cm (회원 실측 4명)</span></div>
+<div class="row"><span>LED 키트</span><span class="sm">나와 있음</span></div>
+<div class="lbl">맞는 진열장 <small>적합도순 · 제휴는 순위와 무관</small></div>
+<div class="row"><span>아크릴 케이스 60 <span class="tg">제휴</span></span><b>여유 넉넉</b></div>
+<div class="row"><span>3단 장식장 칸형</span><b>딱 맞음</b></div>
+</div>
+</div></div>
+<p class="note">카페 <u>마이뮤지엄 게시판</u> 질문 1위가 이거. 우리만 있는 기능.</p>
+</section>
+
+<!-- 8 genuine -->
+<section class="panel">
+<div class="pn"><b>08</b><span>정품 체크리스트</span><em>"이거 정품인가요?" 대신</em></div>
+<div class="phone"><div class="sb"><span>9:47</span><span>●●● 5G</span></div>
+<div class="scr"><div class="top"><span class="ic">←</span><h3>정품 체크</h3><span class="ic">4/6</span></div>
+<div class="body">
+<div style="height:8px;border-radius:4px;background:#efede8;overflow:hidden;margin-bottom:8px"><i style="display:block;height:100%;width:66%;background:var(--g)"></i></div>
+<div class="check y"><i></i><span>박스 인쇄가 번지지 않고 선명해요</span></div>
+<div class="check y"><i></i><span>브릭 스터드마다 각인이 있어요</span></div>
+<div class="check y"><i></i><span>봉투에 번호가 인쇄돼 있어요</span></div>
+<div class="check y"><i></i><span>설명서 종이가 두껍고 매끈해요</span></div>
+<div class="check"><i></i><span>같은 색 브릭끼리 색이 똑같아요</span></div>
+<div class="check"><i></i><span>박스 바코드가 세트 번호와 맞아요</span></div>
+<div class="box" style="margin-top:10px;background:var(--o2);border-color:#ffd8b8"><b>확인 필요 2개</b><div class="sm">참고용 가이드예요. 정품을 보증하지 않아요.</div></div>
+<span class="btn l" style="margin-top:8px">사진 올려서 질문하기 → 게시판</span>
+</div>
+</div></div>
+<p class="note">로고 이미지 X, <u>직접 그린 그림</u>만. 판정은 안 함.</p>
+</section>
+
+<!-- 9 board -->
+<section class="panel">
+<div class="pn"><b>09</b><span>게시판</span><em>딱 3개만</em></div>
+<div class="phone"><div class="sb"><span>9:48</span><span>●●● 5G</span></div>
+<div class="scr"><div class="top"><h3>게시판</h3><span class="ic">⌕</span></div>
+<div class="body">
+<div class="chips"><span class="on">세일 제보</span><span>질문</span><span>자유</span></div>
+<div class="post"><div class="t">[쿠팡] 테크닉 슈퍼카 32만 원대</div><div class="m">브릭덕후 · 12분 · 댓글 18 · 좋아요 41</div></div>
+<div class="post"><div class="t">공식몰 포인트 2배 오늘 자정까지</div><div class="m">성주인 · 1시간 · 댓글 14</div></div>
+<div class="post"><div class="t">보태니컬 꽃다발 마트 행사가 정리</div><div class="m">초록손 · 3시간 · 댓글 6</div></div>
+<div class="post"><div class="t">항구 마을 단종 전에 살까요 말까요</div><div class="m">모듈러초보 · 5시간 · 댓글 27</div></div>
+<div class="post"><div class="t">[소식] 1월 신제품 라인업 정리 (원문 링크)</div><div class="m">뉴스보는곰 · 어제 · 댓글 9</div></div>
+</div>
+<div class="fab">+ 글쓰기</div>
+<div class="tabs"><span><i></i>홈</span><span><i></i>카탈로그</span><span><i></i>관심</span><span class="on"><i></i>게시판</span><span><i></i>만들기</span></div>
+</div></div>
+<p class="note">소식은 <u>원문 링크 + 내 요약</u>만. 붙여넣기 금지. 모든 글에 신고.</p>
+</section>
+
+<!-- 10 mosaic -->
+<section class="panel">
+<div class="pn"><b>10</b><span>모자이크 메이커</span><em>그림 → 브릭 도안</em></div>
+<div class="phone"><div class="tape"></div><div class="sb"><span>9:50</span><span>●●● 5G</span></div>
+<div class="scr"><div class="top"><span class="ic">←</span><h3>모자이크 만들기</h3><span class="ic">1/2</span></div>
+<div class="body">
+<div class="grid2" style="grid-template-columns:1fr 1fr;align-items:center">
+<div class="box" style="height:118px;display:grid;place-items:center;background:#fffdf6"><svg viewBox="0 0 100 100" width="90" aria-hidden="true"><path d="M30 78 L30 46 L50 28 L70 46 L70 78 Z" fill="none" stroke="#15171c" stroke-width="3" stroke-linejoin="round"/><rect x="44" y="58" width="12" height="20" fill="none" stroke="#15171c" stroke-width="3"/><circle cx="78" cy="22" r="8" fill="none" stroke="#ff7a1a" stroke-width="3"/><path d="M10 82 Q50 74 90 82" fill="none" stroke="#1e8e4e" stroke-width="3"/></svg></div>
+<div class="mos" id="mos"></div>
+</div>
+<p class="sm" style="margin:4px 0 8px">아이가 그린 집 그림.jpg · 원본은 변환 후 저장 안 함</p>
+<div class="lbl" style="margin-top:0">크기</div>
+<div class="chips"><span>16×16</span><span class="on">32×32</span><span>48×48</span></div>
+<div class="lbl" style="margin-top:0">색 수 <small>레고 색상표에 맞춤</small></div>
+<div class="chips"><span>4색</span><span class="on">8색</span><span>16색</span></div>
+<div class="row"><span>필요한 1×1 원형 플레이트</span><b>1,024개</b></div>
+<span class="btn g" style="margin-top:6px">설명서 만들기 →</span>
+<p class="sm" style="margin:6px 0 0">☑ 제가 그렸거나 권리가 있는 그림이에요</p>
+</div>
+</div></div>
+<p class="note">입체 3D 에디터 대신 이거. <u>평면이라 혼자 만들 수 있음.</u></p>
+</section>
+
+<!-- 11 instructions -->
+<section class="panel">
+<div class="pn"><b>11</b><span>설명서 PDF</span><em>10 다음 화면</em></div>
+<div class="phone"><div class="sb"><span>9:51</span><span>●●● 5G</span></div>
+<div class="scr"><div class="top"><span class="ic">←</span><h3>설명서 미리보기</h3><span class="ic">2/2</span></div>
+<div class="body">
+<div class="page">
+<div style="display:flex;justify-content:space-between;align-items:flex-start"><span class="stepno">7</span><span class="sm">32줄 중 7번째 줄</span></div>
+<div style="display:flex;gap:6px;margin:6px 0 8px;flex-wrap:wrap"><span class="tg" style="color:#15171c">● 흰색 ×18</span><span class="tg" style="color:#1e8e4e">● 초록 ×6</span><span class="tg" style="color:#b4480a">● 주황 ×4</span><span class="tg">● 검정 ×4</span></div>
+<div class="mos" id="row7" style="grid-template-columns:repeat(32,1fr)"></div>
+<div class="sm" style="margin-top:6px">왼쪽부터 순서대로 놓으세요</div>
+</div>
+<div class="lbl">부품표 <small>총 1,024개 · 8색</small></div>
+<div class="row"><span>1×1 원형 플레이트 흰색</span><b>412</b></div>
+<div class="row"><span>1×1 원형 플레이트 초록</span><b>188</b></div>
+<div class="row"><span>32×32 베이스플레이트</span><b>1</b></div>
+<div class="grid2" style="margin-top:8px"><span class="btn g">PDF 저장</span><span class="btn l">부품 CSV</span></div>
+</div>
+</div></div>
+<p class="note">모자이크는 <u>한 줄 = 한 단계</u>. 3D 계산 필요 없음!</p>
+</section>
+
+<!-- 12 login -->
+<section class="panel">
+<div class="pn"><b>12</b><span>로그인·알림 설정</span><em>♥ 처음 누를 때</em></div>
+<div class="phone"><div class="sb"><span>9:52</span><span>●●● 5G</span></div>
+<div class="scr"><div class="top"><span class="ic">×</span><h3>알림 받으려면 로그인</h3><span></span></div>
+<div class="body">
+<span class="social" style="background:#fee500;color:#191600">카카오로 계속하기</span>
+<span class="social" style="background:#03c75a;color:#fff">네이버로 계속하기</span>
+<span class="social" style="border:1.5px solid var(--line)">Google로 계속하기</span>
+<div class="check y" style="border:0"><i></i><span>만 14세 이상이에요 (필수)</span></div>
+<div class="check y" style="border:0;padding-top:0"><i></i><span>이용약관·개인정보처리방침 동의 (필수)</span></div>
+<div class="lbl">받을 알림 <small>언제든 끌 수 있어요</small></div>
+<div class="row"><span>단종 D-day (광고)</span><span class="sw on"></span></div>
+<div class="row"><span>목표가 도달 (광고)</span><span class="sw on"></span></div>
+<div class="row"><span>내 글 댓글</span><span class="sw on"></span></div>
+<div class="row"><span>밤 9시~아침 8시에도 받기</span><span class="sw"></span></div>
+<p class="sm" style="margin:6px 0 0">수신 거부는 로그인 안 해도 메일 하단에서 바로 돼요.</p>
+</div>
+</div></div>
+<p class="note">로그인은 <u>필요할 때만</u> 띄우기. 구경은 그냥 됨.</p>
+</section>
+
+</div>
+
+<div class="flow">
+<div>
+<h2>사용 흐름</h2>
+<ol>
+<li>홈에서 단종 임박·가격 내림 확인 (01)</li>
+<li>카탈로그에서 테마로 찾기, 옛날 세트도 같이 (02)</li>
+<li>세트 상세에서 가격 비교, 새로고침, 댓글 (03)</li>
+<li>목표가 정하고 알림 켜기 (04 → 12 로그인)</li>
+<li>사기 전에 장식장에 들어가는지 확인 (07)</li>
+<li>받고 나서 정품 체크, 애매하면 게시판에 질문 (08 → 09)</li>
+<li>모자이크 만들어 설명서 PDF로 조립 (10 → 11)</li>
+</ol>
+</div>
+<div class="hand">
+남은 고민<br>
+· 홈에 세일 제보를 둘지, 관심 세트 가격을 먼저 둘지<br>
+· 구제품 찾기 링크(번개장터·당근 등)는 03 아래에 접어 둘까?<br>
+· 만들기 탭 하나 더 만드는 게 맞나 → 일단 탭으로
+</div>
+</div>
+
+<footer>BrickBell 스토리보드 v0.1 · 화면의 데이터는 모두 샘플입니다 · LEGO® is a trademark of the LEGO Group of companies which does not sponsor, authorize or endorse this site.</footer>
+</div></div>
+
+<script>
+{
+const P={w:'#f4f2ec',k:'#2a2d33',g:'#1e8e4e',o:'#ff7a1a',b:'#2f80ed',y:'#f5c400',r:'#c8553d',s:'#bfe3cf'};
+const H=[
+'ssssssssssssssss','sssssssssssssooo','sssssssssssssooo','ssssssskksssssss','sssssskrrksssssss','sssssk rrrkssssss','ssssk rrrrrksssss','sssk wwwwwwwkssss','ssskwwwwwwwwksss','ssskwwwkkwwwksss','ssskwwwkkwwwksss','ssskwwwkkwwwksss','ggggggggggggggggg','gggggggggggggggg','gggggggggggggggg','gggggggggggggggg'];
+const grid=H.map(r=>r.replace(/ /g,'').padEnd(16,'s').slice(0,16));
+const m=document.getElementById('mos');
+if(m)m.innerHTML=grid.join('').split('').map(c=>`<i style="--c:${P[c]||P.s}"></i>`).join('');
+const r7='sssssskkrrrrrrrrrrrkkssssssssooo'.split('');
+const row=document.getElementById('row7');
+if(row)row.innerHTML=r7.map(c=>`<i style="--c:${P[c]||P.s}"></i>`).join('');
+}
+</script>
+</body>
+</html>

@@ -16,7 +16,7 @@
 | 만들기 | 모자이크 메이커: 그림·사진 → 브릭 도안 → 설명서 PDF |
 | 계정 | 소셜 로그인, 알림 설정 |
 
-전체 설계서: [`docs/blueprint.html`](docs/blueprint.html)
+전체 설계서: [`docs/blueprint.html`](docs/blueprint.html) · 화면 스토리보드: [`docs/storyboard.html`](docs/storyboard.html)
 
 ## 만드는 순서
 
@@ -34,6 +34,10 @@
 
 - 컬러: 베이스플레이트 그린 `#1E8E4E`, 시그널 오렌지 `#FF7A1A`, 잉크 `#15171C`, 페이퍼 `#F6F4EE`, 스카이 `#2F80ED`
 - 글꼴: Outfit ExtraBold(로고·숫자), Noto Sans KR(한글)
+
+## 라이선스
+
+코드는 [MIT 라이선스](LICENSE)입니다. 단, BrickBell 이름과 로고는 라이선스 대상이 아니며 허락 없이 쓸 수 없습니다.
 
 ---
 
