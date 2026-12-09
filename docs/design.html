@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BrickBell 디자인 시안</title>
+<meta name="claude:search" content="BrickBell(브릭벨) 레고 팬 서비스의 디자인 시안 모음. 위쪽 탭으로 웹 버전, 모바일 버전, 스토리보드를 바꿔 보며 각 시안을 직접 눌러 볼 수 있다. 모바일 버전은 휴대폰 폭 화면으로 가운데에 보인다. UI 프로토타입, 웹·앱 목업.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a design review viewer
+   IDEA a device switcher like a review tool: one bar, three versions
+   PICTURE the chosen prototype itself, live, filling the screen under the bar
+   COLOUR neutral gray stage, BrickBell green for the active tab
+   TYPE Pretendard, Outfit for the logo
+   LAYOUT bar on top; web fills the width, mobile sits centred at phone width, storyboard fills the width */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101215);--stage:light-dark(#e9ecef,#0a0b0d);--s1:light-dark(#f2f4f6,#1b1e23);--ink:light-dark(#191f28,#eceef1);--i3:light-dark(#8b95a1,#7e8792);--g:#1e8e4e}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;background:var(--stage);color:var(--ink);font:15px/1.5 Pretendard,"Noto Sans KR",system-ui,sans-serif}
+.bar{display:flex;align-items:center;gap:16px;padding:10px max(16px,3vw);background:var(--bg);border-bottom:1px solid var(--s1);flex:none;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:8px;font:800 19px "Outfit",sans-serif;letter-spacing:-.02em}
+.logo svg{width:26px;height:26px}
+.tabs{display:flex;gap:4px;background:var(--s1);padding:4px;border-radius:12px}
+.tabs button{border:0;background:transparent;color:var(--i3);font:700 15px Pretendard,sans-serif;padding:8px 16px;border-radius:9px;cursor:pointer;min-height:40px}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.tabs button:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+.hint{color:var(--i3);font-size:13.5px;margin-left:auto}
+.stage{flex:1;position:relative;display:flex;justify-content:center;overflow:hidden}
+iframe{border:0;background:var(--bg);width:100%;height:100%;display:none}
+iframe.on{display:block}
+#f-mobile{width:min(430px,100%);height:min(900px,calc(100% - 32px));margin-top:16px;border-radius:28px;box-shadow:0 0 0 10px #15171c,0 12px 40px rgba(0,0,0,.25)}
+@media(max-width:600px){.hint{display:none}#f-mobile{margin-top:0;height:100%;border-radius:0;box-shadow:none}}
+</style>
+</head>
+<body>
+<div class="bar">
+<div class="logo"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#1e8e4e"/><path d="M24 11h16a2 2 0 0 1 2 2v5H22v-5a2 2 0 0 1 2-2z" fill="#fff"/><path d="M18 46c0-6 1-11 2-16 1.5-6 6-11 12-11s10.5 5 12 11c1 5 2 10 2 16z" fill="#fff"/><rect x="10" y="44" width="44" height="9" rx="3" fill="#fff"/><circle cx="32" cy="58" r="4.5" fill="#ff7a1a"/></svg>BrickBell 시안</div>
+<div class="tabs" role="tablist" aria-label="시안 종류">
+<button role="tab" id="t-web" aria-controls="f-web" aria-selected="true" data-k="web">웹</button>
+<button role="tab" id="t-mobile" aria-controls="f-mobile" aria-selected="false" data-k="mobile">모바일</button>
+<button role="tab" id="t-story" aria-controls="f-story" aria-selected="false" data-k="story">스토리보드</button>
+</div>
+<span class="hint">시안 안의 버튼과 계산기는 실제로 눌러 볼 수 있어요 · 데이터는 샘플</span>
+</div>
+<div class="stage">
+<iframe id="f-web" class="on" src="web.html" title="웹 시안" role="tabpanel" aria-labelledby="t-web"></iframe>
+<iframe id="f-mobile" data-src="mobile.html" title="모바일 시안" role="tabpanel" aria-labelledby="t-mobile"></iframe>
+<iframe id="f-story" data-src="storyboard.html" title="스토리보드" role="tabpanel" aria-labelledby="t-story"></iframe>
+</div>
+<script>
+{
+const btns=[...document.querySelectorAll('[role=tab]')];
+const show=k=>{
+  if(!['web','mobile','story'].includes(k))k='web';
+  btns.forEach(b=>b.setAttribute('aria-selected',b.dataset.k===k));
+  document.querySelectorAll('iframe').forEach(f=>{const on=f.id==='f-'+k;if(on&&!f.getAttribute('src'))f.src=f.dataset.src;f.classList.toggle('on',on)});
+  try{localStorage.setItem('bb-design-tab',k)}catch(e){}
+};
+btns.forEach(b=>b.addEventListener('click',()=>{show(b.dataset.k);if(location.hash!=='#'+b.dataset.k)history.replaceState(null,'','#'+b.dataset.k)}));
+document.querySelector('.tabs').addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;const i=btns.findIndex(b=>b.getAttribute('aria-selected')==='true');const n=btns[(i+(e.key==='ArrowRight'?1:btns.length-1))%btns.length];n.focus();n.click()});
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+let start=location.hash.slice(1);if(!start){try{start=localStorage.getItem('bb-design-tab')||'web'}catch(e){start='web'}}
+show(start);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BrickBell 웹 시안</title>
+<meta name="claude:search" content="BrickBell(브릭벨) 레고 팬 웹사이트의 클릭되는 웹 시안. 흰 바탕과 큰 굵은 한글, 둥근 카드의 담백한 스타일로 홈, 카탈로그, 세트 상세(가격 비교·새로고침·목표가), 단종 캘린더, 관심 세트, 진열장 사이즈 계산기, 정품 체크리스트, 게시판, 사진을 브릭 모자이크로 바꾸는 모자이크 메이커를 담았다. 웹 프로토타입, UI 목업, 랜딩 페이지.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a calm, friendly Korean consumer web service; talks like a helpful friend
+   IDEA the bell that rings before a set disappears or gets cheaper: big plain sentences, one number that matters per card
+   PICTURE live working screens: D-day numbers in orange, price drops in green, a real cabinet fit calculator and a real photo-to-mosaic converter
+   COLOUR white ground, gray #f2f4f6 surfaces, ink #191f28, BrickBell green #1e8e4e for actions, orange #ff7a1a only for D-day/alerts
+   TYPE Pretendard (all Korean UI), Outfit for logo and big numbers
+   LAYOUT laptop: top nav, 1080px column, two-column pages with a sticky side panel; phone: single column, nav scrolls */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101215);--s1:light-dark(#f2f4f6,#1b1e23);--s2:light-dark(#e5e8eb,#2a2e35);--ink:light-dark(#191f28,#eceef1);--i2:light-dark(#4e5968,#b0b8c1);--i3:light-dark(#8b95a1,#7e8792);--g:#1e8e4e;--gs:light-dark(#e8f5ee,#163524);--gt:light-dark(#16753f,#5fd08f);--o:#ff7a1a;--os:light-dark(#fff1e6,#3a2414);--ot:light-dark(#c95a0c,#ffa25c);--sky:#2f80ed}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Pretendard,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button,input,select{font:inherit;color:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding:0 max(24px,env(safe-area-inset-left))}
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--s1)}
+.nav{display:flex;align-items:center;gap:22px;height:64px}
+.logo{display:flex;align-items:center;gap:8px;font:800 21px "Outfit",sans-serif;letter-spacing:-.02em;flex:none}
+.logo svg{width:30px;height:30px}
+.menu{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1}
+.menu a{padding:8px 12px;border-radius:10px;font-weight:600;color:var(--i2);white-space:nowrap;flex:none}
+.menu a:hover{background:var(--s1)}
+.menu a.on{color:var(--ink);background:var(--s1)}
+.navr{display:flex;gap:8px;flex:none}
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 16px;border-radius:12px;border:0;background:var(--s1);font-weight:700;cursor:pointer;white-space:nowrap}
+.pill.g{background:var(--g);color:#fff}
+.pill.o{background:var(--o);color:#fff}
+.pill:focus-visible,.chip:focus-visible,.menu a:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+main{padding:36px 0 80px}
+.view{display:none}
+.view.on{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.view.on{animation:none}}
+h1{font-size:clamp(28px,3.4vw,38px);line-height:1.25;letter-spacing:-.025em;margin:0 0 10px;font-weight:800;text-wrap:balance}
+h2{font-size:22px;letter-spacing:-.02em;margin:0 0 14px;font-weight:800}
+.lead{color:var(--i2);font-size:17px;margin:0 0 28px}
+.sec{margin-top:44px}
+.sh{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.sh a{color:var(--i3);font-weight:600;font-size:15px}
+.cols{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px}
+.card{background:var(--s1);border-radius:20px;padding:22px}
+.wcard{background:var(--bg);border:1px solid var(--s2);border-radius:20px;padding:22px}
+.num{font:800 1em "Outfit",sans-serif;letter-spacing:-.02em}
+.dd{color:var(--ot);font:800 34px/1 "Outfit",sans-serif;letter-spacing:-.03em}
+.ddtag{display:inline-block;background:var(--os);color:var(--ot);font:800 13px "Outfit",sans-serif;padding:3px 8px;border-radius:7px;white-space:nowrap}
+.down{color:var(--gt);font-weight:800;white-space:nowrap}
+.muted{color:var(--i3);font-size:14px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--s2)}
+.row:last-child{border-bottom:0}
+.row b{white-space:nowrap}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.set{display:block;cursor:pointer}
+.set .nm{font-weight:700;margin-top:10px;line-height:1.35}
+.set .sub{color:var(--i3);font-size:14px}
+.price{font:800 19px/1.3 "Outfit",Pretendard,sans-serif;letter-spacing:-.02em;margin-top:6px}
+.thumb{position:relative;aspect-ratio:4/3;border-radius:16px;background:var(--bgc);overflow:hidden}
+.thumb::before{content:"";position:absolute;left:16%;right:16%;bottom:16%;height:36%;background:var(--bc);border-radius:3px;box-shadow:inset 0 -8px 0 rgba(0,0,0,.18)}
+.thumb::after{content:"";position:absolute;left:19%;right:19%;bottom:calc(16% + 36% - 1px);height:9px;background:radial-gradient(circle at 7px 5px,var(--bc) 0 5px,transparent 5.5px) 0 0/18px 9px repeat-x}
+.thumb .hb{position:absolute;right:10px;top:10px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.85);color:#8b95a1;font-size:16px;cursor:pointer;z-index:1}
+.thumb .hb.on{color:var(--o)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.chip{border:0;background:var(--s1);border-radius:999px;padding:9px 16px;font-weight:600;cursor:pointer;min-height:40px;color:var(--i2)}
+.chip.on{background:var(--ink);color:var(--bg)}
+.banner{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:20px;align-items:center;background:var(--gs);border-radius:24px;padding:26px 28px}
+.banner h3{margin:0 0 6px;font-size:22px;letter-spacing:-.02em}
+.post{display:block;padding:16px 0;border-bottom:1px solid var(--s2)}
+.post b{display:block;font-weight:700}
+.side{position:sticky;top:88px;align-self:start}
+.disc{font-size:13px;color:var(--i2);background:light-dark(#fff8e1,#2b2614);border-radius:12px;padding:10px 12px;margin-bottom:14px;line-height:1.45}
+.field{display:flex;align-items:center;gap:8px;background:var(--s1);border-radius:14px;padding:4px 14px;margin-bottom:10px}
+.field label{color:var(--i3);font-size:14px;white-space:nowrap}
+.field input,.field select{flex:1;border:0;background:transparent;padding:10px 0;font-size:16px;font-weight:700;text-align:right;outline:none;min-width:0}
+.field:focus-within{box-shadow:0 0 0 2px var(--g)}
+.tog{appearance:none;width:44px;height:26px;border-radius:999px;background:var(--s2);position:relative;cursor:pointer;flex:none;margin:0}
+.tog::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}
+.tog:checked{background:var(--g)}
+.tog:checked::after{left:21px}
+.ck{display:flex;gap:14px;align-items:center;padding:16px 18px;background:var(--s1);border-radius:16px;margin-bottom:10px;cursor:pointer;font-weight:600}
+.ck input{appearance:none;width:24px;height:24px;border-radius:8px;border:2px solid var(--s2);background:var(--bg);flex:none;margin:0;display:grid;place-items:center}
+.ck input:checked{background:var(--g);border-color:var(--g)}
+.ck input:checked::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
+.fig{position:relative;width:100%;aspect-ratio:1/1;border-radius:16px;overflow:hidden;background:var(--s1)}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border:2px dashed var(--s2);border-radius:16px;padding:22px;text-align:center;cursor:pointer}
+.drop:hover{border-color:var(--g)}
+.legend{display:flex;flex-wrap:wrap;gap:8px}
+.legend span{display:inline-flex;align-items:center;gap:6px;background:var(--s1);border-radius:999px;padding:5px 10px;font-size:13.5px;font-weight:600}
+.legend i{width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+.steprow{display:grid;gap:2px}
+.steprow i{aspect-ratio:1;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:600;opacity:0;pointer-events:none;transition:.2s;z-index:50;max-width:calc(100% - 32px)}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;place-items:center;z-index:40;padding:16px}
+.modal.on{display:grid}
+.sheet{background:var(--bg);border-radius:24px;padding:28px;width:min(420px,100%)}
+.social{display:block;width:100%;border:0;border-radius:14px;padding:14px;font-weight:700;margin-bottom:10px;cursor:pointer;font-size:16px}
+footer{border-top:1px solid var(--s1);padding:28px 0 40px;color:var(--i3);font-size:13.5px}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}.side{position:static}.navr .hide-s{display:none}}
+@media(max-width:600px){.nav{gap:12px}.grid3{grid-template-columns:minmax(0,1fr)}.banner{grid-template-columns:minmax(0,1fr)}.banner .fig{max-width:220px}.dd{font-size:28px}}
+</style>
+</head>
+<body>
+<header><div class="wrap nav">
+<a class="logo" href="#home" aria-label="BrickBell 홈"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#1e8e4e"/><path d="M24 11h16a2 2 0 0 1 2 2v5H22v-5a2 2 0 0 1 2-2z" fill="#fff"/><path d="M18 46c0-6 1-11 2-16 1.5-6 6-11 12-11s10.5 5 12 11c1 5 2 10 2 16z" fill="#fff"/><rect x="10" y="44" width="44" height="9" rx="3" fill="#fff"/><circle cx="32" cy="58" r="4.5" fill="#ff7a1a"/></svg>BrickBell</a>
+<nav class="menu" aria-label="주 메뉴">
+<a href="#home" data-v="home">홈</a><a href="#catalog" data-v="catalog">카탈로그</a><a href="#retire" data-v="retire">단종 캘린더</a><a href="#fit" data-v="fit">진열장 맞추기</a><a href="#check" data-v="check">정품 체크</a><a href="#board" data-v="board">게시판</a><a href="#make" data-v="make">모자이크 만들기</a>
+</nav>
+<div class="navr"><a class="pill hide-s" href="#wish" data-v="wish">♥ 관심 <span id="wishN" class="num">0</span></a><button class="pill g" type="button" id="loginBtn">로그인</button></div>
+</div></header>
+
+<main class="wrap">
+
+<!-- HOME -->
+<section class="view" id="v-home">
+<h1>관심 세트 중 <span style="color:var(--ot)">2개</span>가<br>2주 안에 단종돼요</h1>
+<p class="lead">어제보다 싸진 세트도 3개 있어요. 가격은 12분 전 기준이에요.</p>
+<div class="cols">
+<div><div class="sh"><h2>곧 사라져요</h2><a href="#retire">전체 보기</a></div>
+<div class="grid3" id="homeRetire"></div></div>
+<div class="card"><div class="sh"><h2>어제보다 싸졌어요</h2><span class="muted">제휴 판매처 기준</span></div><div id="homeDrops"></div></div>
+</div>
+<div class="sec grid3" id="quick">
+<a class="card" href="#fit"><b style="font-size:18px">진열장에 들어갈까?</b><br><span class="muted">장식장 칸 크기만 넣으면 바로 알려 드려요</span></a>
+<a class="card" href="#check"><b style="font-size:18px">정품 체크하기</b><br><span class="muted">박스부터 브릭 각인까지 6가지</span></a>
+<a class="card" href="#wish"><b style="font-size:18px">내 관심 세트</b><br><span class="muted">알림은 여기 있는 세트에만 가요</span></a>
+</div>
+<div class="sec banner">
+<div><h3>아이가 그린 그림을 브릭 모자이크로</h3><p class="lead" style="margin:0 0 14px;font-size:16px">그림이나 사진을 올리면 필요한 부품과 줄별 설명서까지 만들어 드려요.</p><a class="pill g" href="#make">모자이크 만들어 보기</a></div>
+<div class="fig" style="border-radius:16px"><canvas id="bannerCv"></canvas></div>
+</div>
+<div class="sec cols">
+<div><div class="sh"><h2>테마로 둘러보기</h2><a href="#catalog">카탈로그</a></div><div class="chips" id="homeThemes"></div></div>
+<div><div class="sh"><h2>세일 제보</h2><a href="#board">게시판</a></div><div id="homePosts"></div></div>
+</div>
+</section>
+
+<!-- CATALOG -->
+<section class="view" id="v-catalog">
+<h1>카탈로그</h1>
+<p class="lead">단종된 옛날 세트까지 테마별로 모았어요.</p>
+<div class="chips" id="catThemes"></div>
+<div class="row" style="padding-top:0;border:0"><span class="muted" id="catCount"></span><label class="muted" style="display:flex;gap:10px;align-items:center">단종 세트도 보기 <input class="tog" type="checkbox" id="catRetired" checked></label></div>
+<div class="grid4" id="catGrid"></div>
+</section>
+
+<!-- SET -->
+<section class="view" id="v-set">
+<a class="muted" href="#catalog">← 카탈로그</a>
+<div class="cols" style="margin-top:14px">
+<div>
+<div class="thumb" id="setThumb" style="aspect-ratio:16/11"></div>
+<h1 style="margin-top:22px" id="setName"></h1>
+<p class="lead" id="setRetire" style="margin-bottom:18px"></p>
+<div class="grid3" id="setSpecs"></div>
+<div class="sec"><div class="sh"><h2>댓글 <span class="num" id="cmtN"></span></h2><span class="muted">★ 4.6</span></div><div id="cmts"></div>
+<div class="field" style="margin-top:12px"><input id="cmtIn" placeholder="이 세트 어땠어요?" style="text-align:left;font-weight:500"><button class="pill g" type="button" id="cmtBtn">등록</button></div></div>
+</div>
+<aside class="side">
+<div class="wcard">
+<div class="disc">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다. 다른 제휴 판매처 링크도 수수료를 받습니다.</div>
+<div class="sh"><h2 style="margin:0">제휴 판매처 <span id="selN">3</span>곳</h2><span class="muted">실시간 아님 · 배송비 별도</span></div>
+<div id="prices"></div>
+<button class="pill" type="button" id="refresh" style="width:100%;margin-top:8px">↻ 가격 새로고침</button>
+<p class="muted" id="refreshNote" style="margin:8px 0 0">쿠팡 가격은 순서대로 갱신돼요. 다음 갱신 14:00</p>
+</div>
+<div class="card" style="margin-top:16px">
+<h2 style="margin-bottom:6px">이 가격 이하면 알려 드릴게요</h2>
+<p class="muted" style="margin:0 0 12px">수집 기간 중 최저 <b class="num" id="minP"></b></p>
+<div class="field"><label for="target">목표가</label><input id="target" inputmode="numeric" value="460,000"><span class="muted">원</span></div>
+<button class="pill g" type="button" id="alertBtn" style="width:100%">목표가 알림 켜기</button>
+<p class="muted" style="margin:10px 0 0;font-size:13px">(광고) 표기로 보내고, 밤 9시~아침 8시엔 보내지 않아요.</p>
+</div>
+<a class="wcard" href="#fit" style="display:flex;justify-content:space-between;align-items:center;margin-top:16px"><span><b>내 장식장에 들어갈까?</b><br><span class="muted">박스 57×32×38cm · 회원 실측 4명</span></span><span class="down">확인 →</span></a>
+</aside>
+</div>
+</section>
+
+<!-- RETIRE -->
+<section class="view" id="v-retire">
+<h1>단종 캘린더</h1>
+<p class="lead">공식몰 '마지막 구매 기회' 표시를 매일 확인해서 정리해요. 날짜는 예상이에요.</p>
+<div class="chips"><button class="chip on" type="button" data-rf="all">전체</button><button class="chip" type="button" data-rf="wish">관심만</button><button class="chip" type="button" data-rf="cheap">5만 원 이하</button></div>
+<div id="retireList"></div>
+</section>
+
+<!-- WISH -->
+<section class="view" id="v-wish">
+<h1>관심 세트</h1>
+<p class="lead">알림은 여기 있는 세트에만 가요. 하트를 누르면 추가돼요.</p>
+<div id="wishList"></div>
+<button class="pill" type="button" id="shareBtn" style="margin-top:18px">선물용 링크 복사</button>
+</section>
+
+<!-- FIT -->
+<section class="view" id="v-fit">
+<h1>진열장에 들어갈지<br>사기 전에 확인하세요</h1>
+<p class="lead">장식장 한 칸 크기를 넣으면 바로 알려 드려요.</p>
+<div class="cols">
+<div class="card">
+<div class="field"><label for="fitSet">세트</label><select id="fitSet"></select></div>
+<div class="field"><label for="fw">칸 가로</label><input id="fw" inputmode="decimal" value="60"><span class="muted">cm</span></div>
+<div class="field"><label for="fd">칸 깊이</label><input id="fd" inputmode="decimal" value="35"><span class="muted">cm</span></div>
+<div class="field"><label for="fh">칸 높이</label><input id="fh" inputmode="decimal" value="40"><span class="muted">cm</span></div>
+<div class="chips" style="margin:6px 0 0"><button class="chip" type="button" data-pre="60,35,40">3단 장식장</button><button class="chip" type="button" data-pre="40,30,30">큐브 선반</button><button class="chip" type="button" data-pre="80,40,50">아크릴 케이스 L</button></div>
+</div>
+<div>
+<div class="wcard"><h2 id="fitVerdict" style="font-size:26px;margin-bottom:4px"></h2><p class="muted" id="fitDetail" style="margin:0 0 12px"></p><div class="fig" style="aspect-ratio:16/10;background:transparent"><svg id="fitSvg" style="width:100%;height:100%"></svg></div></div>
+<div class="card" style="margin-top:16px"><div class="sh"><h2 style="margin:0">맞는 진열장</h2><span class="muted">적합도순 · 제휴는 순위와 무관</span></div><div id="fitRec"></div></div>
+</div>
+</div>
+</section>
+
+<!-- CHECK -->
+<section class="view" id="v-check">
+<div class="cols">
+<div>
+<h1>정품인지 하나씩 확인해 봐요</h1>
+<p class="lead">참고용 가이드예요. 정품을 보증하지는 않아요.</p>
+<div id="checks"></div>
+</div>
+<aside class="side"><div class="card" style="text-align:center">
+<svg viewBox="0 0 120 120" width="160" height="160" style="display:block;margin:0 auto" aria-hidden="true"><circle cx="60" cy="60" r="50" fill="none" stroke="var(--s2)" stroke-width="12"/><circle id="ring" cx="60" cy="60" r="50" fill="none" stroke="#1e8e4e" stroke-width="12" stroke-linecap="round" transform="rotate(-90 60 60)" stroke-dasharray="314" stroke-dashoffset="314"/><text id="ringT" x="60" y="68" text-anchor="middle" font-family="Outfit" font-weight="800" font-size="26" fill="currentColor">0/6</text></svg>
+<h2 id="checkMsg" style="margin:14px 0 6px"></h2>
+<p class="muted" style="margin:0 0 14px">애매한 항목은 사진을 올려서 물어보세요.</p>
+<a class="pill" href="#board">질문 게시판으로</a>
+</div></aside>
+</div>
+</section>
+
+<!-- BOARD -->
+<section class="view" id="v-board">
+<div class="sh"><h1>게시판</h1><button class="pill g" type="button" id="writeBtn">글쓰기</button></div>
+<div class="chips" id="boardTabs"><button class="chip on" type="button" data-b="sale">세일 제보</button><button class="chip" type="button" data-b="qna">질문</button><button class="chip" type="button" data-b="free">자유</button></div>
+<div id="boardList"></div>
+<p class="muted" style="margin-top:18px">소식은 원문 링크와 내 말로 쓴 요약만 올려 주세요. 기사 전문이나 사진을 붙여 넣으면 가려질 수 있어요.</p>
+</section>
+
+<!-- MAKE -->
+<section class="view" id="v-make">
+<h1>그림 한 장으로<br>브릭 모자이크 만들기</h1>
+<p class="lead">사진은 이 브라우저 안에서만 바뀌고 서버에 올라가지 않아요.</p>
+<div class="cols">
+<div>
+<div class="fig"><canvas id="mosCv"></canvas></div>
+<div class="sec" style="margin-top:22px"><div class="sh"><h2 style="margin:0">줄별 설명서 미리보기</h2><span class="muted"><span id="rowNo" class="num">1</span> / <span id="rowMax" class="num">32</span>번째 줄</span></div>
+<input type="range" id="rowSl" min="1" max="32" value="7" style="width:100%;accent-color:#1e8e4e;margin:12px 0" aria-label="설명서 줄 선택">
+<div class="steprow" id="stepRow"></div>
+<div class="legend" id="stepCnt" style="margin-top:12px"></div></div>
+</div>
+<aside class="side">
+<label class="drop" for="file"><b>그림이나 사진 올리기</b><span class="muted">지금은 예시 그림이 들어가 있어요</span></label>
+<input type="file" id="file" accept="image/*" hidden>
+<label class="muted" style="display:flex;gap:8px;align-items:center;margin:10px 0 18px"><input type="checkbox" id="own" checked style="width:18px;height:18px;accent-color:#1e8e4e"> 제가 그렸거나 쓸 권리가 있는 그림이에요</label>
+<div class="field"><label for="mSize">크기</label><select id="mSize"><option value="16">16×16 스터드</option><option value="32" selected>32×32 스터드</option><option value="48">48×48 스터드</option></select></div>
+<div class="field"><label for="mCols">색 수</label><select id="mCols"><option value="4">4색</option><option value="8" selected>8색</option><option value="12">12색</option></select></div>
+<div class="card" style="margin-top:6px"><div class="sh"><h2 style="margin:0">필요한 부품</h2><span class="muted">1×1 원형 플레이트</span></div><div id="parts"></div></div>
+<p class="muted" style="margin:12px 0 0">PDF 저장과 부품 목록 내보내기는 실제 서비스에서 열려요.</p>
+</aside>
+</div>
+</section>
+
+</main>
+
+<footer><div class="wrap">BrickBell 웹 시안 v0.2 · 세트 이름, 가격, 날짜, 닉네임은 모두 샘플이에요 · 데이터 출처 표시: Rebrickable, LDraw Parts Library<br>LEGO® is a trademark of the LEGO Group of companies which does not sponsor, authorize or endorse this site.</div></footer>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mT"><div class="sheet">
+<h2 id="mT" style="font-size:24px">알림을 받으려면<br>로그인이 필요해요</h2>
+<p class="muted" style="margin:0 0 18px">구경은 로그인 없이도 다 돼요.</p>
+<button class="social" type="button" style="background:#fee500;color:#191600">카카오로 계속하기</button>
+<button class="social" type="button" style="background:#03c75a;color:#fff">네이버로 계속하기</button>
+<button class="social" type="button" style="background:var(--s1)">Google로 계속하기</button>
+<p class="muted" style="font-size:13px;margin:8px 0 14px">만 14세 이상만 가입할 수 있어요. 계속하면 이용약관과 개인정보처리방침에 동의하게 돼요.</p>
+<button class="pill" type="button" id="mClose" style="width:100%">닫기</button>
+</div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const won=n=>n.toLocaleString('ko-KR')+'원';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)};
+
+const THEMES=['캐슬','시티','해적','스타워즈','테크닉','아이콘','보태니컬','닌자고'];
+const S=[
+{id:'castle',nm:'사자 기사의 성',th:'캐슬',yr:2022,pc:4514,fig:22,d:31,p:478000,bc:'#a0522d',bg:'#f3ebe4',dim:[57,32,38],drop:0},
+{id:'harbor',nm:'항구 마을 모듈러',th:'아이콘',yr:2023,pc:3010,fig:8,d:12,p:289000,bc:'#6d7f8f',bg:'#e7eef4',dim:[38,25,41],drop:0},
+{id:'flower',nm:'꽃다발',th:'보태니컬',yr:2021,pc:756,fig:0,d:58,p:54900,bc:'#5b8c3a',bg:'#ebf2e7',dim:[30,12,20],drop:3000},
+{id:'pot',nm:'미니 정원 화분',th:'보태니컬',yr:2024,pc:326,fig:0,d:12,p:29900,bc:'#7aa35a',bg:'#eef4ea',dim:[14,14,16],drop:0},
+{id:'heli',nm:'소방 헬기 구조대',th:'시티',yr:2024,pc:212,fig:3,d:19,p:31900,bc:'#c8553d',bg:'#f6ebe8',dim:[28,16,22],drop:0},
+{id:'car',nm:'테크닉 슈퍼카',th:'테크닉',yr:2025,pc:3778,fig:0,d:null,p:329000,bc:'#3a3f47',bg:'#eceef1',dim:[60,26,15],drop:21000},
+{id:'shuttle',nm:'우주 왕복선 탐사',th:'아이콘',yr:2024,pc:2354,fig:2,d:null,p:212000,bc:'#9aa4ad',bg:'#eef1f4',dim:[55,35,30],drop:8500},
+{id:'yellow',nm:'노란 성',th:'캐슬',yr:1978,pc:767,fig:14,d:'old',p:null,bc:'#c9a227',bg:'#f6f0dc',dim:[38,25,10],drop:0},
+{id:'falcon',nm:'검은 매의 요새',th:'캐슬',yr:1986,pc:435,fig:8,d:'old',p:null,bc:'#4a4f6a',bg:'#e9e9f0',dim:[33,24,9],drop:0},
+{id:'ambush',nm:'숲속 매복',th:'캐슬',yr:2025,pc:612,fig:5,d:null,p:64900,bc:'#4f6f5a',bg:'#e8efe9',dim:[38,26,7],drop:0},
+{id:'ship',nm:'해적선 바라쿠다 만',th:'해적',yr:2020,pc:2545,fig:8,d:'old',p:null,bc:'#6b4a2f',bg:'#f0e9e2',dim:[58,37,10],drop:0},
+{id:'retro',nm:'레트로 카메라',th:'아이콘',yr:2024,pc:261,fig:0,d:45,p:29900,bc:'#2f3338',bg:'#eceef0',dim:[19,12,14],drop:0}
+];
+const by=id=>S.find(s=>s.id===id);
+let wish=new Set(['castle','harbor','flower']);
+try{const w=JSON.parse(localStorage.getItem('bb-wish')||'null');if(Array.isArray(w))wish=new Set(w.filter(by))}catch(e){}
+const saveWish=()=>{try{localStorage.setItem('bb-wish',JSON.stringify([...wish]))}catch(e){}$('#wishN').textContent=wish.size};
+const thumb=(s,heart=true)=>`<div class="thumb" style="--bc:${s.bc};--bgc:${s.bg}">${heart?`<button class="hb${wish.has(s.id)?' on':''}" type="button" data-heart="${s.id}" aria-label="관심 세트">${wish.has(s.id)?'♥':'♡'}</button>`:''}</div>`;
+const tag=s=>typeof s.d==='number'?`<span class="ddtag">D-${s.d}</span>`:s.d==='old'?`<span class="ddtag" style="background:var(--s1);color:var(--i3)">단종</span>`:`<span class="ddtag" style="background:var(--gs);color:var(--gt)">판매 중</span>`;
+const card=s=>`<a class="set" href="#set" data-open="${s.id}">${thumb(s)}<div class="sub" style="margin-top:10px;font-weight:600;color:var(--i2)">${s.th} · ${s.yr}</div><div class="nm" style="margin-top:2px">${esc(s.nm)}</div><div class="price">${s.p?won(s.p):'중고만'}</div><div class="sub">${s.p?'제휴 판매처 최저':s.pc.toLocaleString()+'개 · 단종'}</div><div style="margin-top:6px">${tag(s)}</div></a>`;
+
+/* home */
+const renderHome=()=>{
+  $('#homeRetire').innerHTML=S.filter(s=>typeof s.d==='number'&&wish.has(s.id)).sort((a,b)=>a.d-b.d).slice(0,3).map(s=>`<a class="set" href="#set" data-open="${s.id}">${thumb(s)}<div class="nm">${esc(s.nm)}</div><div class="dd" style="margin-top:4px">D-${s.d}</div></a>`).join('')||'<p class="muted">관심 세트에 하트를 눌러 보세요.</p>';
+  $('#homeDrops').innerHTML=S.filter(s=>s.drop).map(s=>`<a class="row" href="#set" data-open="${s.id}"><span><b style="white-space:normal">${esc(s.nm)}</b><br><span class="muted">${won(s.p)}</span></span><span class="down">▼ ${won(s.drop)}</span></a>`).join('');
+  $('#homeThemes').innerHTML=THEMES.map(t=>`<a class="chip" href="#catalog" data-theme="${t}">${t}</a>`).join('');
+  $('#homePosts').innerHTML=POSTS.sale.slice(0,3).map(p=>`<a class="post" href="#board"><b>${esc(p[0])}</b><span class="muted">${esc(p[1])} · 댓글 ${p[2]}</span></a>`).join('');
+};
+
+/* catalog */
+let theme='캐슬';
+const renderCat=()=>{
+  $('#catThemes').innerHTML=THEMES.map(t=>`<button class="chip${t===theme?' on':''}" type="button" data-theme="${t}">${t}</button>`).join('');
+  const showOld=$('#catRetired').checked;
+  const list=S.filter(s=>s.th===theme&&(showOld||s.d!=='old')).sort((a,b)=>a.yr-b.yr);
+  $('#catCount').textContent=`${theme} · ${list.length}개 (샘플)`;
+  $('#catGrid').innerHTML=list.map(card).join('')||'<p class="muted">이 테마는 샘플 데이터가 아직 없어요.</p>';
+};
+$('#catRetired').addEventListener('change',renderCat);
+
+/* set page */
+let cur='castle',refreshed=0;
+const CMTS=[['성주인','성벽 조립이 제일 재밌어요. 이틀 걸렸어요.','★5'],['모듈러초보','60cm 장식장 칸에 딱 들어가요','★4'],['브릭덕후','미니피겨 구성이 좋아요','★5']];
+const renderSet=()=>{
+  const s=by(cur);
+  $('#setThumb').style.cssText=`aspect-ratio:16/11;--bc:${s.bc};--bgc:${s.bg}`;
+  $('#setThumb').innerHTML=`<button class="hb${wish.has(s.id)?' on':''}" type="button" data-heart="${s.id}" aria-label="관심 세트">${wish.has(s.id)?'♥':'♡'}</button>`;
+  $('#setName').textContent=s.nm;
+  $('#setRetire').innerHTML=typeof s.d==='number'?`<span class="ddtag">D-${s.d}</span> 공식몰 '마지막 구매 기회' 표시 · 12월 9일 확인`:s.d==='old'?'단종된 세트예요. 중고는 아래 링크에서 찾아보세요.':'지금 판매 중이에요.';
+  $('#setSpecs').innerHTML=[['부품',s.pc.toLocaleString()+'개'],['미니피겨',s.fig+'개'],['박스',s.dim.join('×')+'cm']].map(x=>`<div class="card" style="padding:16px"><div class="muted">${x[0]}</div><b class="num" style="font-size:20px">${x[1]}</b></div>`).join('');
+  const base=s.p||0;
+  const P=base?[['오픈마켓 A','8분 전',base,1],['쿠팡','41분 전',Math.round(base*1.023/100)*100,1],['레고 공식몰','8분 전',Math.round(base*1.088/100)*100,0]]:[];
+  $('#prices').innerHTML=base?P.map((p,i)=>`<div class="row"><span>${p[0]} <span class="muted">${refreshed&&i!==1?'방금':p[1]}</span>${p[3]?' <span class="muted" style="border:1px solid var(--s2);border-radius:5px;padding:0 5px;font-size:12px">제휴</span>':''}</span><b class="num" style="font-size:18px">${won(p[2])}</b></div>`).join(''):`<p class="muted">단종돼서 새 제품 판매처가 없어요.</p><div class="chips" style="margin:0">${['번개장터','당근','중고나라','KREAM','BrickLink'].map(n=>`<a class="chip" href="#set">${n} ↗</a>`).join('')}</div>`;
+  $('#selN').textContent=base?3:0;
+  $('#minP').textContent=base?won(Math.round(base*0.99/100)*100):'-';
+  $('#target').value=base?Math.round(base*0.96/1000*1000).toLocaleString():'';
+  $('#cmtN').textContent=CMTS.length;
+  $('#cmts').innerHTML=CMTS.map(c=>`<div class="row"><span><b>${esc(c[0])}</b><br>${esc(c[1])}</span><span class="muted">${c[2]}</span></div>`).join('');
+};
+$('#refresh').addEventListener('click',()=>{if(refreshed){toast('방금 새로고침했어요. 30분 뒤에 다시 할 수 있어요.');return}refreshed=1;renderSet();$('#refreshNote').textContent='쿠팡 외 판매처를 방금 다시 확인했어요. 쿠팡은 대기열에 넣었어요 (다음 갱신 14:00).';toast('가격을 다시 확인했어요')});
+$('#alertBtn').addEventListener('click',()=>$('#modal').classList.add('on'));
+$('#target').addEventListener('input',e=>{const v=e.target.value.replace(/[^0-9]/g,'');e.target.value=v?(+v).toLocaleString():''});
+$('#cmtBtn').addEventListener('click',()=>{const v=$('#cmtIn').value.trim();if(!v)return;CMTS.unshift(['나',v,'★5']);$('#cmtIn').value='';renderSet();toast('댓글을 남겼어요')});
+
+/* retire */
+let rf='all';
+const renderRetire=()=>{
+  let L=S.filter(s=>typeof s.d==='number');
+  if(rf==='wish')L=L.filter(s=>wish.has(s.id));
+  if(rf==='cheap')L=L.filter(s=>s.p<=50000);
+  L.sort((a,b)=>a.d-b.d);
+  const g=[['이번 달',L.filter(s=>s.d<=22)],['다음 달',L.filter(s=>s.d>22)]];
+  $('#retireList').innerHTML=g.filter(x=>x[1].length).map(([t,l])=>`<h2 style="margin-top:22px">${t}</h2>${l.map(s=>`<div class="row"><a href="#set" data-open="${s.id}" style="display:flex;gap:18px;align-items:center"><span class="dd" style="min-width:86px">D-${s.d}</span><span><b>${esc(s.nm)}</b><br><span class="muted">${s.th} · ${won(s.p)}부터</span></span></a><button class="pill${wish.has(s.id)?' o':''}" type="button" data-heart="${s.id}">${wish.has(s.id)?'♥ 관심':'♡ 관심'}</button></div>`).join('')}`).join('')||'<p class="muted">조건에 맞는 세트가 없어요.</p>';
+};
+$$('[data-rf]').forEach(b=>b.addEventListener('click',()=>{rf=b.dataset.rf;$$('[data-rf]').forEach(x=>x.classList.toggle('on',x===b));renderRetire()}));
+
+/* wish */
+const renderWish=()=>{
+  const L=[...wish].map(by);
+  $('#wishList').innerHTML=L.map(s=>`<div class="row"><a href="#set" data-open="${s.id}" style="display:flex;gap:16px;align-items:center"><div style="width:84px;flex:none">${thumb(s,false)}</div><span><b>${esc(s.nm)}</b><br><span class="muted">${typeof s.d==='number'?'단종 D-'+s.d+' · ':''}${s.p?'지금 '+won(s.p):'단종'}</span></span></a><label style="display:flex;gap:10px;align-items:center" class="muted">알림 <input class="tog" type="checkbox" checked></label></div>`).join('')||'<p class="muted">아직 관심 세트가 없어요. 카탈로그에서 하트를 눌러 보세요.</p>';
+};
+$('#shareBtn').addEventListener('click',()=>{navigator.clipboard?.writeText('https://brickbell.kr/w/sample').then(()=>toast('링크를 복사했어요'),()=>toast('복사가 막혀 있어요. 주소: brickbell.kr/w/sample'))});
+
+/* fit */
+$('#fitSet').innerHTML=S.map(s=>`<option value="${s.id}">${esc(s.nm)} (${s.dim.join('×')})</option>`).join('');
+const REC=[['아크릴 케이스 L',80,40,50,1],['3단 장식장 칸형',60,35,40,0],['큐브 선반',40,30,30,1],['슬림 벽선반',90,15,30,0]];
+const fit=()=>{
+  const s=by($('#fitSet').value)||S[0];const [w,d,h]=['#fw','#fd','#fh'].map(i=>parseFloat($(i).value)||0);
+  const [bw,bd,bh]=s.dim;const mw=w-bw,md=d-bd,mh=h-bh;const ok=mw>=0&&md>=0&&mh>=0;
+  $('#fitVerdict').textContent=ok?'들어가요':'안 들어가요';$('#fitVerdict').style.color=ok?'var(--gt)':'var(--ot)';
+  const f=v=>(v>=0?'+':'')+Math.round(v*10)/10+'cm';
+  $('#fitDetail').textContent=`${s.nm} ${bw}×${bd}×${bh}cm (회원 실측) · 가로 ${f(mw)} · 깊이 ${f(md)} · 높이 ${f(mh)}`;
+  const svg=$('#fitSvg');const W=svg.clientWidth||400,H=svg.clientHeight||250;const pad=24;const sc=Math.min((W-pad*2)/Math.max(w,bw),(H-pad*2)/Math.max(h,bh));
+  const cx=pad,cy=H-pad,cw=w*sc,ch=h*sc,sw=bw*sc,sh=bh*sc;
+  svg.innerHTML=`<rect x="${cx}" y="${cy-ch}" width="${cw}" height="${ch}" fill="none" stroke="currentColor" stroke-width="3" rx="4"/><rect x="${cx+6}" y="${cy-sh}" width="${sw}" height="${sh}" fill="${s.bc}" opacity="${ok?.9:.6}" rx="3"/>${ok?'':`<rect x="${cx+6}" y="${cy-sh}" width="${sw}" height="${sh}" fill="none" stroke="#ff7a1a" stroke-width="3" stroke-dasharray="6 5" rx="3"/>`}<text x="${cx+cw/2}" y="${cy-ch-8}" text-anchor="middle" font-size="13" fill="var(--i3)">칸 ${w}×${h}cm (정면)</text>`;
+  $('#fitRec').innerHTML=REC.map(r=>({r,m:Math.min(r[1]-bw,r[2]-bd,r[3]-bh)})).filter(x=>x.m>=0).sort((a,b)=>a.m-b.m).map(({r,m})=>`<div class="row"><span>${r[0]}${r[4]?' <span class="muted" style="border:1px solid var(--s2);border-radius:5px;padding:0 5px;font-size:12px">제휴</span>':''}<br><span class="muted">${r[1]}×${r[2]}×${r[3]}cm</span></span><b class="down">${m<4?'딱 맞음':'여유 '+Math.round(m)+'cm'}</b></div>`).join('')||'<p class="muted">들어가는 진열장이 목록에 없어요.</p>';
+};
+['#fitSet','#fw','#fd','#fh'].forEach(i=>$(i).addEventListener('input',fit));
+$$('[data-pre]').forEach(b=>b.addEventListener('click',()=>{const [w,d,h]=b.dataset.pre.split(',');$('#fw').value=w;$('#fd').value=d;$('#fh').value=h;fit()}));
+const fitRo=new ResizeObserver(()=>{if($('#v-fit').classList.contains('on'))fit()});fitRo.observe($('#fitSvg'));
+
+/* check */
+const CK=['박스 인쇄가 번지지 않고 선명해요','브릭 스터드마다 각인이 있어요','봉투에 번호가 인쇄돼 있어요','설명서 종이가 두껍고 매끈해요','같은 색 브릭끼리 색이 똑같아요','박스 바코드가 세트 번호와 맞아요'];
+$('#checks').innerHTML=CK.map((c,i)=>`<label class="ck"><input type="checkbox" id="ck${i}"${i<4?' checked':''}>${c}</label>`).join('');
+const upd=()=>{const n=CK.filter((_,i)=>$('#ck'+i).checked).length;$('#ring').setAttribute('stroke-dashoffset',314-314*n/CK.length);$('#ringT').textContent=`${n}/${CK.length}`;$('#checkMsg').textContent=n===CK.length?'모두 확인했어요':`확인할 항목이 ${CK.length-n}개 남았어요`};
+$('#checks').addEventListener('change',upd);upd();
+
+/* board */
+const POSTS={sale:[['[쿠팡] 테크닉 슈퍼카 32만 원대','브릭덕후 · 12분',18],['공식몰 포인트 2배 오늘 자정까지','성주인 · 1시간',14],['보태니컬 꽃다발 마트 행사가 정리','초록손 · 3시간',6],['오픈마켓 A 장난감 쿠폰 10%','쿠폰요정 · 어제',22]],qna:[['항구 마을 단종 전에 살까요 말까요','모듈러초보 · 5시간',27],['봉투 하나가 비어 있는데 신청 어디서 해요?','첫레고 · 어제',9],['이거 정품 맞을까요? 각인이 흐려요','조심조심 · 2일',15]],free:[['[소식] 1월 신제품 라인업 정리 (원문 링크)','뉴스보는곰 · 어제',9],['주말에 만든 성 진열 자랑','성주인 · 2일',31],['아이랑 모자이크 만들었어요','주말아빠 · 3일',12]]};
+let bt='sale';
+const renderBoard=()=>{$('#boardList').innerHTML=POSTS[bt].map(p=>`<a class="post" href="#board"><b>${esc(p[0])}</b><span class="muted">${esc(p[1])} · 댓글 ${p[2]}</span></a>`).join('')};
+$$('[data-b]').forEach(b=>b.addEventListener('click',()=>{bt=b.dataset.b;$$('[data-b]').forEach(x=>x.classList.toggle('on',x===b));renderBoard()}));
+$('#writeBtn').addEventListener('click',()=>$('#modal').classList.add('on'));
+
+/* mosaic */
+const PAL=[['흰색','#f4f4f4'],['검정','#1b2a34'],['빨강','#c91a09'],['노랑','#f2cd37'],['파랑','#0055bf'],['초록','#237841'],['주황','#fe8a18'],['하늘','#9fc3e9'],['연회색','#a0a5a9'],['갈색','#582a12'],['분홍','#e4adc8'],['라임','#bbe90b'],['베이지','#e4cd9e'],['진회색','#6c6e68']].map(([n,h])=>({n,h,r:parseInt(h.slice(1,3),16),g:parseInt(h.slice(3,5),16),b:parseInt(h.slice(5,7),16)}));
+const near=(r,g,b,P)=>{let bi=0,bd=1e9;P.forEach((p,i)=>{const d=(r-p.r)**2*.3+(g-p.g)**2*.59+(b-p.b)**2*.11;if(d<bd){bd=d;bi=i}});return bi};
+let src=null,grid=[],gN=32;
+const sample=()=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#9fc3e9';x.fillRect(0,0,256,256);x.fillStyle='#f2cd37';x.beginPath();x.arc(205,52,26,0,7);x.fill();x.fillStyle='#237841';x.fillRect(0,196,256,60);x.fillStyle='#f4f4f4';x.fillRect(64,116,128,82);x.fillStyle='#c91a09';x.beginPath();x.moveTo(52,120);x.lineTo(128,58);x.lineTo(204,120);x.fill();x.fillStyle='#582a12';x.fillRect(114,150,28,48);x.fillStyle='#0055bf';x.fillRect(78,132,24,22);x.fillRect(156,132,24,22);return c};
+const build=()=>{
+  gN=+$('#mSize').value;const k=+$('#mCols').value;const c=document.createElement('canvas');c.width=c.height=gN;const x=c.getContext('2d');
+  const sw=src.width,sh=src.height,m=Math.min(sw,sh);x.drawImage(src,(sw-m)/2,(sh-m)/2,m,m,0,0,gN,gN);
+  const d=x.getImageData(0,0,gN,gN).data;const first=[],cnt=new Array(PAL.length).fill(0);
+  for(let i=0;i<gN*gN;i++){const j=near(d[i*4],d[i*4+1],d[i*4+2],PAL);first.push(i);cnt[j]++}
+  const top=cnt.map((c,i)=>[c,i]).sort((a,b)=>b[0]-a[0]).slice(0,k).map(a=>PAL[a[1]]);
+  grid=[];for(let i=0;i<gN*gN;i++)grid.push(top[near(d[i*4],d[i*4+1],d[i*4+2],top)]);
+  draw();parts();$('#rowSl').max=gN;$('#rowMax').textContent=gN;if(+$('#rowSl').value>gN)$('#rowSl').value=Math.ceil(gN/4);step();
+};
+const paint=(cv,G,N)=>{const W=cv.clientWidth,H=cv.clientHeight;if(!W)return;const dpr=devicePixelRatio||1;cv.width=W*dpr;cv.height=H*dpr;const x=cv.getContext('2d');x.scale(dpr,dpr);x.fillStyle='#d9d6cf';x.fillRect(0,0,W,H);const s=W/N;G.forEach((p,i)=>{const cx=(i%N)*s+s/2,cy=Math.floor(i/N)*s+s/2;x.fillStyle=p.h;x.beginPath();x.arc(cx,cy,s*.45,0,7);x.fill();if(s>7){x.strokeStyle='rgba(0,0,0,.12)';x.lineWidth=1;x.stroke();x.fillStyle='rgba(255,255,255,.18)';x.beginPath();x.arc(cx-s*.1,cy-s*.1,s*.16,0,7);x.fill()}})};
+const draw=()=>paint($('#mosCv'),grid,gN);
+const parts=()=>{const m=new Map();grid.forEach(p=>m.set(p,(m.get(p)||0)+1));$('#parts').innerHTML=[...m].sort((a,b)=>b[1]-a[1]).map(([p,c])=>`<div class="row"><span style="display:flex;gap:10px;align-items:center"><i style="width:16px;height:16px;border-radius:50%;background:${p.h};box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)"></i>${p.n}</span><b class="num">${c.toLocaleString()}개</b></div>`).join('')+`<div class="row"><span>${gN}×${gN} 베이스플레이트</span><b class="num">1개</b></div>`};
+const step=()=>{const r=+$('#rowSl').value;$('#rowNo').textContent=r;const row=grid.slice((r-1)*gN,r*gN);const el=$('#stepRow');el.style.gridTemplateColumns=`repeat(${gN},1fr)`;el.innerHTML=row.map(p=>`<i style="background:${p.h}"></i>`).join('');const m=new Map();row.forEach(p=>m.set(p,(m.get(p)||0)+1));$('#stepCnt').innerHTML=[...m].map(([p,c])=>`<span><i style="background:${p.h}"></i>${p.n} ×${c}</span>`).join('')+'<span style="background:none;color:var(--i3)">왼쪽부터 순서대로</span>'};
+$('#rowSl').addEventListener('input',step);
+['#mSize','#mCols'].forEach(i=>$(i).addEventListener('change',build));
+$('#file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;if(!$('#own').checked){toast('권리가 있는 그림인지 먼저 체크해 주세요');e.target.value='';return}const img=new Image();img.onload=()=>{src=img;build();URL.revokeObjectURL(img.src);toast('모자이크로 바꿨어요')};img.onerror=()=>toast('이 파일은 열 수 없어요');img.src=URL.createObjectURL(f)});
+src=sample();build();
+const mosRo=new ResizeObserver(()=>{draw();if(bannerG.length)paint($('#bannerCv'),bannerG,24)});mosRo.observe($('#mosCv'));
+let bannerG=[];{const c=document.createElement('canvas');c.width=c.height=24;const x=c.getContext('2d');x.drawImage(sample(),0,0,24,24);const d=x.getImageData(0,0,24,24).data;const top=PAL.slice(0,10);for(let i=0;i<576;i++)bannerG.push(top[near(d[i*4],d[i*4+1],d[i*4+2],top)])}
+const banRo=new ResizeObserver(()=>paint($('#bannerCv'),bannerG,24));banRo.observe($('#bannerCv'));
+
+/* global clicks */
+document.addEventListener('click',e=>{
+  const h=e.target.closest('[data-heart]');if(h){e.preventDefault();e.stopPropagation();const id=h.dataset.heart;wish.has(id)?(wish.delete(id),toast('관심 세트에서 뺐어요')):(wish.add(id),toast('관심 세트에 넣었어요. 단종·가격 알림을 받을 수 있어요'));saveWish();refresh();return}
+  const o=e.target.closest('[data-open]');if(o){cur=o.dataset.open;refreshed=0}
+  const t=e.target.closest('[data-theme]');if(t){theme=t.dataset.theme;renderCat()}
+});
+$('#loginBtn').addEventListener('click',()=>$('#modal').classList.add('on'));
+$('#mClose').addEventListener('click',()=>$('#modal').classList.remove('on'));
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')e.currentTarget.classList.remove('on')});
+$$('.social').forEach(b=>b.addEventListener('click',()=>{$('#modal').classList.remove('on');toast('시안에서는 로그인이 연결돼 있지 않아요')}));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#modal').classList.remove('on')});
+
+/* router */
+const VIEWS=['home','catalog','set','retire','wish','fit','check','board','make'];
+const refresh=()=>{renderHome();renderCat();renderSet();renderRetire();renderWish();renderBoard()};
+const route=()=>{const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'home';$$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));$$('.menu a,[data-v]').forEach(a=>a.classList.toggle('on',a.dataset.v===v));if(v==='set')renderSet();if(v==='fit')requestAnimationFrame(fit);if(v==='make')requestAnimationFrame(draw);window.scrollTo(0,0)};
+window.addEventListener('hashchange',route);
+saveWish();refresh();route();
+}
+</script>
+</body>
+</html>

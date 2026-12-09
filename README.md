@@ -16,7 +16,14 @@
 | 만들기 | 모자이크 메이커: 그림·사진 → 브릭 도안 → 설명서 PDF |
 | 계정 | 소셜 로그인, 알림 설정 |
 
-전체 설계서: [`docs/blueprint.html`](docs/blueprint.html) · 화면 스토리보드: [`docs/storyboard.html`](docs/storyboard.html)
+전체 설계서: [`docs/blueprint.html`](docs/blueprint.html) · 화면 시안: [`docs/design.html`](docs/design.html) (웹·모바일·스토리보드)
+
+## 개발 방식
+
+- 스택: pnpm + Turborepo · Next.js(App Router) + Relay · Django + Strawberry GraphQL · PostgreSQL · Redis · Celery
+- 구조: 프론트 FSD, 서버 DDD
+- SDD: 스펙(`requirements/specs`)에서 시작 → `/bb-plan` → `/bb-orchestrate` → `/bb-validate` → `/bb-deliver`
+- 규칙: [`CLAUDE.md`](CLAUDE.md), [`.claude/rules/`](.claude/rules)
 
 ## 만드는 순서
 

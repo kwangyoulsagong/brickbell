@@ -1,0 +1,28 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(pnpm install:*)", "Bash(pnpm dev:*)", "Bash(pnpm build:*)", "Bash(pnpm lint:*)", "Bash(pnpm typecheck:*)",
+      "Bash(pnpm test:*)", "Bash(pnpm relay:*)", "Bash(pnpm schema:pull:*)", "Bash(pnpm storybook:*)", "Bash(pnpm --filter:*)",
+      "Bash(uv run:*)", "Bash(uv sync:*)",
+      "Bash(git status:*)", "Bash(git diff:*)", "Bash(git log:*)", "Bash(git show:*)", "Bash(git branch:*)",
+      "Bash(git add:*)", "Bash(git commit:*)", "Bash(git mv:*)", "Bash(git switch:*)", "Bash(git fetch:*)",
+      "Bash(bash .claude/hooks/:*)"
+    ],
+    "deny": [
+      "Read(./.env)", "Read(./.env.*)", "Read(./apps/api/.env)", "Bash(git push --force:*)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      { "matcher": "Edit|Write", "hooks": [
+        { "type": "command", "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/fsd-layer-check.sh\"" },
+        { "type": "command", "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/ddd-layer-check.sh\"" }
+      ] }
+    ],
+    "PostToolUse": [
+      { "matcher": "Edit|Write", "hooks": [
+        { "type": "command", "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/format.sh\"" }
+      ] }
+    ]
+  }
+}
