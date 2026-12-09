@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>레고 팬 플랫폼 설계서</title>
+<meta name="claude:search" content="사이드 프로젝트로 만드는 한국 레고 팬 플랫폼 BrickBell(브릭벨)의 브랜드(이름, 로고, 컬러, 글꼴)와 필수 기능 설계서. 28개 후보 중 꼭 필요한 기능 12개만 남겨 기능마다 화면 그림, 데이터 출처, 법적 체크(안전·조건부), 수익 연결점, 난이도를 붙였고 모듈별로 걸러 볼 수 있다. 빨간 표지 위에 기능을 색깔 브릭으로 배치한 법률 상태 지도가 첫 화면에 있다. 제품 기획서, 기능 명세, 서비스 블루프린트, 법률 체크리스트.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Outfit:wght@600;800&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a complete build plan a hobby developer follows feature by feature
+   IDEA a LEGO instruction booklet: red cover, numbered steps, a parts callout box per step
+   PICTURE a baseplate where every feature is a brick coloured by legal status; each feature card carries its own screen mock-up
+   COLOUR BrickBell brand: baseplate green cover, signal orange, ink, paper, sky; never LEGO red+yellow
+   TYPE Black Han Sans display + Noto Sans KR text
+   LAYOUT laptop: title and status tally left, baseplate right; feature cards two-column (text | mock-up); phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#1a1a1a,#ececec);--mute:light-dark(#5e5e5e,#a6a6a6);--line:light-dark(#e2e2e2,#2d2d2d);--panel:light-dark(#f5f5f2,#1c1c1c);--red:light-dark(#1e8e4e,#14663a);--bb-green:#1e8e4e;--bb-orange:#ff7a1a;--bb-ink:#15171c;--bb-paper:#f6f4ee;--bb-sky:#2f80ed;--yel:#ffd200;--ok:#4caf3e;--cond:#ffc400;--blue:light-dark(#0055a5,#6fb2ff);--scr:light-dark(#ffffff,#202020)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,60px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,.disp{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:400;letter-spacing:-.01em}
+.cover{background:var(--red);color:#fff}
+.cover .wrap{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:clamp(24px,4vw,56px);align-items:center}
+.kick{font-size:14px;opacity:.88;margin:0 0 10px}
+h1{font-size:clamp(32px,4.2vw,48px);line-height:1.12;margin:0 0 16px;text-wrap:balance}
+.lead{font-size:17px;margin:0 0 20px;max-width:34em}
+.tally{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));border-top:1px solid rgba(255,255,255,.4)}
+.tally div{padding:12px 10px 6px 0;border-bottom:1px solid rgba(255,255,255,.4)}
+.tally b{display:block;font:400 30px/1.1 "Black Han Sans",sans-serif}
+.tally span{font-size:13.5px;opacity:.92}
+.plate{background:#15171c;border-radius:10px;padding:18px 14px 14px;background-image:radial-gradient(circle,rgba(255,255,255,.16) 0 5px,transparent 5.5px);background-size:22px 22px;box-shadow:inset 0 -6px 0 rgba(0,0,0,.2)}
+.plate h2{font:700 15px "Noto Sans KR",sans-serif;margin:0 0 12px;color:#fff;background:rgba(0,0,0,.35);display:inline-block;padding:3px 10px;border-radius:4px}
+.pmod{margin-bottom:10px}
+.pmod p{margin:0 0 4px;font-size:13px;color:#fff;font-weight:700;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.bricks{display:flex;flex-wrap:wrap;gap:8px 6px}
+.bk{position:relative;display:inline-grid;place-items:center;height:26px;min-width:44px;padding:0 8px;margin-top:6px;border-radius:3px;font:700 13px "Noto Sans KR",sans-serif;color:#1a1a1a;text-decoration:none;box-shadow:inset 0 -4px 0 rgba(0,0,0,.2),inset 0 2px 0 rgba(255,255,255,.45)}
+.bk::before{content:"";position:absolute;left:6px;right:6px;top:-6px;height:7px;background:radial-gradient(circle at 6px 4px,var(--c) 0 4.5px,transparent 5px) 0 0/16px 7px repeat-x}
+.bk.ok{background:var(--ok);--c:var(--ok);color:#fff}
+.bk.cond{background:var(--cond);--c:var(--cond)}
+.bk:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:13px;color:#fff}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+nav.toc{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.scroll{overflow-x:auto}
+nav.toc .scroll{display:flex;gap:6px;padding:10px max(5vw,16px);max-width:1340px;margin:0 auto}
+nav.toc a{flex:none;font-size:14px;color:var(--ink);text-decoration:none;padding:7px 12px;border-radius:999px;border:1px solid var(--line);white-space:nowrap}
+nav.toc a:hover,nav.toc a:focus-visible{border-color:var(--blue);color:var(--blue);outline:none}
+@media(max-width:899px){nav.toc{position:static}}
+h2.sec{font-size:clamp(26px,3vw,34px);line-height:1.2;margin:0 0 8px;text-wrap:balance}
+.sub{color:var(--mute);margin:0 0 22px;max-width:46em}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.box{border:1px solid var(--line);border-radius:8px;padding:16px 18px;background:var(--bg)}
+.box h3{margin:0 0 6px;font-size:17px}
+.box ul{margin:0;padding-left:1.1em}
+.tbl{overflow-x:auto;margin:6px 0 4px}
+table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.5}
+th{text-align:left;border-bottom:2px solid var(--ink);padding:8px 10px;vertical-align:bottom;white-space:nowrap}
+td{border-bottom:1px solid var(--line);padding:8px 10px;vertical-align:top}
+td.num,th.num{text-align:right;white-space:nowrap}
+.pill{display:inline-block;font-size:12.5px;font-weight:700;padding:2px 8px;border-radius:4px;white-space:nowrap}
+.pill.ok{background:var(--ok);color:#fff}.pill.cond{background:var(--cond);color:#1a1a1a}.pill.no{background:var(--mute);color:var(--bg)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
+.filters button{font:500 15px "Noto Sans KR",sans-serif;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.filters button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.filters button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.feat{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:22px;border-top:2px solid var(--ink);padding:22px 0 26px}
+.fh{display:flex;gap:12px;align-items:flex-start;margin-bottom:8px}
+.n{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:6px;background:var(--blue);color:var(--bg);font:400 22px "Black Han Sans",sans-serif}
+.fh h3{margin:0;font-size:20px;line-height:1.35}
+.fh .meta{font-size:13.5px;color:var(--mute)}
+.star{display:inline-block;background:var(--yel);color:#1a1a1a;font-size:12.5px;font-weight:700;padding:1px 7px;border-radius:4px;margin-left:6px;vertical-align:2px;white-space:nowrap}
+.feat ul.d{margin:0 0 12px;padding-left:1.1em}
+.facts{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:6px 10px;font-size:14.5px;margin:0}
+.facts dt{color:var(--mute)}
+.facts dd{margin:0}
+.facts dd ul{margin:2px 0 0;padding-left:1.05em}
+.mock{background:var(--panel);border-radius:12px;padding:14px;align-self:start}
+.scr{background:var(--scr);border:1px solid var(--line);border-radius:10px;padding:12px;font-size:13.5px;line-height:1.45;box-shadow:0 1px 0 var(--line)}
+.scr .bar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;font-weight:700;font-size:14px}
+.scr .bar small{font-weight:400;color:var(--mute);font-size:13px}
+.scr .r{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.scr .r:last-child{border-bottom:0}
+.scr .r b{white-space:nowrap}
+.scr .tag{font-size:12px;padding:1px 6px;border-radius:3px;background:var(--panel);white-space:nowrap}
+.scr .btn{display:inline-block;border:1.5px solid var(--ink);border-radius:6px;padding:3px 9px;font-size:13px;font-weight:700;white-space:nowrap}
+.scr .btn.p{background:var(--blue);border-color:var(--blue);color:var(--bg)}
+.scr .ad{font-size:12.5px;background:light-dark(#fff6cc,#3a3310);padding:5px 8px;border-radius:5px;margin-bottom:8px}
+.scr .big{font:400 28px/1.1 "Black Han Sans",sans-serif}
+.scr .chips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
+.scr .chips span{border:1px solid var(--line);border-radius:999px;padding:2px 9px;font-size:12.5px}
+.scr .chips span.on{background:var(--ink);color:var(--scr)}
+.scr .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.scr .tile{border:1px solid var(--line);border-radius:6px;padding:6px;font-size:12.5px}
+.scr .meter{height:8px;background:var(--panel);border-radius:4px;overflow:hidden;margin-top:3px}
+.scr .meter i{display:block;height:100%;background:var(--ok)}
+.scr svg{display:block;width:100%;height:auto}
+.scr pre{margin:0;font-size:12.5px;background:var(--panel);padding:8px;border-radius:6px;overflow-x:auto}
+.scr .note{font-size:12.5px;color:var(--mute);margin-top:6px}
+.sample{font-size:12.5px;color:var(--mute);margin:8px 2px 0}
+.hide{display:none!important}
+.brand-hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:22px;align-items:stretch}
+.logo-card{border-radius:12px;padding:28px;display:grid;place-items:center;min-height:180px}
+.logo-card svg{width:100%;max-width:420px;height:auto}
+.logo-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
+.logo-row .logo-card{min-height:130px;padding:18px}
+.logo-row .logo-card svg{max-width:160px}
+.cap{font-size:13px;color:var(--mute);margin:6px 0 0}
+.sw{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.sw div{border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.sw i{display:block;height:84px}
+.sw p{margin:0;padding:8px 10px;font-size:13.5px;line-height:1.4}
+.sw b{display:block;font-size:14.5px}
+.wm{font:800 clamp(34px,5vw,56px)/1 "Outfit",sans-serif;letter-spacing:-.02em}
+.dont{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.dont div{border:2px dashed var(--mute);border-radius:10px;padding:12px;font-size:14px}
+.dont svg{width:100%;height:auto;max-width:140px;display:block;margin:0 auto 8px;opacity:.85}
+@media(max-width:900px){.brand-hero{grid-template-columns:minmax(0,1fr)}.sw{grid-template-columns:repeat(3,minmax(0,1fr))}.dont{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.logo-row{grid-template-columns:repeat(2,minmax(0,1fr))}.sw{grid-template-columns:repeat(2,minmax(0,1fr))}}
+footer{color:var(--mute);font-size:13.5px;border-top:1px solid var(--line)}
+@media(max-width:900px){.cover .wrap{grid-template-columns:minmax(0,1fr)}.feat{grid-template-columns:minmax(0,1fr)}.grid2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 5px}.facts{grid-template-columns:minmax(0,1fr)}.facts dt{margin-top:6px}.scr .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header class="cover band">
+<div class="wrap">
+<div>
+<p class="kick">BrickBell(브릭벨) 설계서 · 레고 팬 플랫폼 · 2026년 12월 9일 기준 · 사이드 프로젝트용</p>
+<h1>진짜 필요한 12개만 남겼습니다: 법적으로 걸리는 것도, 3D 에디터도 뺐습니다</h1>
+<p class="lead">가격은 쇼핑몰을 크롤링하지 않고 제휴 API로만 하루 몇 번 갱신하고, 세트마다 새로고침 버튼을 둡니다. 중고 시세는 다른 사이트로 연결하거나 사용자가 직접 제보하게 합니다. 이름에 'LEGO·레고'를 쓰지 않습니다. 2026년 12월 9일 기준 최신 법령·약관으로 다시 검증해 걸리는 건 모두 뺐고, 남은 기능은 아래 조건만 지키면 됩니다. 28개 기능 중 처음 기획의 핵심이면서 팬 수요가 확인되고, 혼자 만들어 유지할 수 있는 것만 골랐습니다. 노란 별은 국내에 제대로 된 게 없는 우리만의 기능입니다.</p>
+<div class="tally" id="tally"></div>
+</div>
+<div class="plate" aria-label="기능별 법적 상태 지도">
+<h2>기능 지도: 브릭 색 = 법적 상태</h2>
+<div id="plate"></div>
+<div class="legend"><span><i style="background:var(--ok)"></i>안전: 설계대로면 문제 없음</span><span><i style="background:var(--cond)"></i>조건부: 표시·문구 의무 있음</span></div>
+</div>
+</div>
+</header>
+
+<nav class="toc" aria-label="목차"><div class="scroll">
+<a href="#brand">브랜드</a><a href="#rules">공통 법적 원칙</a><a href="#verify">최신 검증</a><a href="#features">필수 기능 12개</a><a href="#data">데이터 출처</a><a href="#money">수익 단계</a><a href="#cost">서버비</a><a href="#road">만드는 순서</a>
+</div></nav>
+
+<section class="band" id="brand">
+<div class="wrap">
+<h2 class="sec">브랜드: BrickBell(브릭벨), 그린과 오렌지, 브릭으로 만든 종</h2>
+<p class="sub">BrickLink처럼 "Brick + 짧은 영어 한 단어"로 지었습니다. Bell은 이 사이트가 하는 가장 중요한 일, 단종·가격 알림을 뜻합니다. 레고를 떠올리게 하는 빨강·노랑 조합, 빨간 사각 로고, 미니피규어 모양은 쓰지 않습니다.</p>
+<div class="brand-hero">
+<div><div class="logo-card" style="background:var(--bb-paper);color:var(--bb-ink)"><svg viewBox="0 0 330 72" role="img" aria-label="BrickBell 로고"><rect x="0" y="2" width="68" height="68" rx="16" fill="#1e8e4e"/><g transform="translate(2,1)"><path d="M24 11h16a2 2 0 0 1 2 2v5H22v-5a2 2 0 0 1 2-2z" fill="#ffffff"/><path d="M18 46c0-6 1-11 2-16 1.5-6 6-11 12-11s10.5 5 12 11c1 5 2 10 2 16z" fill="#ffffff"/><rect x="10" y="44" width="44" height="9" rx="3" fill="#ffffff"/><circle cx="32" cy="58" r="4.5" fill="#ff7a1a"/></g><text x="84" y="50" font-family="Outfit, sans-serif" font-weight="800" font-size="40" letter-spacing="-0.8" fill="currentColor">BrickBell</text></svg></div><p class="cap">기본 로고: 브릭 한 개 위에 스터드 하나를 올리면 종 모양이 되고, 아래 오렌지 점이 종추(알림)입니다.</p></div>
+<div class="box"><h3>이름</h3>
+<p style="margin:0 0 8px"><span class="wm" style="font-size:34px;color:var(--bb-green)">BrickBell</span> <span style="color:var(--mute)">· 한글 표기 브릭벨</span></p>
+<ul><li>뜻: 브릭 + 벨(알림). "사고 싶은 세트가 단종되기 전에, 싸질 때 종이 울린다"</li><li>한 줄 소개: 브릭 팬의 가격·단종 알림과 진열 도우미</li><li>도메인: brickbell.kr 미등록 확인(2026-12-09 whois). brickbell.com은 2014년부터 다른 사람이 등록</li><li>쓰기 전에 KIPRIS에서 9·35·42류 상표 검색, 비어 있으면 출원</li></ul></div>
+</div>
+<div class="logo-row">
+<div><div class="logo-card" style="background:var(--bb-paper)"><svg viewBox="0 0 64 64" role="img" aria-label="앱 아이콘"><rect width="64" height="64" rx="15" fill="#1e8e4e"/><path d="M24 11h16a2 2 0 0 1 2 2v5H22v-5a2 2 0 0 1 2-2z" fill="#ffffff"/><path d="M18 46c0-6 1-11 2-16 1.5-6 6-11 12-11s10.5 5 12 11c1 5 2 10 2 16z" fill="#ffffff"/><rect x="10" y="44" width="44" height="9" rx="3" fill="#ffffff"/><circle cx="32" cy="58" r="4.5" fill="#ff7a1a"/></svg></div><p class="cap">앱 아이콘·파비콘 (최소 24px)</p></div>
+<div><div class="logo-card" style="background:#ffffff;color:var(--bb-ink)"><svg viewBox="0 0 64 64" role="img" aria-label="한 색 로고"><g><path d="M24 11h16a2 2 0 0 1 2 2v5H22v-5a2 2 0 0 1 2-2z" fill="currentColor"/><path d="M18 46c0-6 1-11 2-16 1.5-6 6-11 12-11s10.5 5 12 11c1 5 2 10 2 16z" fill="currentColor"/><rect x="10" y="44" width="44" height="9" rx="3" fill="currentColor"/><circle cx="32" cy="58" r="4.5" fill="currentColor"/></g></svg></div><p class="cap">한 색 버전 (도장, 인쇄)</p></div>
+<div><div class="logo-card" style="background:var(--bb-ink)"><svg viewBox="0 0 330 72" role="img" aria-label="어두운 배경 로고"><g transform="translate(0,1)"><path d="M24 11h16a2 2 0 0 1 2 2v5H22v-5a2 2 0 0 1 2-2z" fill="#1e8e4e"/><path d="M18 46c0-6 1-11 2-16 1.5-6 6-11 12-11s10.5 5 12 11c1 5 2 10 2 16z" fill="#1e8e4e"/><rect x="10" y="44" width="44" height="9" rx="3" fill="#1e8e4e"/><circle cx="32" cy="58" r="4.5" fill="#ff7a1a"/></g><text x="74" y="50" font-family="Outfit, sans-serif" font-weight="800" font-size="40" letter-spacing="-0.8" fill="#ffffff">BrickBell</text></svg></div><p class="cap">어두운 배경</p></div>
+</div>
+
+<h3 style="margin:30px 0 10px;font-size:19px">브랜드 컬러</h3>
+<div class="sw">
+<div><i style="background:#1e8e4e"></i><p><b>베이스플레이트 그린</b>#1E8E4E · 메인 60%<br>버튼, 표지, 로고 타일</p></div>
+<div><i style="background:#ff7a1a"></i><p><b>시그널 오렌지</b>#FF7A1A · 강조 10%<br>알림, 목표가 도달, 종추</p></div>
+<div><i style="background:#15171c"></i><p><b>잉크</b>#15171C · 글자<br>본문, 다크 모드 바탕</p></div>
+<div><i style="background:#f6f4ee"></i><p><b>페이퍼</b>#F6F4EE · 바탕 25%<br>카드, 라이트 바탕</p></div>
+<div><i style="background:#2f80ed"></i><p><b>스카이</b>#2F80ED · 보조 5%<br>링크, 정보 표시</p></div>
+</div>
+<p class="cap">그린 위 글자는 흰색, 오렌지 위 글자는 잉크색으로 써야 읽힙니다. 설명서 화면과 조립 단계 번호도 이 그린을 씁니다.</p>
+
+<h3 style="margin:30px 0 10px;font-size:19px">글꼴</h3>
+<div class="grid2">
+<div class="box"><p class="wm" style="margin:0 0 6px">BrickBell 48:12</p><p style="margin:0">Outfit ExtraBold: 로고, 영어 제목, 큰 숫자(가격, D-day). 둥근 모서리가 브릭 스터드와 어울립니다.</p></div>
+<div class="box"><p style="font:700 30px/1.2 'Noto Sans KR',sans-serif;margin:0 0 6px">단종까지 12일 남았어요</p><p style="margin:0">Noto Sans KR(또는 Pretendard): 한글 제목과 본문. 말투는 친구가 알려 주듯 짧고 다정하게.</p></div>
+</div>
+
+<h3 style="margin:30px 0 10px;font-size:19px">하지 말 것</h3>
+<div class="dont">
+<div><svg viewBox="0 0 120 60" aria-hidden="true"><rect x="30" y="4" width="60" height="52" fill="#d01012"/><rect x="34" y="8" width="52" height="44" fill="none" stroke="#ffd500" stroke-width="3"/></svg>빨간 사각형 + 노란 테두리, 빨강·노랑 조합</div>
+<div><svg viewBox="0 0 120 60" aria-hidden="true"><circle cx="60" cy="16" r="12" fill="#ffd500"/><rect x="44" y="30" width="32" height="26" rx="4" fill="#ffd500"/></svg>미니피규어 머리·몸 실루엣</div>
+<div><svg viewBox="0 0 120 60" aria-hidden="true"><text x="60" y="38" text-anchor="middle" font-family="cursive" font-size="22" fill="currentColor">BrickBell</text></svg>흘림체(레고 로고 같은 손글씨체)</div>
+<div><svg viewBox="0 0 120 60" aria-hidden="true"><text x="60" y="38" text-anchor="middle" font-family="Outfit, sans-serif" font-weight="800" font-size="16" fill="currentColor">LEGO Bell</text></svg>이름·도메인·태그라인에 LEGO, 레고</div>
+</div>
+</div>
+</section>
+
+<section class="band" id="rules">
+<div class="wrap">
+<h2 class="sec">모든 기능에 공통으로 지킬 원칙 11가지</h2>
+<p class="sub">취미로 운영해도 면제되지 않는 것이 대부분입니다. 면제되는 건 사업자등록, 부가세, 통신판매업 신고 정도이고, 그것도 수익이 계속 생기면 달라집니다.</p>
+<div class="tbl"><table>
+<thead><tr><th>원칙</th><th>해야 할 일</th><th>근거</th></tr></thead>
+<tbody id="rulesBody"></tbody>
+</table></div>
+</div>
+</section>
+
+<section class="band" id="verify" style="padding-top:0">
+<div class="wrap">
+<h2 class="sec">뺀 것과 지킬 조건 (2026-12-09 최신 검증)</h2>
+<p class="sub">가격·제휴, 데이터·지식재산·3D, 개인정보·커뮤니티, 놓친 위험 찾기까지 4개 분야를 현행 법령(개인정보보호법 2026-09-11 시행본, 정보통신망법 2026-10-02 시행본, 저작권법 2026-10-29 시행본 등)과 약관으로 다시 확인했습니다. 걸리는 것은 고치지 않고 뺐습니다.</p>
+<div class="grid2">
+<div class="box"><h3>뺀 것</h3><ul><li>입체 3D 에디터 (평면 모자이크 메이커로 대체)</li><li>필수가 아니라서 뺀 기능 16개: 중고 제보 시세, 컬렉션 가치, 부품 매칭, BrickLink XML, 누락 도우미, 진열장 시뮬레이터, 정리함, 상태 등급, 리뷰 게시판(세트 댓글로 통합), 대회 허브, MOC 갤러리, 선물 추천, 행사 캘린더, 소식 게시판(자유 게시판으로 통합) 등</li><li>법적 위험으로 뺀 것: 실구매가 계산기, 판매처 신뢰 배지, 나눔·교환, 호환블록 안내</li><li>경품 이벤트, 후원</li><li>레고 공식 제품 사진 (LDraw 렌더·회원 사진만)</li><li>Brickset 데이터 (치수는 회원 실측 제보로)</li><li>BrickLink Studio 파일 읽기와 BDP 규칙 검사 (자체 에디터로 대체)</li><li>운영자의 기사·보도자료 게시 (회원 공유만)</li><li>쿠팡 로고·로켓배송 아이콘, 쿠팡 가격의 그래프 저장</li><li>LEGO·BDP·Ideas 로고 이미지</li></ul></div>
+<div class="box"><h3>더한 조건</h3><ul><li>쿠팡 API 사이트 전체 시간당 8회 이하, 새로고침 시 쿠팡은 대기열</li><li>"조회된 제휴 판매처 N곳 중 최저가", 할인율 자체 계산 금지</li><li>알림은 광고성 기준을 처음부터 전부 준수</li><li>저작권 신고 수령인 공지, 반복 침해자 계정 해지</li><li>리뷰 운영 기준 공개, 제보 시세 "미검증·감정가 아님"</li><li>매칭·추천은 적합도순과 제휴 배지, 어린이가 볼 페이지는 광고 없음</li></ul></div>
+</div>
+</div>
+</section>
+
+<section class="band" id="features" style="padding-top:0">
+<div class="wrap">
+<h2 class="sec">필수 기능 12개: 화면, 데이터, 법적 체크</h2>
+<p class="sub">모듈을 눌러 걸러 볼 수 있습니다. 화면 그림 속 세트 이름, 가격, 날짜는 모두 예시입니다.</p>
+<div class="filters" id="filters" role="group" aria-label="모듈 필터"></div>
+<div id="featList"></div>
+</div>
+</section>
+
+<section class="band" id="data" style="background:var(--panel)">
+<div class="wrap">
+<h2 class="sec">데이터는 어디서 가져오나: 쓸 수 있는 것과 쓰면 안 되는 것</h2>
+<p class="sub">네이버 쇼핑 검색 API는 2026년 7월 31일 종료되어 쓸 수 없습니다. 중고·리셀 사이트는 링크만 겁니다.</p>
+<div class="tbl"><table>
+<thead><tr><th>출처</th><th>판정</th><th>무엇에 쓰나</th><th>조건</th></tr></thead>
+<tbody id="dataBody"></tbody>
+</table></div>
+</div>
+</section>
+
+<section class="band" id="money">
+<div class="wrap">
+<h2 class="sec">취미에서 시작해 돈이 되면 이렇게 넘어갑니다</h2>
+<p class="sub">수익이 한 번이라도 생기면 세금 신고가 필요하고, 계속 반복되면 금액이 작아도 사업자등록 대상이 될 수 있습니다.</p>
+<div class="tbl"><table>
+<thead><tr><th>단계</th><th>수익</th><th>새로 생기는 의무</th><th>여기서 켜는 기능</th></tr></thead>
+<tbody id="moneyBody"></tbody>
+</table></div>
+</div>
+</section>
+
+<section class="band" id="cost" style="background:var(--panel)">
+<div class="wrap">
+<h2 class="sec">서버비는 월 7만 원 안팎에서 시작합니다</h2>
+<p class="sub">Cloudflare Workers·Pages, Supabase Pro, R2, 크롤링 대신 API 배치를 돌리는 작은 VPS 기준입니다. 카카오 알림톡은 쓰지 않습니다. 1달러 1,400원으로 환산했습니다.</p>
+<div class="tbl"><table>
+<thead><tr><th>단계</th><th class="num">월 이용자</th><th class="num">USD/월</th><th class="num">원/월</th><th>주요 항목</th></tr></thead>
+<tbody>
+<tr><td>시작</td><td class="num">약 1천</td><td class="num">약 $48</td><td class="num">약 6.7만</td><td>Supabase Pro $25, Workers $5, VPS 약 $6, 도메인·이메일</td></tr>
+<tr><td>성장</td><td class="num">약 3만</td><td class="num">$135–285</td><td class="num">19만–40만</td><td>DB 컴퓨트 증설, 이미지 저장, 이메일 유료 플랜</td></tr>
+<tr><td>확장</td><td class="num">약 30만</td><td class="num">$700–1,000</td><td class="num">100만–140만</td><td>로그인 MAU 과금, DB Medium 이상, 이메일 대량 발송</td></tr>
+</tbody></table></div>
+<p class="sample">LDraw 부품 라이브러리(압축 약 80MB)는 R2에 올려도 월 몇 백 원 수준입니다.</p>
+</div>
+</section>
+
+<section class="band" id="road">
+<div class="wrap">
+<h2 class="sec">만드는 순서: 3단계, 약 6~7개월</h2>
+<p class="sub">혼자 만드는 사이드 프로젝트 기준입니다. 3개월째에 첫 공개를 하고, 사람들이 오기 시작하면 나머지를 붙입니다.</p>
+<div class="grid2" id="roadList"></div>
+</div>
+</section>
+
+<footer class="band"><div class="wrap">
+웹 리서치(시장·커뮤니티·3D·비용·경쟁사, 상거래·광고법, 데이터·지식재산·API 약관, 개인정보·커뮤니티·알림·AI법, 경쟁사 기능 비교, 최신 법률 검증 4개 분야)와 꾸삐바보 카페 공개 메뉴 구조를 바탕으로 작성했습니다. 조사 결과이며 법률 자문은 아닙니다.<br>
+LEGO® is a trademark of the LEGO Group of companies which does not sponsor, authorize or endorse this site. 이 문서와 이 문서가 설계하는 서비스는 LEGO 그룹과 관련이 없습니다.
+</div></footer>
+
+<script>
+{
+const MODS=[
+{k:'find',t:'세트 찾기'},{k:'price',t:'가격'},{k:'coll',t:'관심 세트'},{k:'after',t:'구매 후'},{k:'comm',t:'커뮤니티'},{k:'make',t:'만들기'},{k:'etc',t:'계정'}];
+const ST={ok:'안전',cond:'조건부'};
+
+const F=[
+{mod:'find',name:'테마별 카탈로그 (구제품 포함)',star:0,mock:'catalog',diff:'하',
+ d:['캐슬, 시티, 해적, 스타워즈 등 카페 리뷰 게시판과 같은 20개 테마로 분류','1949년 이후 단종 세트까지 연도·부품 수·가격대로 필터','세트 번호나 한글 이름으로 검색'],
+ src:'Rebrickable CSV(하루 1회 이하), 이미지는 LDraw 3D 렌더와 회원이 찍은 사진만',
+ s:'ok',lg:['Rebrickable 출처 표시(CSV는 상업 이용까지 허용), MOC 데이터는 받지 않음(약관 5.1)','레고 공식 제품 사진은 쓰지 않음'],money:'없음'},
+{mod:'find',name:'세트 상세와 세트별 댓글',star:0,mock:'detailc',diff:'하',
+ d:['부품 수, 미니피규어, 출시·단종 연도, 회원 실측 치수(3명 이상 일치하면 표시)','가격 비교, 단종 D-day, 진열장 매칭이 모두 이 페이지에 모임','세트마다 댓글과 별점: 따로 리뷰 게시판을 만들지 않음','공식 설명서는 lego.com 링크만'],
+ src:'Rebrickable, 회원 실측 제보, 회원 댓글',
+ s:'cond',lg:['설명서 PDF를 우리 서버에 올리지 않음, Brickset 데이터는 쓰지 않음','협찬 댓글은 첫 부분에 대가 표시, 댓글 운영 기준(작성 권한, 별점 계산, 삭제 기준, 이의 제기) 공개','신고·임시조치 절차'],money:'없음'},
+{mod:'find',name:'단종 D-day 캘린더와 알림',star:1,mock:'dday',diff:'하~중',
+ d:['공식몰 "마지막 구매 기회" 표시를 사람이 확인해 D-day 계산','관심 세트를 찍어 두면 정한 날(예: D-7)에 알림','유니브릭은 목록만 있고 D-day와 알림이 없음'],
+ src:'LEGO.com "마지막 구매 기회" 표시(사람이 하루 1회 확인)',
+ s:'cond',lg:['"단종 확정" 대신 "공식몰 기준 ‘마지막 구매 기회’ 표시, 12/9 확인"','LEGO.com은 자동 수집 금지라 사람이 확인','알림은 광고성 정보 기준을 전부 지킴(공통 원칙 6)'],money:'세트 페이지의 제휴 링크(알림 본문엔 없음)'},
+{mod:'price',name:'판매처 가격 비교와 새로고침 버튼',star:0,mock:'prices',diff:'중',
+ d:['공식몰, 쿠팡, 제휴 오픈마켓 가격을 배치로 갱신, 쿠팡은 인기·위시 많은 세트부터 순환','"가격 새로고침" 버튼: 쿠팡 외 판매처는 즉시 재조회, 쿠팡은 대기열에 넣고 다음 갱신 시각 표시','판매처마다 "N분 전 기준", 오래된 가격은 비교에서 제외'],
+ src:'쿠팡 파트너스 API, LEGO.com 제휴(Rakuten, 피드 미승인 시 공식몰 링크만), 링크프라이스 상품 피드',
+ s:'cond',lg:['쿠팡 검색 API는 시간당 10회: 사이트 전체를 시간당 8회 이하로 묶고 403·429가 오면 즉시 중단','쿠팡 로고·로켓배송 아이콘 금지, 판매처명은 글자로만','"조회된 제휴 판매처 N곳 중 최저가", 배송비 별도, 할인율·이전 가격을 직접 계산하지 않음, 정렬은 수수료와 무관','쿠팡 지정 문구를 화면 맨 위에, 구매 버튼 옆엔 "제휴" 라벨'],money:'제휴 수수료 약 3%(쿠팡, LEGO.com)'},
+{mod:'price',name:'가격 그래프와 목표가 알림',star:0,mock:'chart',diff:'중',
+ d:['우리가 모은 가격으로 90일·1년 그래프(쿠팡 가격은 저장 조항이 확인되지 않아 제외)','"이 가격 이하가 되면 알려줘" 목표가 알림','웹 푸시는 밤 9시~아침 8시에 보내지 않음'],
+ src:'4번에서 쌓은 자체 가격 기록(쿠팡 제외)',
+ s:'cond',lg:['"역대 최저가" 대신 "이 사이트 수집 기간 중 최저"','알림은 광고성 정보 기준을 전부 지킴: 사전 동의, 제목에 (광고), 수신 거부 방법, 야간 미발송, 2년마다 동의 확인'],money:'세트 페이지의 제휴 링크(알림 본문엔 없음)'},
+{mod:'price',name:'단종 구제품 찾기 링크 묶음',star:1,mock:'outlinks',diff:'하',
+ d:['세트 번호 하나로 번개장터, 당근, 중고나라, KREAM, BrickLink 검색 결과로 바로 이동','우리는 검색 주소만 만들고 결과를 가져오지 않음'],
+ src:'각 사이트 공개 검색 주소',
+ s:'ok',lg:['크롤링·저장 없이 링크만: 데이터 권리 침해 없음(링크 자체는 적법, 대법원 2017도19025)','각 사이트 로고는 쓰지 않음'],money:'없음'},
+{mod:'coll',name:'관심 세트(위시리스트)',star:0,mock:'collection',diff:'하',
+ d:['하트 한 번으로 관심 세트 등록','관심 세트에만 단종·목표가 알림이 감','공유 링크(선물 받을 때)'],
+ src:'카탈로그 + 사용자 입력',
+ s:'cond',lg:['처리방침에 관심 목록 처리 명시, 기본 비공개'],money:'없음'},
+{mod:'after',name:'진열장·LED 사이즈 매칭',star:1,mock:'shelf',diff:'중',
+ d:['내 장식장 칸 치수를 입력하면 세트가 들어가는지, 여유가 몇 cm인지','LED 키트가 나온 세트인지 표시','추천 진열장은 적합도순, 제휴 여부는 순위에 영향 없음','진열장 업체 제휴로 서버비를 버는 가장 자연스러운 자리'],
+ src:'회원 실측 세트 치수, 사용자 입력 장식장 치수, 업체 제공 치수',
+ s:'cond',lg:['제휴 업체 항목마다 "제휴" 배지, "제휴가 순위에 영향 없음" 명시','업체 제공 치수는 "업체 제공 값" 표시'],money:'진열장·LED 업체 제휴 링크'},
+{mod:'after',name:'정품 판별 체크리스트',star:1,mock:'check',diff:'하',
+ d:['박스 인쇄, 브릭 각인, 봉투, 설명서 체크 항목','"이거 정품인가요" 게시판의 반복 질문을 줄임','결과는 "확인 필요 항목 N개"까지만, 판정은 하지 않음'],
+ src:'직접 작성한 가이드, 직접 그린 일러스트',
+ s:'ok',lg:['LEGO 로고 이미지를 쓰지 않음','"참고용 가이드, 정품 보증 아님"','특정 판매자를 가품으로 지목하는 글은 임시조치 대상'],money:'없음'},
+{mod:'comm',name:'게시판 (세일 제보·질문·자유)',star:0,mock:'board',diff:'중',
+ d:['게시판은 세 개만: 세일 제보, 질문, 자유','댓글, 좋아요, 이미지 첨부, 신고 버튼','소식 공유는 자유 게시판에서 "원문 링크 + 내 요약" 형식으로'],
+ src:'사용자 게시물',
+ s:'cond',lg:['임시조치 절차를 약관에 구체적으로, 저작권 신고 수령인 공지, 반복 침해자 계정 해지','기사 전문·사진 붙여넣기 금지','운영정책, 이용약관 게시'],money:'게시판 사이 광고(단계 2)'},
+{mod:'make',name:'모자이크 메이커: 그림·사진 → 브릭 도안 → 설명서 PDF',star:1,mock:'img2brick',diff:'중',
+ d:['내가 그린 그림이나 찍은 사진을 올리면 평면 브릭 모자이크로 변환','크기(예: 32×32, 48×48 스터드)와 색 수 선택, 레고 색상표에 맞춤','줄 단위 조립 설명서 PDF와 부품표 자동 생성','입체 3D 에디터는 빼고 평면만: 브릭이 끼워지는 계산이 필요 없어 혼자서도 가능'],
+ src:'브라우저 안에서 이미지 처리, 브릭 색상표(Rebrickable colors), PDF 생성(pdf-lib)',
+ s:'cond',lg:['본인이 권리를 가진 그림·사진만 올리도록 업로드 때 확인','캐릭터·로고 등 남의 저작물·상표 변환 결과는 공유 불가','원본 이미지는 변환 후 서버에 저장하지 않음'],money:'수익 단계 3에서 모자이크 부품 키트 판매(직접 판매라 통신판매업 신고 필요)'},
+{mod:'etc',name:'계정과 알림 센터',star:0,mock:'account',diff:'중',
+ d:['카카오, 네이버, 구글 로그인','만 14세 이상만 가입, 14세 미만으로 확인되면 즉시 정지·파기','알림 종류별 켜고 끄기, 탈퇴 시 바로 파기'],
+ src:'Supabase Auth',
+ s:'cond',lg:['처리방침: 운영자 본인이 보호책임자, 쿠키와 거부 방법, 해외 처리위탁(Supabase·Cloudflare·메일 발송사) 공개','유출 가능성 단계부터 72시간 내 통지: 문안과 전체 메일 발송 수단 미리 준비','개인 비영리 운영자에게도 개인정보보호법 적용'],money:'없음'}
+];
+
+const R=[
+['이름·로고','서비스명·도메인·앱 이름에 "LEGO", "레고"와 그 변형을 쓰지 않음. 레고 로고, 미니피규어 실루엣 로고 금지. LEGO·BDP·Ideas 로고 이미지는 어디에도 쓰지 않음','LEGO Fair Play 정책(2026-12-09 원문 확인)'],
+['면책 문구','모든 페이지 하단에 "LEGO® is a trademark of the LEGO Group…" 문구','LEGO Fair Play 정책'],
+['가격 수집','쇼핑몰 크롤링 금지. 제휴 API·피드만. 쿠팡 검색 API는 사이트 전체 시간당 8회 이하, 403·429면 즉시 중단','부정경쟁방지법, 저작권법 93조, 쿠팡 파트너스 가이드'],
+['가격 표기','"조회된 제휴 판매처 N곳 중 최저가", 판매처별 수집 시각, 배송비 별도, 할인율·이전 가격 자체 계산 안 함, "수집 기간 중 최저"','표시광고법 3·5조, 공정위 2025-158 의결'],
+['제휴 표시','화면 맨 위에 쿠팡 지정 문구 전체("이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다")와 다른 제휴처 안내, 구매 버튼 옆 "제휴" 라벨. 쿠팡 로고·로켓배송 아이콘 금지','추천·보증 심사지침, 쿠팡 파트너스 가이드'],
+['알림','광고성 정보 기준을 처음부터 전부 지킴: 사전 동의, 제목에 (광고), 수신 거부 방법(로그인 없이), 웹 푸시는 21~08시 발송 안 함, 처리 결과 통지, 2년마다 동의 확인. 본문엔 제휴 링크 없음','정보통신망법 50조, 50조의9 과징금(매출 없어도 최대 20억 원)'],
+['개인정보','최소 수집, 처리방침(보호책임자=운영자, 쿠키, 해외 위탁), 만 14세 이상 가입, 유출 가능성 단계 72시간 통지','개인정보보호법(2026-09-11 시행본)'],
+['게시물','신고·임시조치 절차를 약관에 구체적으로, 저작권 신고 수령인 공지, 반복 침해자 계정 해지, 허위조작정보·혐오 신고 사유, 불법촬영물 인지 즉시 삭제','정보통신망법 44조의2·44조의7, 저작권법 102·103조, 전기통신사업법 22조의5'],
+['광고','애드센스는 비개인화 광고 기본, 모자이크 메이커처럼 어린이가 쓸 수 있는 페이지엔 광고 없음, 유럽 방문자 동의 배너','개인정보위 맞춤형 광고 정책, Google 정책'],
+['공식 자료','레고 공식 사진은 쓰지 않음(LDraw 렌더·회원 사진만), 설명서는 lego.com 링크만, LEGO.com 자동 수집 안 함','LEGO.com 이용약관(2026-02-27), Fair Play 정책'],
+['업로드','본인 권리 확인, 파일 형식·크기 제한, 압축 폭탄·경로 탈출 검사, 신고 즉시 비공개','저작권법, 보안 기본']
+];
+
+const D=[
+['Rebrickable CSV','ok','카탈로그, 부품 인벤토리','출처 표시로 상업 이용 허용, 자동 다운로드 하루 1회, MOC 데이터는 받지 않음'],
+['LDraw 부품 라이브러리','ok','세트 이미지 렌더, 설명서 부품 그림','CC BY 2.0/4.0, 출처·라이선스·변경 사실 표시'],
+['쿠팡 파트너스 API','cond','가격 비교, 구매 링크','채널 등록·승인 후 키 발급, 검색 시간당 10회, 로고 금지, 가격 그래프엔 저장 안 함'],
+['LEGO.com 제휴(Rakuten)','cond','공식몰 구매 링크','한국 제휴 페이지 있음, 가입 만 18세 이상, 피드 미승인 시 공식몰 링크만'],
+['링크프라이스 상품 피드','cond','오픈마켓 가격','가맹 승인 후 머천트별 피드 약관 확인'],
+['사용자 제보','ok','세트 실측 치수','자체 데이터, 3명 이상 일치할 때만 표시, 제보 빈도 제한'],
+['Brickset API','no','사용 안 함','"베낀 사이트" 판단이 Brickset 재량이라 제외'],
+['네이버 쇼핑 검색 API','no','사용 불가','2026-07-31 완전 종료'],
+['BrickLink API·Studio 파일','no','사용 안 함','API는 판매자 전용, Studio 파일은 읽지 않음. 구매 목록 XML 생성과 링크만'],
+['KREAM, BrickEconomy, 번개장터, 당근','no','링크만','검색 주소로 연결만(링크 자체는 적법), 로고 사용 안 함'],
+['LEGO.com 페이지·이미지·설명서','no','링크만','사진·설명서 복제와 자동 수집 금지']
+];
+
+const M=[
+['1. 취미','0원','개인정보보호법, 표시·게시물 의무는 그대로. 사업자등록·통신판매업 신고 불필요','12개 기능 전부(제휴 링크 없이 일반 링크)'],
+['2. 소소한 수익','제휴 수수료, 애드센스','제휴 대가 표시, 다음 해 5월 기타·사업소득 신고. 반복되면 사업자등록 검토','제휴 링크, 광고, 진열장·정리함 업체 제휴'],
+['3. 사업','키트 판매, 구독','사업자등록(간이과세 연 1억 400만 원 미만), 키트를 직접 팔거나 구독을 받으면 통신판매업 신고, 구독은 무료→유료 30일 전 고지와 동의, 해지를 가입만큼 쉽게','모자이크 부품 키트 판매, 프리미엄(고급 알림 조건, 가격 기록 전체)']
+];
+
+const RD=[
+['1단계: 핵심 (2~3개월) → 첫 공개','계정·알림 센터, 테마별 카탈로그, 세트 상세와 댓글, 가격 비교와 새로고침, 구제품 찾기 링크, 관심 세트, 단종 D-day',[12,1,2,4,6,7,3]],
+['2단계: 팬들이 찾아오게 (+2개월)','가격 그래프와 목표가 알림, 진열장·LED 매칭, 정품 체크리스트, 게시판',[5,8,9,10]],
+['3단계: 만들기 (+2개월)','모자이크 메이커(그림 → 도안 → 설명서 PDF). 반응이 좋으면 모자이크 키트 판매로',[11]]
+];
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+F.forEach((f,i)=>f.n=i+1);
+
+const brick=(x,y,w,h,c)=>{let s=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="${c}"/><rect x="${x}" y="${y+h-4}" width="${w}" height="4" fill="rgba(0,0,0,.18)"/>`;for(let k=0;k<Math.floor(w/14);k++)s+=`<rect x="${x+4+k*14}" y="${y-4}" width="8" height="5" rx="1.5" fill="${c}"/>`;return s};
+const box=(w,h,c,label)=>`<svg viewBox="0 0 120 80" aria-hidden="true"><rect x="8" y="10" width="104" height="62" rx="4" fill="${c}"/><rect x="14" y="16" width="56" height="10" rx="2" fill="rgba(255,255,255,.85)"/>${brick(52,42,56,20,'#ffd200')}${brick(22,50,28,14,'#0055a5')}<text x="16" y="24" font-size="8" fill="#1a1a1a">${label}</text></svg>`;
+const MK={
+catalog:()=>`<div class="scr"><div class="bar">테마 <small>단종 포함</small></div><div class="chips"><span class="on">캐슬</span><span>시티</span><span>해적</span><span>스타워즈</span><span>테크닉</span><span>보태니컬</span></div><div class="tiles">${[['#b71c1c','1984 캐슬'],['#37474f','2022 성'],['#5d4037','1990 요새']].map(t=>`<div class="tile">${box(0,0,t[0],t[1])}${t[1]}</div>`).join('')}</div></div>`,
+detailc:()=>`<div class="scr"><div class="bar">10305 · 성 세트 <small>예시</small></div><div class="r"><span>부품 · 미니피겨</span><b>4,514개 · 22개</b></div><div class="r"><span>박스 (회원 실측 4명)</span><b>57×48×18cm</b></div><div class="r"><span>단종</span><b style="color:#d4001a">D-12</b></div><div style="padding-top:8px"><b>댓글 23</b> · ★ 4.6</div><div class="r"><span>성벽 조립이 제일 재밌어요</span><span class="tag">★5</span></div><div class="r"><span>진열장 40cm 칸에 딱 들어가요</span><span class="tag">★4</span></div></div>`,
+detail:()=>`<div class="scr"><div class="bar">10305 · 성 세트 <small>예시</small></div><div class="tiles" style="grid-template-columns:1fr 1fr"><div class="tile">${box(0,0,'#5d4037','4514 pcs')}</div><div style="font-size:13px"><div class="r"><span>부품</span><b>4,514개</b></div><div class="r"><span>미니피겨</span><b>22개</b></div><div class="r"><span>박스</span><b>57×48×18cm</b></div><div class="r"><span>설명서</span><span class="btn">lego.com ↗</span></div></div></div></div>`,
+dday:()=>`<div class="scr"><div class="bar">단종 예정 <small>관심 3개</small></div>${[['D-12','항구 마을','#d4001a'],['D-31','우주선 모듈','#f57d20'],['D-58','꽃다발','#4caf3e']].map(r=>`<div class="r"><span><b style="color:${r[2]}">${r[0]}</b> ${r[1]}</span><span class="btn">알림 켜짐</span></div>`).join('')}<div class="note">공식몰 표시 기준 · 12/9 확인</div></div>`,
+news:()=>`<div class="scr"><div class="bar">레고 소식 <small>회원 공유</small></div>${[['회원','2027년 1월 신제품 라인업 정리','♥ 52'],['회원','BDP 2028 Wave 1 결과 정리','♥ 31'],['회원','포인트 2배 행사 안내','♥ 12']].map(r=>`<div class="r"><span><span class="tag">${r[0]}</span> ${r[1]}</span><span class="tag">${r[2]}</span></div>`).join('')}<div style="margin-top:8px"><span class="btn p">+ 소식 공유</span> <small style="color:var(--mute)">원문 링크 + 내 요약</small></div><div class="note">기사 전문·사진 붙여넣기 금지</div></div>`,
+prices:()=>`<div class="scr"><div class="ad">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다. 다른 제휴 판매처 링크도 수수료를 받습니다.</div><div class="bar">조회된 제휴 판매처 3곳 <small>실시간 아님 · 배송비 별도</small></div>${[['오픈마켓 A','8분 전','331,500원'],['쿠팡','41분 전','349,000원'],['레고 공식몰','8분 전','399,900원']].map(r=>`<div class="r"><span>${r[0]} <small style="color:var(--mute)">${r[1]}</small> <span class="tag">제휴</span></span><b>${r[2]}</b></div>`).join('')}<div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><span class="btn p">↻ 가격 새로고침</span><small style="color:var(--mute)">쿠팡은 대기열 등록 · 다음 갱신 14:00</small></div></div>`,
+chart:()=>`<div class="scr"><div class="bar">90일 가격 <small>목표가 320,000원</small></div><svg viewBox="0 0 300 110" aria-hidden="true"><line x1="0" y1="72" x2="300" y2="72" stroke="#f57d20" stroke-dasharray="5 4"/><polyline fill="none" stroke="#0055a5" stroke-width="3" points="0,30 30,32 60,28 90,40 120,38 150,52 180,50 210,62 240,58 270,78 300,80"/><circle cx="270" cy="78" r="5" fill="#d4001a"/><text x="190" y="98" font-size="11" fill="#d4001a">목표가 도달 → 알림</text></svg><div class="note">쿠팡 제외 · 수집 기간 중 최저 · (광고) 표기 알림, 야간 미발송</div></div>`,
+resale:()=>`<div class="scr"><div class="bar">제보 시세 <small>사용자 제보·미검증 · 14건</small></div><div class="r"><span>미개봉 S</span><b>중앙값 412,000원</b></div><div class="r"><span>개봉 완품 B</span><b>중앙값 268,000원</b></div><div class="r"><span>내 거래가 제보</span><span class="btn p">+ 제보</span></div><div class="note">BrickLink·KREAM 시세는 각 사이트에서 확인 ↗</div></div>`,
+outlinks:()=>`<div class="scr"><div class="bar">6285 구제품 찾기 <small>검색 결과로 이동</small></div><div class="chips">${['번개장터 ↗','당근 ↗','중고나라 ↗','KREAM ↗','BrickLink ↗'].map(s=>`<span>${s}</span>`).join('')}</div><div class="note">우리는 결과를 가져오거나 저장하지 않습니다</div></div>`,
+collection:()=>`<div class="scr"><div class="bar">관심 세트 <small>9개</small></div>${[['항구 마을','단종 D-12 · 알림 켜짐'],['테크닉 슈퍼카','목표가 320,000원'],['꽃다발','알림 꺼짐']].map(r=>`<div class="r"><span>♥ ${r[0]}</span><span class="tag">${r[1]}</span></div>`).join('')}<div class="note">공유 링크 복사</div></div>`,
+value:()=>`<div class="scr"><div class="bar">컬렉션 평가 <small>정가·제보 시세 기준</small></div><div class="big">약 8,420,000원</div><div class="r"><span>정가 합계</span><b>6,910,000원</b></div><div style="display:flex;gap:6px;margin-top:6px"><span class="btn">PDF</span><span class="btn">CSV</span></div><div class="note">참고치이며 감정가·보험가액이 아닙니다</div></div>`,
+parts:()=>`<div class="scr"><div class="bar">내 부품으로 만들 수 있는 것</div>${[['작은 마을 집',92],['해적 보트',74],['기사 초소',61]].map(r=>`<div style="padding:5px 0">${r[0]} <b style="float:right">${r[1]}%</b><div class="meter"><i style="width:${r[1]}%"></i></div></div>`).join('')}</div>`,
+xml:()=>`<div class="scr"><div class="bar">BrickLink 구매 목록 <span class="btn">복사</span></div><pre>&lt;INVENTORY&gt;
+ &lt;ITEM&gt;&lt;ITEMTYPE&gt;P&lt;/ITEMTYPE&gt;
+  &lt;ITEMID&gt;3001&lt;/ITEMID&gt;&lt;COLOR&gt;5&lt;/COLOR&gt;
+  &lt;MINQTY&gt;4&lt;/MINQTY&gt;&lt;MAXPRICE&gt;0.20&lt;/MAXPRICE&gt;
+ &lt;/ITEM&gt;
+&lt;/INVENTORY&gt;</pre></div>`,
+missing:()=>`<div class="scr"><div class="bar">부품 누락 도우미 <small>3단계 중 2</small></div><div class="chips"><span>① 세트 번호</span><span class="on">② 봉투 3번</span><span>③ 신청</span></div><svg viewBox="0 0 300 60" aria-hidden="true">${brick(10,20,42,24,'#d4001a')}${brick(70,20,28,24,'#ffd200')}${brick(116,20,56,24,'#0055a5')}${brick(190,20,28,24,'#4caf3e')}<rect x="186" y="12" width="36" height="40" fill="none" stroke="#f57d20" stroke-width="3" rx="4"/></svg><div class="note">선택한 부품 → 레고 공식 부품 신청 페이지로 ↗</div></div>`,
+shelf:()=>`<div class="scr"><div class="bar">내 장식장에 들어갈까? <small>칸 40×35×30cm</small></div><svg viewBox="0 0 300 140" aria-hidden="true"><rect x="40" y="10" width="220" height="120" fill="none" stroke="currentColor" stroke-width="3"/><rect x="60" y="48" width="150" height="82" fill="#5d4037" opacity=".85"/><line x1="210" y1="60" x2="260" y2="60" stroke="#4caf3e" stroke-width="2"/><text x="214" y="54" font-size="11" fill="#4caf3e">여유 5cm</text><line x1="60" y1="40" x2="60" y2="10" stroke="#4caf3e" stroke-width="2"/><text x="66" y="28" font-size="11" fill="#4caf3e">위 여유 4cm</text></svg><div class="r"><span><span class="pill ok">들어감</span> LED 키트 있음</span><span class="btn">추천 진열장 · 제휴</span></div><div class="note">적합도순 · 제휴가 순위에 영향 없음</div></div>`,
+sim:()=>`<div class="scr"><div class="bar">진열장 배치 <small>3칸</small></div><svg viewBox="0 0 300 150" aria-hidden="true">${[10,58,106].map(y=>`<rect x="20" y="${y}" width="260" height="44" fill="none" stroke="currentColor" stroke-width="2"/>`).join('')}<rect x="28" y="22" width="90" height="32" fill="#5d4037"/><rect x="126" y="30" width="60" height="24" fill="#0055a5"/><rect x="28" y="70" width="140" height="32" fill="#37474f"/><rect x="176" y="80" width="40" height="22" fill="#d4001a"/><rect x="28" y="124" width="70" height="26" fill="#4caf3e" opacity=".5" stroke="#4caf3e" stroke-dasharray="4 3"/><text x="104" y="141" font-size="11" fill="currentColor">위시 세트 (가상)</text></svg></div>`,
+storage:()=>`<div class="scr"><div class="bar">정리함 추천 <small>부품 3,210개</small></div><svg viewBox="0 0 300 90" aria-hidden="true">${Array.from({length:12},(_,i)=>`<rect x="${10+(i%6)*48}" y="${8+Math.floor(i/6)*40}" width="42" height="34" rx="3" fill="${['#d4001a','#ffd200','#0055a5','#4caf3e','#ececec','#1a1a1a'][i%6]}" opacity=".8"/>`).join('')}</svg><div class="r"><span>필요한 칸</span><b>24칸 × 2개</b></div></div>`,
+check:()=>`<div class="scr"><div class="bar">정품 체크리스트 <small>6개 중 4개 확인</small></div>${[['박스 로고 인쇄 선명',1],['브릭 스터드에 각인',1],['봉투 번호 인쇄',1],['설명서 종이 질감',1],['색상 일치',0],['바코드 조회',0]].map(r=>`<div class="r"><span>${r[1]?'☑':'☐'} ${r[0]}</span></div>`).join('')}<div class="note">확인 필요 항목 2개 · 참고용 가이드, 정품 보증 아님</div></div>`,
+grade:()=>`<div class="scr"><div class="bar">상태 등급</div><div class="tiles" style="grid-template-columns:repeat(4,minmax(0,1fr))">${[['S','미개봉 새것'],['A','박스 손상'],['B','개봉 완품'],['C','부품 일부 없음']].map(g=>`<div class="tile" style="text-align:center"><div class="big">${g[0]}</div>${g[1]}</div>`).join('')}</div></div>`,
+board:()=>`<div class="scr"><div class="bar">게시판 <small>세일 제보</small></div>${[['[쿠팡] 테크닉 슈퍼카 20% 할인','댓글 18'],['포인트 2배 행사 오늘까지','댓글 7'],['보태니컬 꽃다발 최저가','댓글 3']].map(r=>`<div class="r"><span>${r[0]}</span><span class="tag">${r[1]}</span></div>`).join('')}<div class="note">모든 글에 신고 버튼 · 권리침해 신고 시 임시조치</div></div>`,
+review:()=>`<div class="scr"><div class="bar">리뷰 <small>★ 4.6 · 38개</small></div><div class="r"><span>조립 재미</span><b>★★★★★</b></div><div class="r"><span>전시 만족</span><b>★★★★☆</b></div><div style="padding-top:6px"><span class="tag">협찬</span> 이 리뷰는 제품을 무상 제공받아 작성했습니다…</div></div>`,
+contest:()=>`<div class="scr"><div class="bar">대회·이벤트</div>${[['BrickLink Designer Program','2028 Wave 2','D-45'],['LEGO Ideas 상시 응모','200개 이상','상시'],['카페 캐슬 디오라마 대회','예시','D-20']].map(r=>`<div class="r"><span>${r[0]} <span class="tag">${r[1]}</span></span><b>${r[2]}</b></div>`).join('')}</div>`,
+instr:()=>`<div class="scr"><div class="bar">설명서 PDF <small>12 / 48단계</small></div><div style="display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center"><div style="border:2px solid currentColor;border-radius:6px;padding:4px 6px;font-size:12px"><svg viewBox="0 0 80 40" width="80" aria-hidden="true">${brick(4,14,28,16,'#d4001a')}${brick(40,14,42,16,'#ffd200')}</svg>2× 1×2<br>1× 1×3</div><svg viewBox="0 0 160 80" aria-hidden="true"><text x="0" y="22" font-size="26" font-family="Black Han Sans" fill="currentColor">12</text>${brick(40,50,84,18,'#8d8d8d')}${brick(54,34,28,16,'#d4001a')}${brick(86,34,42,16,'#ffd200')}</svg></div><div class="r"><span>필요 부품</span><b>312개 · 18색</b></div></div>`,
+img2brick:()=>`<div class="scr"><div class="bar">그림 → 브릭 <small>32×32 스터드 · 8색</small></div><div style="display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center"><svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="#fffdf5" stroke="currentColor" stroke-opacity=".2"/><path d="M50 82 C20 60 12 40 28 28 C40 20 50 30 50 38 C50 30 60 20 72 28 C88 40 80 60 50 82Z" fill="none" stroke="#d4001a" stroke-width="4" stroke-linejoin="round"/></svg><b style="font-size:20px">→</b><svg viewBox="0 0 100 100" aria-hidden="true">${(()=>{let o='';const H=[[0,0,0,0,0,0,0,0,0,0],[0,0,1,1,0,0,1,1,0,0],[0,1,1,1,1,1,1,1,1,0],[0,1,1,1,1,1,1,1,1,0],[0,1,1,1,1,1,1,1,1,0],[0,0,1,1,1,1,1,1,0,0],[0,0,0,1,1,1,1,0,0,0],[0,0,0,0,1,1,0,0,0,0],[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0]];H.forEach((row,y)=>row.forEach((v,x)=>{const c=v?'#d4001a':'#f2efe6';o+=`<rect x="${x*10}" y="${y*10}" width="10" height="10" fill="${c}" stroke="rgba(0,0,0,.12)"/><circle cx="${x*10+5}" cy="${y*10+5}" r="3" fill="${c}" stroke="rgba(0,0,0,.18)"/>`}));return o})()}</svg></div><div class="r" style="margin-top:6px"><span>설명서 PDF 32줄 · 부품표</span><span class="btn p">PDF 만들기</span></div><div class="note">본인 그림만 · 원본은 변환 후 저장하지 않음</div></div>`,
+editor:()=>`<div class="scr"><div class="bar">3D 에디터 <small>스터드 맞춤 켜짐</small></div><div class="chips"><span class="on">브릭</span><span>플레이트</span><span>타일</span><span>경사</span><span>색상</span></div><svg viewBox="0 0 300 120" aria-hidden="true"><defs><pattern id="g" width="15" height="15" patternUnits="userSpaceOnUse"><circle cx="7.5" cy="7.5" r="3" fill="currentColor" opacity=".15"/></pattern></defs><rect x="0" y="90" width="300" height="30" fill="url(#g)"/>${brick(60,70,84,20,'#0055a5')}${brick(102,50,56,20,'#ffd200')}<g opacity=".55">${brick(160,30,42,20,'#d4001a')}</g><text x="208" y="44" font-size="11" fill="currentColor">놓을 위치</text></svg><div class="note">실행 취소 · 다시 실행 · .ldr 저장</div></div>`,
+gallery:()=>`<div class="scr"><div class="bar">창작 갤러리</div><div class="tiles">${['#37474f','#1565c0','#2e7d32'].map((c,i)=>`<div class="tile"><svg viewBox="0 0 100 60" aria-hidden="true"><rect width="100" height="60" fill="${c}" opacity=".25"/>${brick(20,30,56,20,c)}</svg>♥ ${[124,88,41][i]} · CC BY</div>`).join('')}</div></div>`,
+gift:()=>`<div class="scr"><div class="bar">선물 추천</div><div class="chips"><span class="on">9~12세</span><span class="on">5만 원 이하</span><span>시티</span></div>${[['소방서 미니 세트','49,900원'],['우주 탐사 로버','39,900원']].map(r=>`<div class="r"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')}<div class="note">받는 사람 기준 · 보유 세트 제외 · 작은 부품 주의</div></div>`,
+events:()=>`<div class="scr"><div class="bar">12월 행사</div>${[['12/12','포인트 2배 시작'],['12/19','카페 블럭시장 오픈'],['1/1','신제품 출시']].map(r=>`<div class="r"><span><b>${r[0]}</b> ${r[1]}</span><span class="btn">저장</span></div>`).join('')}</div>`,
+account:()=>`<div class="scr"><div class="bar">알림 설정</div>${[['단종 D-day',1],['목표가 도달',1],['댓글·답글',1],['야간 알림 (21~08시)',0]].map(r=>`<div class="r"><span>${r[0]}</span><span class="pill ${r[1]?'ok':'no'}">${r[1]?'켜짐':'꺼짐'}</span></div>`).join('')}<div class="note">카카오·네이버·구글 로그인 · 만 14세 이상 · 수신 거부는 로그인 없이</div></div>`
+};
+
+const tally=['ok','cond'].map(k=>[k,F.filter(f=>f.s===k).length]);
+document.getElementById('tally').innerHTML=`<div><b>${F.length}개</b><span>전체 기능</span></div><div><b>${F.filter(f=>f.star).length}개</b><span>우리만의 기능</span></div>`+tally.map(([k,c])=>`<div><b>${c}개</b><span>${ST[k]}</span></div>`).join('');
+document.getElementById('plate').innerHTML=MODS.map(m=>`<div class="pmod"><p>${m.t}</p><div class="bricks">${F.filter(f=>f.mod===m.k).map(f=>`<a class="bk ${f.s}" href="#f${f.n}" title="${esc(f.name)} · ${ST[f.s]}">${f.n}${f.star?'★':''}</a>`).join('')}</div></div>`).join('');
+document.getElementById('rulesBody').innerHTML=R.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+const DL={ok:'쓸 수 있음',cond:'조건부',no:'안 됨'};
+document.getElementById('dataBody').innerHTML=D.map(r=>`<tr><td><b>${r[0]}</b></td><td><span class="pill ${r[1]}">${DL[r[1]]}</span></td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('');
+document.getElementById('moneyBody').innerHTML=M.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('');
+document.getElementById('roadList').innerHTML=RD.map(r=>`<div class="box"><h3>${r[0]}</h3><p style="margin:0 0 8px">${r[1]}</p><div class="bricks" style="gap:8px 6px">${r[2].map(n=>{const f=F[n-1];return `<a class="bk ${f.s}" href="#f${n}" title="${esc(f.name)}">${n}</a>`}).join('')}</div></div>`).join('');
+
+const card=f=>`<article class="feat" id="f${f.n}" data-mod="${f.mod}" data-star="${f.star}">
+<div><div class="fh"><span class="n">${f.n}</span><div><h3>${esc(f.name)}${f.star?'<span class="star">★ 우리만</span>':''}</h3><div class="meta">${MODS.find(m=>m.k===f.mod).t} · 난이도 ${f.diff}</div></div></div>
+<ul class="d">${f.d.map(x=>`<li>${x}</li>`).join('')}</ul>
+<dl class="facts"><dt>데이터</dt><dd>${f.src}</dd><dt>법적 체크</dt><dd><span class="pill ${f.s}">${ST[f.s]}</span><ul>${f.lg.map(x=>`<li>${x}</li>`).join('')}</ul></dd><dt>수익 연결</dt><dd>${f.money}</dd></dl></div>
+<div class="mock">${MK[f.mock]()}<p class="sample">화면 예시 · 이름·가격·날짜는 샘플</p></div>
+</article>`;
+document.getElementById('featList').innerHTML=F.map(card).join('');
+
+const fl=document.getElementById('filters');
+const opts=[{k:'all',t:'전체 '+F.length},{k:'star',t:'★ 우리만의 기능'},...MODS.map(m=>({k:m.k,t:m.t}))];
+fl.innerHTML=opts.map((o,i)=>`<button type="button" id="flt-${o.k}" data-k="${o.k}" aria-pressed="${i===0}">${o.t}</button>`).join('');
+const apply=k=>{
+  fl.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));
+  document.querySelectorAll('.feat').forEach(a=>{const show=k==='all'||(k==='star'?a.dataset.star==='1':a.dataset.mod===k);a.classList.toggle('hide',!show)});
+  try{localStorage.setItem('lego-bp-filter',k)}catch(e){}
+};
+fl.addEventListener('click',e=>{const b=e.target.closest('button');if(b)apply(b.dataset.k)});
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#f"]');if(a){const t=document.querySelector(a.getAttribute('href'));if(t&&t.classList.contains('hide'))apply('all')}});
+let saved='all';try{saved=localStorage.getItem('lego-bp-filter')||'all'}catch(e){}
+if(opts.some(o=>o.k===saved))apply(saved);
+if(location.hash.startsWith('#f')){apply('all');const t=document.querySelector(location.hash);if(t)t.scrollIntoView()}
+}
+</script>
+</body>
+</html>
