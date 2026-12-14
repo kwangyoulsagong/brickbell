@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BrickBell 스토리보드</title>
-<meta name="claude:search" content="BrickBell(브릭벨) 레고 팬 앱의 화면 스토리보드. 스케치북 종이 위에 15개 장면을 번호 순서대로 휴대폰 화면 시안과 손글씨 메모로 배치했다. 홈, 카탈로그, 세트 상세, 추억의 세트 찾기, 단종 캘린더, 관심 세트, 진열장 매칭, 정품 체크, 게시판, 모자이크 메이커, 설명서 PDF, 로그인, 태어난 해, 미니피겨 도안, 행사 달력 화면. UI 시안, 와이어프레임, 화면 흐름도.">
+<meta name="claude:search" content="BrickBell(브릭벨) 레고 팬 앱의 화면 스토리보드. 스케치북 종이 위에 15개 장면을 번호 순서대로 휴대폰 화면 시안과 손글씨 메모로 배치했다. 홈, 카탈로그, 세트 상세, 추억의 세트 찾기, 단종 캘린더, 관심 세트, 진열장 매칭, 정품 체크, 게시판, 3D 브릭 쌓기, 3D 설명서, 로그인, 태어난 해, 미니피겨 도안, 행사 달력 화면. UI 시안, 와이어프레임, 화면 흐름도.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;800&family=Noto+Sans+KR:wght@400;500;700;800&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
 <style>
@@ -306,49 +306,43 @@ footer{font-size:12.5px;color:var(--mute);border-top:1px solid #d9d3c5;margin-to
 <p class="note">가격은 <u>회원 제보 · 확인 안 됨</u>으로. 소식은 원문 링크 + 내 요약만.</p>
 </section>
 
-<!-- 10 mosaic -->
+<!-- 10 stack -->
 <section class="panel">
-<div class="pn"><b>10</b><span>모자이크 메이커</span><em>그림 → 브릭 도안</em></div>
+<div class="pn"><b>10</b><span>3D 브릭 쌓기</span><em>만들기 탭</em></div>
 <div class="phone"><div class="tape"></div><div class="sb"><span>9:50</span><span>●●● 5G</span></div>
-<div class="scr"><div class="top"><span class="ic">←</span><h3>모자이크 만들기</h3><span class="ic">1/2</span></div>
+<div class="scr"><div class="top"><span class="ic">←</span><h3>작은 집</h3><span class="ic">↶</span></div>
 <div class="body">
-<div class="grid2" style="grid-template-columns:1fr 1fr;align-items:center">
-<div class="box" style="height:118px;display:grid;place-items:center;background:#fffdf6"><svg viewBox="0 0 100 100" width="90" aria-hidden="true"><path d="M30 78 L30 46 L50 28 L70 46 L70 78 Z" fill="none" stroke="#15171c" stroke-width="3" stroke-linejoin="round"/><rect x="44" y="58" width="12" height="20" fill="none" stroke="#15171c" stroke-width="3"/><circle cx="78" cy="22" r="8" fill="none" stroke="#ff7a1a" stroke-width="3"/><path d="M10 82 Q50 74 90 82" fill="none" stroke="#1e8e4e" stroke-width="3"/></svg></div>
-<div class="mos" id="mos"></div>
-</div>
-<p class="sm" style="margin:4px 0 8px">아이가 그린 집 그림.jpg · 원본은 변환 후 저장 안 함</p>
-<div class="lbl" style="margin-top:0">크기</div>
-<div class="chips"><span>16×16</span><span class="on">32×32</span><span>48×48</span></div>
-<div class="lbl" style="margin-top:0">색 수 <small>레고 색상표에 맞춤</small></div>
-<div class="chips"><span>4색</span><span class="on">8색</span><span>16색</span></div>
-<div class="row"><span>필요한 1×1 원형 플레이트</span><b>1,024개</b></div>
-<span class="btn g" style="margin-top:6px">설명서 만들기 →</span>
-<p class="sm" style="margin:6px 0 0">☑ 제가 그렸거나 권리가 있는 그림이에요</p>
+<div class="box" style="background:#eef1f4;padding:4px"><div id="stack"></div></div>
+<p class="sm" style="margin:4px 0 8px;text-align:center">한 손가락은 놓기, 두 손가락은 돌리기</p>
+<div class="row" style="padding-top:0"><span><b>3층</b> <span class="sm">쌓는 중</span></span><span><span class="tg">아래층</span><span class="tg">다음 층 +</span></span></div>
+<div class="lbl" style="margin-top:8px">브릭 <small>누르면 돌아가요</small></div>
+<div class="chips"><span>1×1</span><span>1×2</span><span>1×4</span><span class="on">2×2</span><span>2×3</span><span>2×4</span></div>
+<div style="display:flex;gap:8px;margin-bottom:8px"><i style="width:30px;height:30px;border-radius:50%;background:#f4f4f4;border:1px solid #ccc"></i><i style="width:30px;height:30px;border-radius:50%;background:#1e5aa8"></i><i style="width:30px;height:30px;border-radius:50%;background:#00852b"></i><i style="width:30px;height:30px;border-radius:50%;background:#d67923;outline:3px solid var(--sky);outline-offset:2px"></i><i style="width:30px;height:30px;border-radius:50%;background:#5f3109"></i><i style="width:30px;height:30px;border-radius:50%;background:#969696"></i></div>
+<span class="btn g">설명서 만들기 →</span>
 </div>
 </div></div>
-<p class="note">다음 판에서 <u>3D 로 바꾸기.</u> 한 층씩 쌓고, 이 그림은 첫 층이 됨.</p>
+<p class="note">아무 데나 끼우지 않고 <u>한 층씩</u>. 그래야 휴대폰에서도 되고 설명서가 저절로 나옴.</p>
 </section>
 
 <!-- 11 instructions -->
 <section class="panel">
-<div class="pn"><b>11</b><span>설명서 PDF</span><em>10 다음 화면</em></div>
+<div class="pn"><b>11</b><span>3D 설명서</span><em>10 다음 화면</em></div>
 <div class="phone"><div class="sb"><span>9:51</span><span>●●● 5G</span></div>
-<div class="scr"><div class="top"><span class="ic">←</span><h3>설명서 미리보기</h3><span class="ic">2/2</span></div>
+<div class="scr"><div class="top"><span class="ic">←</span><h3>설명서 미리보기</h3><span class="ic">2/3</span></div>
 <div class="body">
 <div class="page">
-<div style="display:flex;justify-content:space-between;align-items:flex-start"><span class="stepno">7</span><span class="sm">32줄 중 7번째 줄</span></div>
-<div style="display:flex;gap:6px;margin:6px 0 8px;flex-wrap:wrap"><span class="tg" style="color:#15171c">● 흰색 ×18</span><span class="tg" style="color:#1e8e4e">● 초록 ×6</span><span class="tg" style="color:#b4480a">● 주황 ×4</span><span class="tg">● 검정 ×4</span></div>
-<div class="mos" id="row7" style="grid-template-columns:repeat(32,1fr)"></div>
-<div class="sm" style="margin-top:6px">왼쪽부터 순서대로 놓으세요</div>
+<div style="display:flex;justify-content:space-between;align-items:flex-start"><span class="stepno">2</span><span class="sm">2층 · 브릭 5개</span></div>
+<div id="step"></div>
+<div style="display:flex;gap:6px;flex-wrap:wrap"><span class="tg" style="color:#15171c">○ 흰색 2×4 ×3</span><span class="tg" style="color:#15171c">○ 흰색 2×2 ×1</span><span class="tg" style="color:#1e5aa8">● 파랑 2×2 ×1</span></div>
 </div>
-<div class="lbl">부품표 <small>총 1,024개 · 8색</small></div>
-<div class="row"><span>1×1 원형 플레이트 흰색</span><b>412</b></div>
-<div class="row"><span>1×1 원형 플레이트 초록</span><b>188</b></div>
-<div class="row"><span>32×32 베이스플레이트</span><b>1</b></div>
-<div class="grid2" style="margin-top:8px"><span class="btn g">PDF 저장</span><span class="btn l">부품 CSV</span></div>
+<p class="sm" style="margin:6px 0 0;text-align:center">새로 놓는 브릭만 진하게 보여요. 돌려 볼 수 있어요.</p>
+<div class="lbl">부품표 <small>총 12개</small></div>
+<div class="row"><span>브릭 2×4 흰색</span><b>6</b></div>
+<div class="row"><span>브릭 2×2 주황</span><b>2</b></div>
+<div class="grid2" style="margin-top:8px"><span class="btn g">PDF 저장</span><span class="btn l">부품 목록</span></div>
 </div>
 </div></div>
-<p class="note">3D 에서는 <u>한 층 = 한 단계</u>. 돌려 보면서 조립.</p>
+<p class="note"><u>한 층 = 한 단계</u>. 순서를 따로 계산할 필요 없음!</p>
 </section>
 
 <!-- 12 login -->
@@ -445,7 +439,7 @@ footer{font-size:12.5px;color:var(--mute);border-top:1px solid #d9d3c5;margin-to
 <li>받고 나서 정품 체크, 애매하면 게시판에 질문 (08 → 09)</li>
 <li>오늘의 주제로 미니피겨 만들고 카드 저장하기 (01 → 14)</li>
 <li>전시와 모임 일정 보기 (15)</li>
-<li>모자이크 만들어 설명서 PDF로 조립 (10 → 11)</li>
+<li>3D 로 쌓고 설명서 PDF로 조립 (10 → 11)</li>
 </ol>
 </div>
 <div class="hand">
@@ -461,15 +455,15 @@ footer{font-size:12.5px;color:var(--mute);border-top:1px solid #d9d3c5;margin-to
 
 <script>
 {
-const P={w:'#f4f2ec',k:'#2a2d33',g:'#1e8e4e',o:'#ff7a1a',b:'#2f80ed',y:'#f5c400',r:'#c8553d',s:'#bfe3cf'};
-const H=[
-'ssssssssssssssss','sssssssssssssooo','sssssssssssssooo','ssssssskksssssss','sssssskrrksssssss','sssssk rrrkssssss','ssssk rrrrrksssss','sssk wwwwwwwkssss','ssskwwwwwwwwksss','ssskwwwkkwwwksss','ssskwwwkkwwwksss','ssskwwwkkwwwksss','ggggggggggggggggg','gggggggggggggggg','gggggggggggggggg','gggggggggggggggg'];
-const grid=H.map(r=>r.replace(/ /g,'').padEnd(16,'s').slice(0,16));
-const m=document.getElementById('mos');
-if(m)m.innerHTML=grid.join('').split('').map(c=>`<i style="--c:${P[c]||P.s}"></i>`).join('');
-const r7='sssssskkrrrrrrrrrrrkkssssssssooo'.split('');
-const row=document.getElementById('row7');
-if(row)row.innerHTML=r7.map(c=>`<i style="--c:${P[c]||P.s}"></i>`).join('');
+// 비스듬히 본 브릭. [x, y, 층, 가로, 세로, 색, 흐리게]
+const tint=(h,v)=>'#'+[1,3,5].map(i=>{const n=parseInt(h.slice(i,i+2),16);return Math.round(v>0?n+(255-n)*v:n*(1+v)).toString(16).padStart(2,'0')}).join('');
+const iso=(list,w,h,ox,oy,u=15)=>{const at=(x,y,z)=>[ox+(x-y)*u*.87,oy+(x+y)*u*.5-z*u*1.2],pt=a=>a.map(q=>at(...q).map(n=>n.toFixed(1)).join(',')).join(' ');
+const one=([x,y,z,a,b,c,dim])=>{const f=(q,k)=>`<polygon points="${pt(q)}" fill="${tint(c,k)}" stroke="${tint(c,-.35)}" stroke-width=".7" stroke-linejoin="round"/>`,X=x+a,Y=y+b,Z=z+1;let s=f([[x,Y,z],[X,Y,z],[X,Y,Z],[x,Y,Z]],-.12)+f([[X,y,z],[X,Y,z],[X,Y,Z],[X,y,Z]],-.26)+f([[x,y,Z],[X,y,Z],[X,Y,Z],[x,Y,Z]],.1);for(let i=0;i<a;i++)for(let j=0;j<b;j++){const[p,q]=at(x+i+.5,y+j+.5,Z),r=u*.36;s+=`<path d="M${p-r} ${q-3}v3a${r} ${r*.58} 0 0 0 ${2*r} 0v-3z" fill="${tint(c,-.2)}"/><ellipse cx="${p}" cy="${q-3}" rx="${r}" ry="${r*.58}" fill="${tint(c,.2)}" stroke="${tint(c,-.3)}" stroke-width=".5"/>`}return `<g opacity="${dim?.38:1}">${s}</g>`};
+return `<svg viewBox="0 0 ${w} ${h}" style="display:block;width:100%" aria-hidden="true">${[...list].sort((p,q)=>p[2]-q[2]||(p[0]+p[1])-(q[0]+q[1])).map(one).join('')}</svg>`};
+const W='#f4f4f4',B='#1e5aa8',O='#d67923',G='#00852b',base=[-1,-1,-1,8,8,G];
+const one=[[0,0,0,4,2,W],[4,0,0,2,4,W],[0,2,0,2,4,W],[4,4,0,2,2,W],[2,4,0,1,2,B]],two=[[0,0,1,2,4,W],[2,0,1,4,2,W],[4,2,1,2,2,B],[0,4,1,2,2,W],[2,4,1,4,2,W]],three=[[0,0,2,2,2,O],[2,0,2,2,2,O]];
+document.getElementById('stack').innerHTML=iso([base,...one,...two,...three],270,170,135,62);
+document.getElementById('step').innerHTML=iso([base,...one.map(q=>[...q,1]),...two],250,150,125,44);
 }
 </script>
 </body>
