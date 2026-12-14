@@ -75,7 +75,7 @@ class CatalogGraphQLTest(TestCase):
                 self.ask_page(first=first)
 
     def test_여러_테마의_개수를_한_번에_센다(self) -> None:
-        query = "{ themes { name sourceName slug group setCount firstYear lastYear } }"
+        query = "{ themes { name slug group setCount firstYear lastYear } }"
         self.store()
 
         with self.assertNumQueries(2):
@@ -103,12 +103,6 @@ class CatalogGraphQLTest(TestCase):
             [("castle", "ADVENTURE"), ("town", "CITY"), ("city", "CITY"), ("train", "CITY")],
         )
 
-    def test_한글_이름이_없으면_영어_이름을_준다(self) -> None:
-        self.store()
-        Theme.objects.filter(source_id=186).update(korean_name=None)
-
-        self.assertEqual(self.ask_page()["data"]["theme"]["name"], "Castle")
-
     def test_하위_테마만_골라_읽는다(self) -> None:
         self.store_catalog(source_catalog([*THEMES, *MIDDLE_EARTH, SMAUG], HOBBIT_AND_TRAIN_SETS))
 
@@ -120,7 +114,10 @@ class CatalogGraphQLTest(TestCase):
             theme = self.ask(query, sub=sub_theme)["data"]["theme"]
             self.assertEqual(
                 theme["subThemes"],
-                [{"code": 562, "name": "호빗", "setCount": 2}, {"code": 566, "name": "반지의 제왕", "setCount": 1}],
+                [
+                    {"code": 562, "name": "The Hobbit", "setCount": 2},
+                    {"code": 566, "name": "The Lord of the Rings", "setCount": 1},
+                ],
             )
             return [edge["node"]["setNumber"] for edge in theme["sets"]["edges"]]
 

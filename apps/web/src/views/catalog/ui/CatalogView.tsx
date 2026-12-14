@@ -32,7 +32,7 @@ export function CatalogView({ serverQuery }: { serverQuery: ServerQuery<CatalogV
       <input
         type="search"
         aria-label="테마 이름으로 찾기"
-        placeholder="테마 이름으로 찾기 (예: 반지의 제왕, ring)"
+        placeholder="테마 이름으로 찾기 (예: Star Wars, ring)"
         autoComplete="off"
         value={keyword}
         onChange={(event) => setKeyword(event.target.value)}
@@ -55,7 +55,7 @@ export function CatalogView({ serverQuery }: { serverQuery: ServerQuery<CatalogV
         </nav>
       ) : (
         <p role="status" className="mt-5 wrap-anywhere">
-          {`'${wanted}'와 맞는 테마가 없어요. 영어 이름으로도 찾아 보세요`}
+          {`'${wanted}'와 맞는 테마가 없어요. 영어 이름으로 찾아 보세요`}
         </p>
       )}
 

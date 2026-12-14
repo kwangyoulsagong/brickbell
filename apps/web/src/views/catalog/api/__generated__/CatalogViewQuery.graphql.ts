@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<5ebc354457ecd2db88a49788d91bf084>>
+ * @generated SignedSource<<c0e4f909b8a0246d27aa2aeedd953b4f>>
  * @lightSyntaxTransform
  */
 
@@ -17,7 +17,6 @@ export type CatalogViewQuery$data = {
     readonly name: string;
     readonly setCount: number;
     readonly slug: string;
-    readonly sourceName: string;
     readonly " $fragmentSpreads": FragmentRefs<"ThemeTile_theme">;
   }>;
 };
@@ -38,24 +37,17 @@ v1 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "sourceName",
+  "name": "slug",
   "storageKey": null
 },
 v2 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "slug",
-  "storageKey": null
-},
-v3 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
   "name": "group",
   "storageKey": null
 },
-v4 = {
+v3 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
@@ -81,7 +73,6 @@ return {
           (v1/*:: as any*/),
           (v2/*:: as any*/),
           (v3/*:: as any*/),
-          (v4/*:: as any*/),
           {
             "args": null,
             "kind": "FragmentSpread",
@@ -112,7 +103,6 @@ return {
           (v1/*:: as any*/),
           (v2/*:: as any*/),
           (v3/*:: as any*/),
-          (v4/*:: as any*/),
           {
             "alias": null,
             "args": null,
@@ -140,16 +130,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "e90434683adf1a0ab6d98f29a59e613b",
+    "cacheID": "a3318e44ad079d8b4aacd95129ed39b5",
     "id": null,
     "metadata": {},
     "name": "CatalogViewQuery",
     "operationKind": "query",
-    "text": "query CatalogViewQuery {\n  themes {\n    name\n    sourceName\n    slug\n    group\n    setCount\n    ...ThemeTile_theme\n    id\n  }\n}\n\nfragment ThemeTile_theme on Theme {\n  name\n  sourceName\n  slug\n  setCount\n  firstYear\n  lastYear\n}\n"
+    "text": "query CatalogViewQuery {\n  themes {\n    name\n    slug\n    group\n    setCount\n    ...ThemeTile_theme\n    id\n  }\n}\n\nfragment ThemeTile_theme on Theme {\n  name\n  slug\n  setCount\n  firstYear\n  lastYear\n}\n"
   }
 };
 })();
 
-(node as any).hash = "ce7564b343db91872d002dc6aa544e23";
+(node as any).hash = "94945d9a21b43dd52973bf3871edac05";
 
 export default node;

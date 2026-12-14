@@ -1,7 +1,7 @@
 import { themePath } from '@/entities/theme';
 import { SITE_URL } from '@/shared/config';
 
-/** 검색 결과에 홈 › 캐슬 세트 로 보이게 하는 구조화 데이터 */
+/** 검색 결과에 홈 › Castle 세트 로 보이게 하는 구조화 데이터 */
 export function ThemeBreadcrumb({ name, slug }: { name: string; slug: string }) {
   const breadcrumb = {
     '@context': 'https://schema.org',

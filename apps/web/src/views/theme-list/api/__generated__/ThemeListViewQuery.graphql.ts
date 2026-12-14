@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<f98ecaecaf664d8a84fac11f02ae10b7>>
+ * @generated SignedSource<<2fbda46cca85ca163c69f6d89f196d85>>
  * @lightSyntaxTransform
  */
 
@@ -22,7 +22,6 @@ export type ThemeListViewQuery$data = {
     readonly name: string;
     readonly setCount: number;
     readonly slug: string;
-    readonly sourceName: string;
     readonly subThemes: ReadonlyArray<{
       readonly code: number;
       readonly name: string;
@@ -72,38 +71,31 @@ v3 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "sourceName",
+  "name": "slug",
   "storageKey": null
 },
 v4 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "slug",
+  "name": "setCount",
   "storageKey": null
 },
 v5 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "setCount",
+  "name": "firstYear",
   "storageKey": null
 },
 v6 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "firstYear",
-  "storageKey": null
-},
-v7 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
   "name": "lastYear",
   "storageKey": null
 },
-v8 = {
+v7 = {
   "alias": null,
   "args": null,
   "concreteType": "SubTheme",
@@ -119,30 +111,30 @@ v8 = {
       "storageKey": null
     },
     (v2/*:: as any*/),
-    (v5/*:: as any*/)
+    (v4/*:: as any*/)
   ],
   "storageKey": null
 },
-v9 = {
+v8 = {
   "kind": "Variable",
   "name": "sort",
   "variableName": "sort"
 },
-v10 = {
+v9 = {
   "kind": "Variable",
   "name": "subTheme",
   "variableName": "subTheme"
 },
-v11 = [
+v10 = [
   {
     "kind": "Literal",
     "name": "first",
     "value": 24
   },
-  (v9/*:: as any*/),
-  (v10/*:: as any*/)
+  (v8/*:: as any*/),
+  (v9/*:: as any*/)
 ],
-v12 = {
+v11 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
@@ -170,11 +162,10 @@ return {
           (v5/*:: as any*/),
           (v6/*:: as any*/),
           (v7/*:: as any*/),
-          (v8/*:: as any*/),
           {
             "args": [
-              (v9/*:: as any*/),
-              (v10/*:: as any*/)
+              (v8/*:: as any*/),
+              (v9/*:: as any*/)
             ],
             "kind": "FragmentSpread",
             "name": "ThemeSets_theme"
@@ -206,10 +197,9 @@ return {
           (v5/*:: as any*/),
           (v6/*:: as any*/),
           (v7/*:: as any*/),
-          (v8/*:: as any*/),
           {
             "alias": null,
-            "args": (v11/*:: as any*/),
+            "args": (v10/*:: as any*/),
             "concreteType": "LegoSetConnection",
             "kind": "LinkedField",
             "name": "sets",
@@ -231,7 +221,7 @@ return {
                     "name": "node",
                     "plural": false,
                     "selections": [
-                      (v12/*:: as any*/),
+                      (v11/*:: as any*/),
                       {
                         "alias": null,
                         "args": null,
@@ -304,7 +294,7 @@ return {
           },
           {
             "alias": null,
-            "args": (v11/*:: as any*/),
+            "args": (v10/*:: as any*/),
             "filters": [
               "sort",
               "subTheme"
@@ -314,23 +304,23 @@ return {
             "kind": "LinkedHandle",
             "name": "sets"
           },
-          (v12/*:: as any*/)
+          (v11/*:: as any*/)
         ],
         "storageKey": null
       }
     ]
   },
   "params": {
-    "cacheID": "b68beb332708866d35169370d0ecb15a",
+    "cacheID": "ac1dc744ac096784c4b7d7dff462389d",
     "id": null,
     "metadata": {},
     "name": "ThemeListViewQuery",
     "operationKind": "query",
-    "text": "query ThemeListViewQuery(\n  $slug: String!\n  $sort: ThemeSetSort!\n  $subTheme: Int\n) {\n  theme(slug: $slug) {\n    name\n    sourceName\n    slug\n    setCount\n    firstYear\n    lastYear\n    subThemes {\n      code\n      name\n      setCount\n    }\n    ...ThemeSets_theme_1okh2L\n    id\n  }\n}\n\nfragment SetCard_set on LegoSet {\n  setNumber\n  name\n  releasedYear\n  partCount\n}\n\nfragment ThemeSets_theme_1okh2L on Theme {\n  sets(first: 24, sort: $sort, subTheme: $subTheme) {\n    edges {\n      node {\n        id\n        ...SetCard_set\n        __typename\n      }\n      cursor\n    }\n    pageInfo {\n      endCursor\n      hasNextPage\n    }\n  }\n  id\n}\n"
+    "text": "query ThemeListViewQuery(\n  $slug: String!\n  $sort: ThemeSetSort!\n  $subTheme: Int\n) {\n  theme(slug: $slug) {\n    name\n    slug\n    setCount\n    firstYear\n    lastYear\n    subThemes {\n      code\n      name\n      setCount\n    }\n    ...ThemeSets_theme_1okh2L\n    id\n  }\n}\n\nfragment SetCard_set on LegoSet {\n  setNumber\n  name\n  releasedYear\n  partCount\n}\n\nfragment ThemeSets_theme_1okh2L on Theme {\n  sets(first: 24, sort: $sort, subTheme: $subTheme) {\n    edges {\n      node {\n        id\n        ...SetCard_set\n        __typename\n      }\n      cursor\n    }\n    pageInfo {\n      endCursor\n      hasNextPage\n    }\n  }\n  id\n}\n"
   }
 };
 })();
 
-(node as any).hash = "6da9d2f4568806ad74e7ab9df496028f";
+(node as any).hash = "b0a13d48ed815b2dd737ef821a07c26e";
 
 export default node;

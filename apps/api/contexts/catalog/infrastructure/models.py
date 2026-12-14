@@ -24,8 +24,7 @@ class Theme(models.Model):
     parent = models.ForeignKey(
         "self", on_delete=models.PROTECT, null=True, blank=True, db_index=False, verbose_name="위 테마"
     )
-    # 아직 정하지 않은 이름과 주소는 null 이다. 빈 문자열로 두면 slug 유니크에 걸린다.
-    korean_name = models.TextField("한글 이름", null=True, blank=True)  # noqa: DJ001
+    # 아직 정하지 않은 주소 이름은 null 이다. 빈 문자열로 두면 slug 유니크에 걸린다.
     slug = models.TextField(  # noqa: DJ001
         "주소 이름",
         null=True,
@@ -62,7 +61,7 @@ class Theme(models.Model):
         ]
 
     def __str__(self) -> str:
-        return self.korean_name or self.source_name
+        return self.source_name
 
 
 class LegoSet(models.Model):

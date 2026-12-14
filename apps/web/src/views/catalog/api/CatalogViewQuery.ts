@@ -4,7 +4,6 @@ export const catalogViewQuery = graphql`
   query CatalogViewQuery {
     themes {
       name
-      sourceName
       slug
       group
       setCount

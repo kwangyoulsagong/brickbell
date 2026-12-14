@@ -1,11 +1,11 @@
 from collections import Counter
 from unittest import TestCase
 
-from contexts.catalog.domain.theme_labels import KNOWN_THEMES, ThemeGroup, UnlabeledTheme, label_themes
+from contexts.catalog.domain.theme_labels import KNOWN_GROUPS, ThemeGroup, UnlabeledTheme, label_themes
 
 
 def unlabeled(source_id: int, source_name: str) -> UnlabeledTheme:
-    return UnlabeledTheme(source_id, source_name, korean_name=None, group=ThemeGroup.OTHER)
+    return UnlabeledTheme(source_id, source_name, group=ThemeGroup.OTHER)
 
 
 class LabelThemesTest(TestCase):
@@ -30,7 +30,7 @@ class LabelThemesTest(TestCase):
 
         self.assertEqual([label.slug for label in labels], ["castle-9000", "space", "space-9002"])
 
-    def test_이름표의_묶음별_개수가_스펙과_같다(self) -> None:
-        counts = Counter(group for group, _ in KNOWN_THEMES.values())
+    def test_묶음별_개수가_스펙과_같다(self) -> None:
+        counts = Counter(KNOWN_GROUPS.values())
 
         self.assertEqual([counts[group] for group in ThemeGroup], [44, 24, 9, 9, 22, 17, 26])

@@ -45,7 +45,6 @@ export function ThemeListView({ serverQuery }: { serverQuery: ServerQuery<ThemeL
         ← 카탈로그
       </Link>
       <PageTitle>{theme.name} 세트</PageTitle>
-      {theme.name === theme.sourceName ? null : <p className="text-secondary mt-2">{theme.sourceName}</p>}
 
       {theme.subThemes.length > 0 ? (
         <SubThemeChips subThemes={theme.subThemes} selected={selected} linkTo={linkTo} />

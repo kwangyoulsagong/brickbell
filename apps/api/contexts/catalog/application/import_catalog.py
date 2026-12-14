@@ -10,7 +10,7 @@ from contexts.catalog.domain.changes import compare
 from contexts.catalog.domain.errors import CatalogImportError
 from contexts.catalog.domain.repositories import CatalogRepository, CatalogSource, ImportLog
 from contexts.catalog.domain.source_catalog import SourceCatalog, ensure_not_shrunk
-from contexts.catalog.domain.theme_labels import SUB_THEME_NAMES, label_themes
+from contexts.catalog.domain.theme_labels import label_themes
 
 SEOUL = ZoneInfo("Asia/Seoul")
 
@@ -84,4 +84,3 @@ def publish_new_themes(repository: CatalogRepository) -> None:
     unlabeled = repository.load_unlabeled_themes()
     if unlabeled:
         repository.publish_themes(label_themes(unlabeled, repository.load_slugs()))
-    repository.name_sub_themes(SUB_THEME_NAMES)

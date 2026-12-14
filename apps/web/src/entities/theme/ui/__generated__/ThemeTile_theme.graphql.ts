@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<12a2f7ed60213cdff294d337cdf186bf>>
+ * @generated SignedSource<<63239b62260ba27cb0d8b5d8ddc1fd7e>>
  * @lightSyntaxTransform
  */
 
@@ -15,7 +15,6 @@ export type ThemeTile_theme$data = {
   readonly name: string;
   readonly setCount: number;
   readonly slug: string;
-  readonly sourceName: string;
   readonly " $fragmentType": "ThemeTile_theme";
 };
 export type ThemeTile_theme$key = {
@@ -34,13 +33,6 @@ const node: ReaderFragment = {
       "args": null,
       "kind": "ScalarField",
       "name": "name",
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "sourceName",
       "storageKey": null
     },
     {
@@ -76,6 +68,6 @@ const node: ReaderFragment = {
   "abstractKey": null
 };
 
-(node as any).hash = "3bdd6032923d98de8c7a5da7a3d32702";
+(node as any).hash = "cf638ab1cb1cdb7d7910c339fd46d384";
 
 export default node;

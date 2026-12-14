@@ -13,7 +13,6 @@ from contexts.catalog.infrastructure.repositories import OrmCatalogRepository, O
 from contexts.catalog.tests.factories import (
     CASTLE,
     LION_KNIGHTS,
-    MIDDLE_EARTH,
     THEMES,
     TRAINS,
     numbered_sets,
@@ -101,8 +100,8 @@ class StoreCatalogTest(TestCase):
     def test_같은_파일을_다시_저장해도_늘지_않고_쓰지도_않는다(self) -> None:
         self.store(source_catalog())
 
-        # 차례 기다리기, 세트 읽기, 테마 읽기, 테마 번호 읽기, 이름 없는 테마 확인 2번과 트랜잭션 앞뒤
-        with self.assertNumQueries(8):
+        # 차례 기다리기, 세트 읽기, 테마 읽기, 테마 번호 읽기, 새 테마 확인과 트랜잭션 앞뒤
+        with self.assertNumQueries(7):
             self.store(source_catalog())
 
         self.assertEqual(LegoSet.objects.count(), 3)
@@ -119,56 +118,45 @@ class StoreCatalogTest(TestCase):
 
     def test_운영자가_정한_값은_다음_가져오기_뒤에도_남는다(self) -> None:
         self.store(source_catalog())
-        Theme.objects.filter(source_id=186).update(
-            korean_name="성", slug="castles", display_order=5, is_public=False, theme_group="kids"
-        )
+        Theme.objects.filter(source_id=186).update(slug="castles", display_order=5, is_public=False, theme_group="kids")
 
         self.store(source_catalog(themes=[replace(CASTLE, source_name="Castle (new)"), LION_KNIGHTS, TRAINS]))
 
         castle = Theme.objects.get(source_id=186)
         self.assertEqual(castle.source_name, "Castle (new)")
         self.assertEqual(
-            (castle.korean_name, castle.slug, castle.display_order, castle.is_public, castle.theme_group),
-            ("성", "castles", 5, False, "kids"),
+            (castle.slug, castle.display_order, castle.is_public, castle.theme_group),
+            ("castles", 5, False, "kids"),
         )
 
-    def test_맨_위_테마만_이름표대로_공개한다(self) -> None:
+    def test_맨_위_테마만_정해_둔_묶음에_공개한다(self) -> None:
         self.store(source_catalog())
 
         public = Theme.objects.filter(is_public=True).order_by("source_id")
         self.assertEqual(
-            list(public.values_list("korean_name", "theme_group", "slug")),
-            [("캐슬", "adventure", "castle"), ("기차", "city", "train")],
+            list(public.values_list("theme_group", "slug")),
+            [("adventure", "castle"), ("city", "train")],
         )
 
-    def test_원본에_새로_생긴_테마는_영어_이름으로_그_밖에에_공개한다(self) -> None:
+    def test_원본에_새로_생긴_테마는_그_밖에에_공개한다(self) -> None:
         self.store(source_catalog())
 
         self.store(source_catalog([*THEMES, CatalogTheme(9001, "Pokémon & Friends", None)]))
 
         new_theme = Theme.objects.get(source_id=9001)
         self.assertEqual(
-            (new_theme.korean_name, new_theme.theme_group, new_theme.slug, new_theme.is_public),
-            (None, "other", "pokemon-friends", True),
+            (new_theme.theme_group, new_theme.slug, new_theme.is_public),
+            ("other", "pokemon-friends", True),
         )
 
-    def test_주소를_정하기_전에_운영자가_붙인_이름과_묶음은_남긴다(self) -> None:
+    def test_주소를_정하기_전에_운영자가_정한_묶음은_남긴다(self) -> None:
         self.store(source_catalog())
-        Theme.objects.filter(source_id=186).update(korean_name="성", slug=None, is_public=False, theme_group="kids")
+        Theme.objects.filter(source_id=186).update(slug=None, is_public=False, theme_group="kids")
 
         self.store(source_catalog())
 
         castle = Theme.objects.get(source_id=186)
-        self.assertEqual((castle.korean_name, castle.theme_group, castle.slug), ("성", "kids", "castle"))
-
-    def test_반지의_제왕과_호빗은_하위_테마여도_한글_이름을_붙인다(self) -> None:
-        self.store(source_catalog([*THEMES, *MIDDLE_EARTH]))
-        Theme.objects.filter(source_id=562).update(korean_name="호빗 이야기")
-
-        self.store(source_catalog([*THEMES, *MIDDLE_EARTH]))
-
-        names = Theme.objects.filter(source_id__in=[562, 566]).order_by("source_id")
-        self.assertEqual(list(names.values_list("korean_name", flat=True)), ["호빗 이야기", "반지의 제왕"])
+        self.assertEqual((castle.theme_group, castle.slug), ("kids", "castle"))
 
 
 class ConcurrentImportTest(TransactionTestCase):

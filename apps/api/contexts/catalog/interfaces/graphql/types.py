@@ -65,15 +65,14 @@ class SubThemeLists:
 @strawberry.type(description="맨 위 테마 바로 아래 단계. 그 아래 단계의 세트까지 더한다")
 class SubTheme:
     code: int = strawberry.field(description="원본 번호. 주소에 쓴다")
-    name: str = strawberry.field(description="한글 이름. 없으면 원본 영어 이름")
+    name: str = strawberry.field(description="원본 영어 이름")
     set_count: int = strawberry.field(description="세트 수")
 
 
 @strawberry.type(description="공개한 맨 위 테마")
 class Theme(relay.Node):
     id: relay.NodeID[int]
-    name: str = strawberry.field(description="한글 이름. 없으면 원본 영어 이름")
-    source_name: str = strawberry.field(description="원본 영어 이름")
+    name: str = strawberry.field(description="원본 영어 이름")
     slug: str = strawberry.field(description="주소에 쓰는 이름")
     group: Annotated[browse.ThemeGroup, ThemeGroup] = strawberry.field(description="첫 화면의 묶음")
     summaries: strawberry.Private[ThemeSummaries]
@@ -137,7 +136,6 @@ def to_themes(
         Theme(
             id=theme.id,
             name=theme.name,
-            source_name=theme.source_name,
             slug=theme.slug,
             group=theme.group,
             summaries=summaries,

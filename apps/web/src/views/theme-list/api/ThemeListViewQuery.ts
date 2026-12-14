@@ -4,7 +4,6 @@ export const themeListViewQuery = graphql`
   query ThemeListViewQuery($slug: String!, $sort: ThemeSetSort!, $subTheme: Int) {
     theme(slug: $slug) {
       name
-      sourceName
       slug
       setCount
       firstYear

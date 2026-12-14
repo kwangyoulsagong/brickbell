@@ -36,10 +36,6 @@ class CatalogRepository(Protocol):
 
     def publish_themes(self, labels: list[ThemeLabel]) -> None: ...
 
-    def name_sub_themes(self, korean_names: Mapping[int, str]) -> None:
-        """한글 이름이 없는 하위 테마에만 붙인다."""
-        ...
-
 
 class ImportLog(Protocol):
     def claim(self, run_on: date, started_at: datetime) -> bool:

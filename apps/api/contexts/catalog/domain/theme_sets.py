@@ -23,7 +23,6 @@ class InvalidPageSizeError(ValueError):
 class PublicTheme:
     id: int
     name: str
-    source_name: str
     slug: str
     group: ThemeGroup
     display_order: int
