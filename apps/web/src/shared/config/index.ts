@@ -1,1 +1,1 @@
-export { PHOTO_REMOVAL_URL, SITE_NAME, SITE_URL } from './site';
+export { FIGURE_PATH, PHOTO_REMOVAL_URL, SITE_NAME, SITE_URL } from './site';

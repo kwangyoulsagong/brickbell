@@ -13,6 +13,7 @@ app(라우팅, Next) → views(5) → widgets(4) → features(3) → entities(2)
 - `app/**/page.tsx` 는 얇게: params 파싱 → 서버 쿼리 preload → `views/*` 렌더. 로직을 두지 않는다.
 - 크로스 레이어는 alias(`@/shared`, `@/entities/...`), 같은 slice 안은 상대 경로.
 - 모든 slice 는 `index.ts` 공개 API 로만 노출. slice 내부 파일을 바깥에서 직접 import 금지.
+- 예외 하나: 서버 화면이 값 몇 개만 쓰는데 `index.ts` 를 부르면 클라이언트 코드까지 딸려 올 때, 그 값만 모은 `server.ts` 를 두 번째 공개 API 로 둔다(`@/entities/figure/server`, `@/shared/api/relay/server`).
 
 ## 디렉터리
 ```

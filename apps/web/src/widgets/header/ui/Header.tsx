@@ -3,18 +3,22 @@
 import { cn } from 'design-system';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { SITE_NAME } from '@/shared/config';
+import { FIGURE_PATH, SITE_NAME } from '@/shared/config';
 import { Logo } from './Logo';
 
-const CATALOG_PATH = '/themes';
+/** 피겨 만들기와 세트 카탈로그는 서로 다른 메뉴다 */
+const MENUS = [
+  { label: '내 피겨', path: FIGURE_PATH },
+  { label: '카탈로그', path: '/themes' },
+] as const;
 const FOCUS_RING = 'outline-focus rounded-sm focus-visible:outline-3 focus-visible:outline-offset-2';
 
 export function Header() {
-  const isCatalog = usePathname().startsWith(CATALOG_PATH);
+  const pathname = usePathname();
 
   return (
     <header className="bg-default border-default border-b">
-      <div className="mx-auto flex h-14 max-w-[1080px] items-center gap-[22px] px-4 md:h-16 md:px-6">
+      <div className="mx-auto flex h-14 max-w-[1080px] items-center gap-2 px-4 md:h-16 md:gap-[22px] md:px-6">
         <Link
           href="/"
           aria-label={`${SITE_NAME} 홈`}
@@ -26,18 +30,24 @@ export function Header() {
           <Logo />
           {SITE_NAME}
         </Link>
-        <nav aria-label="주 메뉴">
-          <Link
-            href={CATALOG_PATH}
-            aria-current={isCatalog ? 'page' : undefined}
-            className={cn(
-              'flex h-11 items-center px-3 font-bold',
-              FOCUS_RING,
-              isCatalog ? 'text-primary' : 'text-secondary hover:text-primary',
-            )}
-          >
-            카탈로그
-          </Link>
+        <nav aria-label="주 메뉴" className="flex">
+          {MENUS.map(({ label, path }) => {
+            const isCurrent = pathname === path || pathname.startsWith(`${path}/`);
+            return (
+              <Link
+                key={path}
+                href={path}
+                aria-current={isCurrent ? 'page' : undefined}
+                className={cn(
+                  'flex h-11 items-center px-3 font-bold whitespace-nowrap',
+                  FOCUS_RING,
+                  isCurrent ? 'text-primary' : 'text-secondary hover:text-primary',
+                )}
+              >
+                {label}
+              </Link>
+            );
+          })}
         </nav>
       </div>
     </header>
