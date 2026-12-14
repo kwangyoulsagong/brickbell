@@ -32,6 +32,8 @@ export const semantic = {
   color: {
     'surface-card': { light: gray[100], dark: '#1B1E23' },
     'surface-raised': { light: gray[0], dark: '#23272E' },
+    /** 제품 사진이 놓이는 자리. 사진이 대부분 흰 배경이라 다크에서도 흰색이다. */
+    'surface-photo': { light: gray[0], dark: gray[0] },
     'surface-overlay': { light: 'rgb(0 0 0 / 40%)', dark: 'rgb(0 0 0 / 60%)' },
     'action-primary': { light: green[600], dark: green[400] },
     'action-primary-hover': { light: green[700], dark: green[300] },
@@ -44,9 +46,9 @@ export const semantic = {
     'feedback-error': { light: orange[700], dark: orange[300] },
     'feedback-success': { light: green[600], dark: green[300] },
     'feedback-info': { light: sky[600], dark: sky[300] },
-    'notice-affiliate-bg': { light: '#FFF8E1', dark: '#2B2614' },
-    'notice-affiliate-text': { light: '#5A4A1A', dark: '#E9D9A6' },
     // 세트 사진이 없는 자리에 그리는 브릭 그림 전용. 빨강과 노랑은 넣지 않는다 — legal.md §1
+    /** 브릭 그림의 스터드. 18% 로 옅게 얹는다. */
+    'brick-stud': { light: gray[0], dark: gray[0] },
     'brick-slate': { light: '#4A4F6A', dark: '#8A90B0' },
     'brick-slate-bg': { light: '#E9E9F0', dark: '#23252F' },
     'brick-moss': { light: '#4F6F5A', dark: '#86A892' },

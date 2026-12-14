@@ -2,11 +2,11 @@
 
 import { cn } from 'design-system';
 import Link from 'next/link';
-import { brickToneOf, SetCardSkeleton } from '@/entities/lego-set';
+import { SetCardSkeleton } from '@/entities/lego-set';
 import { CATALOG_PATH, formatYears, THEME_SORTS } from '@/entities/theme';
 import { useServerQuery, type ServerQuery } from '@/shared/api/relay';
 import { useDelayedFlag } from '@/shared/lib';
-import { PageTitle, SourceNotice } from '@/shared/ui';
+import { PageTitle, PhotoNotice, SourceNotice } from '@/shared/ui';
 import type { ThemeListViewQuery } from '../api/__generated__/ThemeListViewQuery.graphql';
 import { themeListViewQuery } from '../api/ThemeListViewQuery';
 import { useThemeNavigation } from '../lib/useThemeNavigation';
@@ -45,6 +45,7 @@ export function ThemeListView({ serverQuery }: { serverQuery: ServerQuery<ThemeL
         ← 카탈로그
       </Link>
       <PageTitle>{theme.name} 세트</PageTitle>
+      {isEmpty ? null : <PhotoNotice />}
 
       {theme.subThemes.length > 0 ? (
         <SubThemeChips subThemes={theme.subThemes} selected={selected} linkTo={linkTo} />
@@ -85,7 +86,7 @@ export function ThemeListView({ serverQuery }: { serverQuery: ServerQuery<ThemeL
               ))}
             </SetGrid>
           ) : (
-            <ThemeSets key={`${sort}-${subTheme}`} theme={theme} tone={brickToneOf(theme.slug)} />
+            <ThemeSets key={`${sort}-${subTheme}`} theme={theme} themeSlug={theme.slug} />
           )}
         </section>
       )}

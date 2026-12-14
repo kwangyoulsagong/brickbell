@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<4288848c951d4ae37c1431a9467df8a7>>
+ * @generated SignedSource<<1b4511b84105fba8e62650b37ed274f0>>
  * @lightSyntaxTransform
  */
 
@@ -10,6 +10,7 @@
 import { ReaderFragment } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
 export type SetCard_set$data = {
+  readonly imageUrl: string | null | undefined;
   readonly name: string;
   readonly partCount: number;
   readonly releasedYear: number;
@@ -54,12 +55,19 @@ const node: ReaderFragment = {
       "kind": "ScalarField",
       "name": "partCount",
       "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "imageUrl",
+      "storageKey": null
     }
   ],
   "type": "LegoSet",
   "abstractKey": null
 };
 
-(node as any).hash = "e089efedc9832290127660cd5438ceae";
+(node as any).hash = "2248989159bb8a87d3c2e01efe3854ef";
 
 export default node;

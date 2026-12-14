@@ -33,7 +33,6 @@ const textPairs = [
   ['D-day 배지', color['feedback-dday'], color['feedback-dday-subtle']],
   ['가격 내림 배지', color['feedback-price-down'], color['feedback-price-down-subtle']],
   ['에러', color['feedback-error'], background.default],
-  ['제휴 안내', color['notice-affiliate-text'], color['notice-affiliate-bg']],
 ] as const;
 
 const brickPairs = [
@@ -47,12 +46,24 @@ const brickPairs = [
   ['teal', color['brick-teal'], color['brick-teal-bg']],
 ] as const;
 
+/** 세트 카드 그림에서 같이 쓰는 두 색. 짝은 apps/web 의 brickTone.ts 와 같다. */
+const brickAccentPairs = [
+  ['slate 위 teal', color['brick-teal'], color['brick-slate-bg']],
+  ['moss 위 umber', color['brick-umber'], color['brick-moss-bg']],
+  ['steel 위 plum', color['brick-plum'], color['brick-steel-bg']],
+  ['leaf 위 graphite', color['brick-graphite'], color['brick-leaf-bg']],
+  ['umber 위 steel', color['brick-steel'], color['brick-umber-bg']],
+  ['graphite 위 leaf', color['brick-leaf'], color['brick-graphite-bg']],
+  ['plum 위 moss', color['brick-moss'], color['brick-plum-bg']],
+  ['teal 위 slate', color['brick-slate'], color['brick-teal-bg']],
+] as const;
+
 describe.each<ThemeName>(['light', 'dark'])('%s 대비', (theme) => {
   it.each(textPairs)('%s 글자는 4.5 를 넘는다', (_name, foreground, behind) => {
     expect(contrast(foreground[theme], behind[theme])).toBeGreaterThanOrEqual(TEXT_CONTRAST);
   });
 
-  it.each(brickPairs)('%s 브릭 그림은 3 을 넘는다', (_name, brick, behind) => {
+  it.each([...brickPairs, ...brickAccentPairs])('%s 브릭 그림은 3 을 넘는다', (_name, brick, behind) => {
     expect(contrast(brick[theme], behind[theme])).toBeGreaterThanOrEqual(GRAPHIC_CONTRAST);
   });
 

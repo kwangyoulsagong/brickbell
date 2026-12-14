@@ -1,17 +1,33 @@
 import { cn } from 'design-system';
 import type { BrickTone } from '../lib/brickTone';
+import { rowsOf, type DrawingName } from '../lib/sceneDrawings';
 
-const STUD_POSITIONS = [76, 105, 134, 163, 192, 221, 250, 279, 308];
+interface BrickArtProps {
+  drawing: DrawingName;
+  tone: BrickTone;
+}
 
-/** 세트 사진 자리에 그리는 브릭. 공식 제품 사진은 쓰지 않는다 — legal.md §3 */
-export function BrickArt({ tone }: { tone: BrickTone }) {
+/** 사진이 없는 세트의 자리에 브릭으로 그린 장면 */
+export function BrickArt({ drawing, tone }: BrickArtProps) {
   return (
-    <svg viewBox="0 0 400 300" aria-hidden="true" className={cn('block aspect-4/3 w-full rounded-lg', tone)}>
-      {STUD_POSITIONS.map((x) => (
-        <rect key={x} x={x} y="130" width="16" height="22" rx="6" fill="currentColor" />
+    <svg
+      viewBox="0 0 400 300"
+      aria-hidden="true"
+      className={cn('block aspect-4/3 w-full rounded-md fill-none stroke-current', tone.base)}
+    >
+      {rowsOf(drawing).map(({ main, accent, ground, studs, stars }, index) => (
+        <g key={index}>
+          <g strokeWidth="24" strokeLinecap="square">
+            {main ? <path d={main} /> : null}
+            {accent ? <path d={accent} className={tone.accent} /> : null}
+            {ground ? <path d={ground} strokeOpacity="0.3" /> : null}
+          </g>
+          {studs ? (
+            <path d={studs} className="stroke-brick-stud" strokeOpacity="0.18" strokeWidth="13" strokeLinecap="round" />
+          ) : null}
+          {stars ? <path d={stars} strokeWidth="6" strokeLinecap="round" /> : null}
+        </g>
       ))}
-      <rect x="64" y="144" width="272" height="108" rx="5" fill="currentColor" />
-      <path d="M64 239h272v8a5 5 0 0 1-5 5H69a5 5 0 0 1-5-5z" className="fill-surface-overlay" fillOpacity="0.45" />
     </svg>
   );
 }

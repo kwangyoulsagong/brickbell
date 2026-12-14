@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<2fbda46cca85ca163c69f6d89f196d85>>
+ * @generated SignedSource<<83f843b89dca0ec8e4c232a8127ffa65>>
  * @lightSyntaxTransform
  */
 
@@ -248,6 +248,13 @@ return {
                         "alias": null,
                         "args": null,
                         "kind": "ScalarField",
+                        "name": "imageUrl",
+                        "storageKey": null
+                      },
+                      {
+                        "alias": null,
+                        "args": null,
+                        "kind": "ScalarField",
                         "name": "__typename",
                         "storageKey": null
                       }
@@ -311,12 +318,12 @@ return {
     ]
   },
   "params": {
-    "cacheID": "ac1dc744ac096784c4b7d7dff462389d",
+    "cacheID": "1c089286d3a5d9a793087764e95d527d",
     "id": null,
     "metadata": {},
     "name": "ThemeListViewQuery",
     "operationKind": "query",
-    "text": "query ThemeListViewQuery(\n  $slug: String!\n  $sort: ThemeSetSort!\n  $subTheme: Int\n) {\n  theme(slug: $slug) {\n    name\n    slug\n    setCount\n    firstYear\n    lastYear\n    subThemes {\n      code\n      name\n      setCount\n    }\n    ...ThemeSets_theme_1okh2L\n    id\n  }\n}\n\nfragment SetCard_set on LegoSet {\n  setNumber\n  name\n  releasedYear\n  partCount\n}\n\nfragment ThemeSets_theme_1okh2L on Theme {\n  sets(first: 24, sort: $sort, subTheme: $subTheme) {\n    edges {\n      node {\n        id\n        ...SetCard_set\n        __typename\n      }\n      cursor\n    }\n    pageInfo {\n      endCursor\n      hasNextPage\n    }\n  }\n  id\n}\n"
+    "text": "query ThemeListViewQuery(\n  $slug: String!\n  $sort: ThemeSetSort!\n  $subTheme: Int\n) {\n  theme(slug: $slug) {\n    name\n    slug\n    setCount\n    firstYear\n    lastYear\n    subThemes {\n      code\n      name\n      setCount\n    }\n    ...ThemeSets_theme_1okh2L\n    id\n  }\n}\n\nfragment SetCard_set on LegoSet {\n  setNumber\n  name\n  releasedYear\n  partCount\n  imageUrl\n}\n\nfragment ThemeSets_theme_1okh2L on Theme {\n  sets(first: 24, sort: $sort, subTheme: $subTheme) {\n    edges {\n      node {\n        id\n        ...SetCard_set\n        __typename\n      }\n      cursor\n    }\n    pageInfo {\n      endCursor\n      hasNextPage\n    }\n  }\n  id\n}\n"
   }
 };
 })();
