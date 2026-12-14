@@ -18,11 +18,23 @@
 
 전체 설계서: [`docs/blueprint.html`](docs/blueprint.html) · 화면 시안: [`docs/design.html`](docs/design.html) (웹·모바일·스토리보드)
 
+## 시작하기
+
+맥 기준이다. [Homebrew](https://brew.sh), Node 26, [pnpm](https://pnpm.io), [uv](https://docs.astral.sh/uv/)가 필요하다.
+
+```bash
+brew bundle     # PostgreSQL 18, Redis
+pnpm install
+pnpm dev
+```
+
+웹은 http://localhost:4300, 스토리북은 http://localhost:6006 에서 열린다. `Ctrl+C` 를 누르면 DB 까지 모두 꺼진다.
+
 ## 개발 방식
 
 - 스택: pnpm + Turborepo · Next.js(App Router) + Relay · Django + Strawberry GraphQL · PostgreSQL · Redis · Celery
 - 구조: 프론트 FSD, 서버 DDD
-- SDD: 스펙(`requirements/specs`)에서 시작 → `/bb-plan` → `/bb-orchestrate` → `/bb-validate` → `/bb-deliver`
+- SDD: 요구사항 폴더(`requirements/features/{기능}/BB-{번호}-…`, [견본](requirements/examples/wishlist/BB-0-save-and-list/README.md)) → `/bb-plan` → `/bb-orchestrate` → `/bb-validate` → `/bb-deliver`
 - 규칙: [`CLAUDE.md`](CLAUDE.md), [`.claude/rules/`](.claude/rules)
 
 ## 만드는 순서
@@ -40,7 +52,7 @@
 ## 브랜드
 
 - 컬러: 베이스플레이트 그린 `#1E8E4E`, 시그널 오렌지 `#FF7A1A`, 잉크 `#15171C`, 페이퍼 `#F6F4EE`, 스카이 `#2F80ED`
-- 글꼴: Outfit ExtraBold(로고·숫자), Noto Sans KR(한글)
+- 글꼴: Outfit ExtraBold(로고·숫자), Pretendard(한글)
 
 ## 라이선스
 

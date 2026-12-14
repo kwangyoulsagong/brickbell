@@ -1,0 +1,58 @@
+import { primitive } from './primitive.ts';
+
+const { green, orange, gray, sky, paper } = primitive;
+
+interface ThemeValue {
+  light: string;
+  dark: string;
+}
+
+/**
+ * 시멘틱 토큰: 용도에 이름을 붙인다. 화면 코드는 이 이름만 쓴다.
+ * 묶음 이름이 곧 Tailwind 자리다 — background.default → `bg-default`, text.primary → `text-primary`.
+ * color 묶음은 어디에나 쓴다 — `bg-action-primary`, `text-feedback-dday`.
+ */
+export const semantic = {
+  background: {
+    default: { light: gray[0], dark: '#101215' },
+    subtle: { light: gray[100], dark: '#1B1E23' },
+    brand: { light: paper, dark: '#1F2420' },
+  },
+  text: {
+    primary: { light: gray[900], dark: '#ECEEF1' },
+    secondary: { light: gray[700], dark: '#B0B8C1' },
+    tertiary: { light: gray[600], dark: '#7E8792' },
+    inverse: { light: gray[0], dark: gray[900] },
+    link: { light: sky[600], dark: sky[300] },
+  },
+  border: {
+    default: { light: gray[200], dark: '#2A2E35' },
+    focus: { light: sky[500], dark: sky[300] },
+  },
+  color: {
+    'surface-card': { light: gray[100], dark: '#1B1E23' },
+    'surface-raised': { light: gray[0], dark: '#23272E' },
+    'surface-overlay': { light: 'rgb(0 0 0 / 40%)', dark: 'rgb(0 0 0 / 60%)' },
+    'action-primary': { light: green[600], dark: green[400] },
+    'action-primary-hover': { light: green[700], dark: green[300] },
+    'action-primary-pressed': { light: green[800], dark: green[400] },
+    'action-secondary': { light: gray[100], dark: '#1B1E23' },
+    'feedback-dday': { light: orange[700], dark: orange[400] },
+    'feedback-dday-subtle': { light: orange[50], dark: '#3A2414' },
+    'feedback-price-down': { light: green[600], dark: green[300] },
+    'feedback-price-down-subtle': { light: green[50], dark: '#163524' },
+    'feedback-error': { light: orange[700], dark: orange[300] },
+    'feedback-success': { light: green[600], dark: green[300] },
+    'feedback-info': { light: sky[600], dark: sky[300] },
+    'notice-affiliate-bg': { light: '#FFF8E1', dark: '#2B2614' },
+    'notice-affiliate-text': { light: '#5A4A1A', dark: '#E9D9A6' },
+  },
+} as const satisfies Record<string, Record<string, ThemeValue>>;
+
+export type ThemeName = keyof ThemeValue;
+export type SemanticGroup = keyof typeof semantic;
+
+/** CSS 변수 이름. color 묶음은 이름에 이미 용도가 들어 있어 묶음 이름을 붙이지 않는다. */
+export function cssVariableName(group: SemanticGroup, name: string): string {
+  return group === 'color' ? `--bb-${name}` : `--bb-${group}-${name}`;
+}

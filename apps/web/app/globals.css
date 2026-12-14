@@ -1,0 +1,4 @@
+@import 'tailwindcss';
+@import 'design-system/theme.css';
+@import 'design-system/fonts.css';
+@source '../../../packages/design-system/src';

@@ -1,0 +1,1 @@
+export { TrademarkNotice } from './TrademarkNotice';

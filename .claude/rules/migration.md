@@ -34,5 +34,5 @@ paths:
 
 ## 검증 (/bb-validate)
 - `makemigrations --check --dry-run` 이 변경 없음.
-- `sqlmigrate` 로 실제 SQL 을 확인하고 잠금 위험 연산이 없는지 본다(스펙 Migration Specs 에 SQL 요약).
+- `sqlmigrate` 로 실제 SQL 을 확인하고 잠금 위험 연산이 없는지 본다(위험한 SQL 이 있으면 스펙 "데이터" 절에 요약).
 - 빈 DB 에서 처음부터 전부 적용 + 마지막 마이그레이션 되돌리기 → 다시 적용이 통과.

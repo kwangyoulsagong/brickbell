@@ -1,0 +1,16 @@
+# 글과 시안은 사람이 줄을 맞춘다
+*.md
+docs/
+.claude/
+requirements/
+
+# 생성물
+pnpm-lock.yaml
+__generated__/
+*.graphql
+.next/
+storybook-static/
+dist/
+.turbo/
+.data/
+.venv/
