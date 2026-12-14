@@ -1,7 +1,7 @@
 """공개 테마와 그 안의 세트를 읽을 때 오가는 값."""
 
 from collections.abc import Iterable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import Enum
 
 from contexts.catalog.domain.theme_labels import ThemeGroup
@@ -68,11 +68,15 @@ class ListedSet:
     name: str
     released_year: int
     part_count: int
+    image_url: str | None = None
 
     @property
     def display_number(self) -> str:
         """10305-1 은 10305 로 보여준다. 0011-2 같은 번호는 다른 세트와 헷갈리지 않게 그대로 둔다."""
         return self.set_number.removesuffix(ORDINARY_SUFFIX)
+
+    def without_image(self) -> ListedSet:
+        return replace(self, image_url=None)
 
 
 @dataclass(frozen=True)

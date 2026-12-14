@@ -1,5 +1,5 @@
 from collections.abc import Iterable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from contexts.catalog.domain.repositories import ThemeSetReader
 from contexts.catalog.domain.theme_labels import ThemeGroup
@@ -39,6 +39,8 @@ class BrowseThemes:
     """누구나 읽는 테마별 목록. 공개하지 않은 테마는 없는 테마와 똑같이 답한다."""
 
     reader: ThemeSetReader
+    # 끄면 모든 세트를 사진이 없는 것으로 답한다 — legal.md §3
+    shows_images: bool = True
 
     def list_themes(self) -> ThemeDirectory:
         themes = self.reader.list_public_themes()
@@ -63,14 +65,19 @@ class BrowseThemes:
         return {theme_id: count_sub_themes(tree.branches_of(theme_id), set_counts) for theme_id in wanted}
 
     def read_sets(self, theme_id: int, request: SetPageRequest) -> SetPage:
-        return self.reader.read_sets(theme_id, request)
+        return self._apply_image_switch(self.reader.read_sets(theme_id, request))
 
     def read_sub_theme_sets(self, theme_id: int, sub_theme_code: int, request: SetPageRequest) -> SetPage:
         """그 테마의 하위가 아닌 번호면 빈 목록이다."""
         for branch in ThemeTree(self.reader.list_theme_nodes()).branches_of(theme_id):
             if branch.code == sub_theme_code:
-                return self.reader.read_sets(theme_id, request, only_theme_ids=branch.theme_ids)
+                page = self.reader.read_sets(theme_id, request, only_theme_ids=branch.theme_ids)
+                return self._apply_image_switch(page)
         return SetPage(sets=[], has_next=False)
 
     def find_sets(self, set_ids: Iterable[int]) -> Mapping[int, ListedSet]:
-        return self.reader.find_sets(set_ids)
+        found = self.reader.find_sets(set_ids)
+        return found if self.shows_images else {key: item.without_image() for key, item in found.items()}
+
+    def _apply_image_switch(self, page: SetPage) -> SetPage:
+        return page if self.shows_images else replace(page, sets=[item.without_image() for item in page.sets])

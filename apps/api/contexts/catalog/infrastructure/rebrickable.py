@@ -65,7 +65,7 @@ class SavedFiles:
 
 def read_catalog(themes_file: bytes, sets_file: bytes) -> SourceCatalog:
     theme_rows = _read_rows(THEMES_FILE, themes_file, {"id", "name", "parent_id"})
-    set_rows = _read_rows(SETS_FILE, sets_file, {"set_num", "name", "year", "theme_id", "num_parts"})
+    set_rows = _read_rows(SETS_FILE, sets_file, {"set_num", "name", "year", "theme_id", "num_parts", "img_url"})
     themes = [
         CatalogTheme(
             source_id=_number(row, "id"),
@@ -81,6 +81,7 @@ def read_catalog(themes_file: bytes, sets_file: bytes) -> SourceCatalog:
             released_year=_number(row, "year"),
             part_count=_number(row, "num_parts"),
             theme_source_id=_number(row, "theme_id"),
+            image_url=row["img_url"],
         )
         for row in set_rows
     ]

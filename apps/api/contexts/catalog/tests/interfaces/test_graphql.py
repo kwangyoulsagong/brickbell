@@ -7,7 +7,15 @@ from contexts.catalog.application.import_catalog import store_catalog
 from contexts.catalog.domain.source_catalog import CatalogTheme, SourceCatalog, SourceSet
 from contexts.catalog.infrastructure.models import LegoSet, Theme
 from contexts.catalog.infrastructure.repositories import OrmCatalogRepository
-from contexts.catalog.tests.factories import CASTLE, MIDDLE_EARTH, THEMES, TRAINS, numbered_sets, source_catalog
+from contexts.catalog.tests.factories import (
+    CASTLE,
+    MIDDLE_EARTH,
+    THEMES,
+    TRAINS,
+    YELLOW_CASTLE,
+    numbered_sets,
+    source_catalog,
+)
 
 SMAUG = CatalogTheme(source_id=9002, source_name="Smaug", parent_source_id=562)
 HOBBIT_AND_TRAIN_SETS = [
@@ -28,6 +36,14 @@ query Page($slug: String!, $first: Int!, $after: String, $sort: ThemeSetSort!) {
       pageInfo { hasNextPage endCursor }
     }
   }
+}
+"""
+
+
+IMAGE_QUERY = """
+query Images($id: ID!) {
+  theme(slug: "castle") { sets { edges { node { imageUrl } } } }
+  node(id: $id) { ... on LegoSet { imageUrl } }
 }
 """
 
@@ -66,6 +82,22 @@ class CatalogGraphQLTest(TestCase):
                 self.assertEqual((len(numbers), len(set(numbers))), (50, 50))
                 year_direction = -1 if sort == "NEWEST" else 1
                 self.assertEqual(places, sorted(places, key=lambda place: (year_direction * place[0], -place[1])))
+
+    def ask_images(self) -> tuple[str | None, str | None]:
+        """같은 세트를 목록으로 물었을 때와 하나로 물었을 때의 사진 주소"""
+        set_id = self.ask_page()["data"]["theme"]["sets"]["edges"][0]["node"]["id"]
+        answer = self.ask(IMAGE_QUERY, id=set_id)["data"]
+        return answer["theme"]["sets"]["edges"][0]["node"]["imageUrl"], answer["node"]["imageUrl"]
+
+    def test_사진_주소를_주고_껐으면_null_을_준다(self) -> None:
+        self.store_catalog(source_catalog([CASTLE], [YELLOW_CASTLE]))
+        self.assertEqual(self.ask_images(), (YELLOW_CASTLE.image_url, YELLOW_CASTLE.image_url))
+
+        with self.settings(CATALOG_SHOWS_IMAGES=False):
+            self.assertEqual(self.ask_images(), (None, None))
+
+        LegoSet.objects.update(is_image_hidden=True)
+        self.assertEqual(self.ask_images(), (None, None))
 
     def test_24개와_48개의_조회_수가_같다(self) -> None:
         self.store(50)

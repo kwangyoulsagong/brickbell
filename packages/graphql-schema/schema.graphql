@@ -16,6 +16,9 @@ type LegoSet implements Node {
 
   """부품 수"""
   partCount: Int!
+
+  """제품 사진 주소. 사진이 없거나 껐으면 null"""
+  imageUrl: String
 }
 
 """A connection to a list of items."""

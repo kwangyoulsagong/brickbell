@@ -2,6 +2,7 @@ from django.core.validators import RegexValidator
 from django.db import models
 from django.db.models import Q
 
+from contexts.catalog.domain.source_catalog import IMAGE_ADDRESS_PREFIX
 from contexts.catalog.domain.theme_labels import ThemeGroup
 
 DEFAULT_DISPLAY_ORDER = 1000
@@ -65,7 +66,7 @@ class Theme(models.Model):
 
 
 class LegoSet(models.Model):
-    """원본 세트. 원본에 이미지 주소가 있지만 공식 제품 사진이라 저장하지 않는다 — legal.md §3"""
+    """원본 세트. 사진은 주소만 저장하고 파일은 두지 않는다 — legal.md §3"""
 
     set_number = models.TextField("세트 번호")
     name = models.TextField("이름")
@@ -76,6 +77,13 @@ class LegoSet(models.Model):
         Theme, on_delete=models.PROTECT, db_index=False, related_name="+", verbose_name="맨 위 테마"
     )
     missing_since = models.DateField("원본에서 사라진 날", null=True, blank=True)
+    image_url = models.TextField("사진 주소", null=True, blank=True)  # noqa: DJ001
+    is_image_hidden = models.BooleanField(
+        "사진 끄기",
+        default=False,
+        db_default=False,
+        help_text="켜면 사진 대신 브릭 그림이 나와요. 한 시간쯤 뒤에 반영돼요. 바로 내리려면 웹 캐시를 지우세요",
+    )
 
     class Meta:
         db_table = "catalog_sets"
@@ -83,6 +91,10 @@ class LegoSet(models.Model):
         constraints = [
             models.UniqueConstraint(fields=["set_number"], name="uq_catalog_sets_set_number"),
             models.CheckConstraint(condition=Q(part_count__gte=0), name="ck_catalog_sets_part_count"),
+            models.CheckConstraint(
+                condition=Q(image_url__isnull=True) | Q(image_url__startswith=IMAGE_ADDRESS_PREFIX),
+                name="ck_catalog_sets_image_url",
+            ),
         ]
         indexes = [
             models.Index(
