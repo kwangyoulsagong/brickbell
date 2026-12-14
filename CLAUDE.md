@@ -25,6 +25,7 @@ pnpm services:start | services:stop      # PostgreSQL(5433) · Redis(6380)만
 pnpm build | lint | typecheck | test     # 서버 검사(ruff · mypy · Django 테스트)도 같이 돈다
 pnpm relay             # Relay 컴파일. GraphQL 쿼리를 바꾸면 실행한다
 pnpm schema:pull       # apps/api 에서 schema.graphql 내보내 packages/graphql-schema 갱신
+pnpm --filter web figure:parts <LDraw 폴더>   # 피겨 부품을 다시 만든다. --prune 은 목록에서 지운 것만 없앤다
 pnpm storybook         # design-system
 cd apps/api && uv run python manage.py runserver | test | makemigrations
 cd apps/api && uv run python manage.py import_catalog   # 받아 둔 파일로 세트를 다시 저장한다. 하루 한 번 받기는 워커가 맡는다
