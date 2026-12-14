@@ -1,0 +1,55 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>BrickBell 세트 카드 시안</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101215);--card:light-dark(#f2f4f6,#1b1e23);--ink:light-dark(#191f28,#eceef1);--i2:light-dark(#4e5968,#b0b8c1)}
+:root[data-t=dark]{color-scheme:dark}:root[data-t=light]{color-scheme:light}
+*{box-sizing:border-box;margin:0}body{background:var(--bg);color:var(--ink);font:16px/1.5 Pretendard,"Apple SD Gothic Neo",sans-serif;padding:36px 16px;max-width:1064px;margin:auto}
+@media(min-width:768px){body{padding-inline:16px}}
+h1{font-size:28px;letter-spacing:-.025em}h2{font-size:20px;margin:40px 0 16px}.d{color:var(--i2);font-size:13px;line-height:20px;margin-top:8px}
+.g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}@media(max-width:767px){.g{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
+article{background:var(--card);border-radius:20px;padding:8px 8px 16px}
+svg{display:block;width:100%;aspect-ratio:4/3;border-radius:12px;background:var(--b);color:var(--m)}
+.t{padding:0 8px}@media(max-width:767px){.t{padding:0 4px}}
+.m{font-size:14px;line-height:20px;color:var(--i2)}.n{margin-top:12px}.p{margin-top:4px}
+h3{font-size:16px;line-height:24px;height:48px;font-weight:700;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+button{border:0;background:var(--card);color:var(--ink);font:700 14px Pretendard,sans-serif;height:44px;padding:0 16px;border-radius:12px;margin-top:16px;cursor:pointer}
+path{fill:none;stroke-linecap:square;stroke-width:24}.s{stroke:#fff;stroke-opacity:.18;stroke-linecap:round;stroke-width:13}
+@media(prefers-reduced-motion:no-preference){
+.r{animation:drop .15s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--o)*12ms)}@keyframes drop{from{opacity:0;transform:translateY(-10px)}}
+article{transition:transform .15s cubic-bezier(.2,.8,.2,1)}
+@media(hover:hover){article:hover{transform:translateY(-4px)}article:hover .r{animation:hop .15s cubic-bezier(.2,.8,.2,1);animation-delay:calc(var(--o)*12ms)}@keyframes hop{50%{transform:translateY(-6px)}}}
+article:active{transform:scale(.98)}}
+</style>
+<h1>세트 카드 시안</h1><p class="d">카드 그림은 브릭으로 그린 장면이에요. 실제 제품 모습과 달라요.</p>
+<button onclick="const r=document.documentElement;r.dataset.t=getComputedStyle(document.body).backgroundColor==='rgb(255, 255, 255)'?'dark':'light'">라이트 / 다크</button>
+<div id="o"></div><p class="d" style="margin-top:32px">세트 데이터 출처: Rebrickable</p>
+<p class="d">LEGO® is a trademark of the LEGO Group of companies which does not sponsor, authorize or endorse this site.</p>
+<script>
+// 세트 = [번호, 이름, 해, 부품 수, 장면, 색]
+const DATA={"여덟 장면":[["10305","Lion Knights' Castle",2022,4515,"castle",1],["75192","Millennium Falcon",2017,7541,"space",0],["6285","Black Seas Barracuda",1989,915,"ship",5],["60198","Cargo Train",2018,1226,"train",0],["10311","Orchid",2022,608,"flower",6],["42115","Lamborghini Sián FKP 37",2020,3696,"car",5],["21318","Tree House",2019,3037,"tree",7],["71741","NINJAGO City Gardens",2021,5710,"castle",4]],"두 번째 그림":[["EG00165","5 x Magenta Knights Bundle",2025,45,"castle2",0],["75453","Offworld Sandcrawler and Mudhorn",2026,1684,"space2",0],["42232","Koenigsegg Sadair's Spear Megacar",2026,4104,"car2",5],["60501","Lava Land Roller Coaster Park",2026,1165,"city2",4],["11505","Woodland Mushrooms",2026,806,"flower2",4]],"기본 그림 세 가지":[["40879","Eleven, Max, Demogorgon and Holly Figures",2026,584,"plain1",4],["40910","Beef Boss & Skye Figures",2026,288,"plain2",6],["40856","The Mandalorian and Grogu: Allies & Villains",2026,661,"plain3",7]],"Star Wars 첫 화면":[["75457","Executor Super Star Destroyer",2026,6130,"space",4],["75442","The Mandalorian's N-1 Starfighter",2026,1809,"space",6],["75453","Offworld Sandcrawler and Mudhorn",2026,1684,"space2",0],["75455","Boba Fett",2026,1544,"space2",2],["75454","Imperial Remnant AT-AT with INT-4",2026,1453,"space2",1],["75446","Grogu (Mandalorian Apprentice)",2026,1200,"space2",2],["75461","Up-Scaled Darth Vader Minifigure",2026,1028,"space",7],["75427","Throne Room Duel & A-Wing",2026,962,"space",1],["75459","Imperial Lambda-Class Shuttle",2026,961,"space",6],["75447","The Razor Crest",2026,930,"space2",3],["75426","Millennium Falcon",2026,885,"space",0],["75458","Imperial Remnant AT-RT Driver Helmet",2026,775,"space2",5]],"City 첫 화면":[["60508","Police Train Heist",2026,1313,"train",3],["60501","Lava Land Roller Coaster Park",2026,1165,"city2",4],["60494","Dump Truck & Front End Loader",2026,1132,"car",7],["60505","Airplane, Service Truck & Hovercraft Remix",2026,990,"car",0],["60502","Airport with Airplane",2026,887,"city2",5],["60509","Harbor Freight Train with Crane & Truck",2026,803,"car",4],["60504","Coast Guard Rescue Boat & Helicopter",2026,743,"ship",7],["60506","Classic Beach Tram",2026,693,"train",1],["60499","Airport Fire Truck",2026,691,"car",4],["60497","Drive-Through Car Wash",2026,583,"car",2],["60511","Vintage Steam Train",2026,579,"train",5],["60503","Coast Guard Helicopter",2026,551,"city2",6]],"Brickheadz 첫 화면":[["40856","The Mandalorian and Grogu: Allies & Villains",2026,661,"plain3",7],["40925","Alice in Wonderland",2026,601,"plain3",4],["40879","Eleven, Max, Demogorgon and Holly Figures",2026,584,"plain1",4],["40878","Teenage Mutant Ninja Turtles Figures",2026,567,"plain1",3],["40860","Toy Story",2026,528,"plain3",2],["40880","Avengers: Doomsday Heroes & Villain",2026,467,"plain3",4],["40861","Sulley, Mike and Boo Figures",2026,303,"plain3",3],["40881","Supply Llama & Fishstick Figures",2026,300,"plain3",5],["40910","Beef Boss & Skye Figures",2026,288,"plain2",6],["40923","Shrek, Donkey & Gingy Figures",2026,259,"plain3",2],["40919","Gremlins Gizmo and Stripe Figures",2026,230,"plain3",7],["40924","Megatron Robot & Vehicle",2026,224,"plain3",3]]};
+// 16x12 칸. a 주된 색, b 짝 색, g 바닥, s 별
+const ART={
+castle:`................|..b..........b..|..b..........b..|.a.a...aa...a.a.|.aaa..a..a..aaa.|.a.a..aaaa..a.a.|.aaaaaaaaaaaaaa.|.aa.aa.aa.aa.aa.|.aaaaaabbaaaaaa.|.aaaaaabbaaaaaa.|.aaaaaabbaaaaaa.|gggggggggggggggg`,
+space:`..s....a....s...|......aaa.......|......aaa....s..|......a.a.......|.s....aaa.......|......aaa.......|.....aaaaa......|....aababaa.....|....a.aaa.a..s..|.......b........|.s....bbb.......|.......b........`,
+ship:`................|.......ab.......|.......abb......|....bb.abbb.....|...bbb.abbbb....|..bbbb.abbbbb...|.......a........|.a.....a.....aa.|.aaaaaaaaaaaaa..|..aa.aa.aa.aa...|...aaaaaaaaa....|gggggggggggggggg`,
+train:`................|................|................|..........b.....|..aaaa....b.....|..a..a..aaaaaa..|..a..a..a.aaaa..|..aaaa..aaaaaaa.|.baaaabbaaaaaaa.|..bb.b...bb.bb..|..bb.b...bb.bb..|gggggggggggggggg`,
+flower:`................|.......aa.......|...a..a..a..a...|..a.a..aa..a.a..|...a...b....a...|...b...b....b...|....b..b...b....|.....b.b..b.....|......bbbb......|.....aaaaaa.....|.....aaaaaa.....|......aaaa......`,
+car:`................|................|................|................|.....aaaaa......|....a..a..a.....|...a...a...a....|.aaaaaaaaaaaaaa.|.aaaaaaaaaaaaaa.|.abbaaaaaaabbaa.|..bb.......bb...|gggggggggggggggg`,
+tree:`................|.....aaaaa......|...aaaaaaaa.....|..aaaaaaaaaaa...|..aaaaaaaaaaa...|...aaaabaaaa....|.....aabaa......|.......bb.......|.......bb.......|.......bb.......|......bbbb......|gggggggggggggggg`,
+city:`................|.........b......|........bbb.....|.......bbbbb....|........a.a.....|...b....aaa.b...|..bbb...a.abbb..|.bbbbb..aaabbbb.|..a.a...a.a.a.a.|..aaa...aaa.aaa.|..a.a...a.a.a.a.|gggggggggggggggg`,
+castle2:`................|.......b........|.......bb.......|.......b........|.....a.a.a.a....|.....aaaaaaa....|......a.a.a.....|......aaaaa.....|......aa.aa.....|.a.a.aaaaaaa.a.a|.aaaaaaabaaaaaaa|gggggggggggggggg`,
+space2:`...s............|......aaaa...s..|.....aaaaaa.....|....aaaaaaaa..bb|....aaaaaaaabbb.|....aaaaaabbba..|....aaabbbaaaa..|..bbbbbaaaaaa...|bbb.aaaaaaaa....|bb...aaaaaa.....|.s....aaaa...s..|................`,
+car2:`................|................|................|.aaaaaaaa.......|.aaaaaaaa.bbb...|.aaaaaaaa.b..b..|.aaaaaaaa.b..b..|.aaaaaaaa.bbbbb.|.aaaaaaaabbbbbb.|..bb..bb...bb...|..bb..bb...bb...|gggggggggggggggg`,
+city2:`................|................|.......bb.......|......bbbb......|.....bbbbbb.....|....bbbbbbbb....|...bbbbbbbbbb...|....aaaaaaaa....|....a..aa..a....|....a..aa..a....|....aaabbaaa....|gggggggggggggggg`,
+flower2:`................|......aaaa......|.....aabbaa.....|.....abbbba.....|.....abbbba.....|.....aabbaa.....|......aaaa......|.......b........|....bb.b.bb.....|.....bbbbb......|.......b........|gggggggggggggggg`,
+plain1:`................|................|................|................|................|.....bbbbbb.....|.....bbbbbb.....|...aaaaaaaaaa...|...aaaaaaaaaa...|..aaaaaaaaaaaa..|..aaaaaaaaaaaa..|gggggggggggggggg`,
+plain2:`................|................|................|...........bb...|...........bb...|........aaaaa...|........aaaaa...|.....aaaaaaaa...|.....aaaaaaaa...|..aaaaaaaaaaa...|..aaaaaaaaaaa...|gggggggggggggggg`,
+plain3:`................|................|................|................|....bb....bb....|....bb....bb....|..aaaaaaaaaaaa..|..aaaaaaaaaaaa..|..aaaaabbaaaaa..|..aaaaabbaaaaa..|..aaaaabbaaaaa..|gggggggggggggggg`};
+const T={slate:['#4A4F6A','#E9E9F0','#8A90B0','#23252F'],moss:['#4F6F5A','#E8EFE9','#86A892','#1F2823'],steel:['#6D7F8F','#E7EEF4','#93A7B8','#20272D'],leaf:['#5B8C3A','#EBF2E7','#8DBB6C','#222A1D'],umber:['#6B4A2F','#F0E9E2','#B08D6E','#2B241E'],graphite:['#3A3F47','#ECEEF1','#8C939D','#24272B'],plum:['#7A5673','#F3EAF1','#B48CAC','#2B222A'],teal:['#2F7F86','#E4F1F2','#63B0B6','#1B292A']};
+const TONES=Object.keys(T),PAIR={slate:'teal',moss:'umber',steel:'plum',leaf:'graphite',umber:'steel',graphite:'leaf',plum:'moss',teal:'slate'};
+const ld=(t,i)=>`light-dark(${T[t][i]},${T[t][i+2]})`;
+const row=(r,y)=>{const at=k=>[...r].flatMap((q,x)=>k.includes(q)?[`M${x*25+12.5} ${y*25+12.5}h0`]:[]).join('');
+const p=(k,c)=>at(k)&&`<path d="${at(k)}" ${c}/>`;return `<g class="r" style="--o:${11-y}">${p('a','stroke="currentColor"')}${p('b','stroke="var(--p)"')}${p('g','stroke="currentColor" stroke-opacity=".3"')}${p('abg','class="s"')}${p('s','stroke="currentColor" style="stroke-width:6;stroke-linecap:round"')}</g>`};
+const scene=(k,t)=>`<svg viewBox="0 0 400 300" aria-hidden="true" style="--m:${ld(t,0)};--b:${ld(t,1)};--p:${ld(PAIR[t],0)}">${ART[k].split('|').map(row).join('')}</svg>`;
+const card=([n,name,y,parts,k,t])=>`<article>${scene(k,TONES[t])}<div class="t"><p class="m n">${n} · ${y}</p><h3 lang="en">${name}</h3><p class="m p">부품 ${parts.toLocaleString()}개</p></div></article>`;
+o.innerHTML=Object.entries(DATA).map(([h,l])=>`<h2>${h}</h2><div class="g">${l.map(card).join('')}</div>`).join('');
+</script></html>
