@@ -1,0 +1,5 @@
+{
+  "extends": "config/tsconfig.json",
+  "compilerOptions": { "allowImportingTsExtensions": true, "types": ["node", "vite/client"] },
+  "include": ["src", "tokens", ".storybook", "*.ts"]
+}

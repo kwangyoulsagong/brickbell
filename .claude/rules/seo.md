@@ -25,7 +25,7 @@ paths:
 - `app/robots.ts`: `/api`, `/admin`, 로그인 전용 경로 disallow. 네이버 서치어드바이저·구글 서치콘솔 등록.
 
 ## 성능 (Core Web Vitals)
-- LCP 2.5s · INP 200ms · CLS 0.1 이내. 이미지 `next/image` + 크기 지정, 폰트 `next/font`(Pretendard·Outfit, `display: swap`).
+- LCP 2.5s · INP 200ms · CLS 0.1 이내. 이미지 `next/image` + 크기 지정, 폰트는 `design-system/fonts.css`(Pretendard 는 쓰인 글자만 받는 dynamic subset, `display: swap`). `next/font` 는 2MB 파일 하나를 통째로 받게 돼서 쓰지 않는다.
 - 첫 화면에 필요한 데이터만 서버에서, 나머지는 스트리밍(`streaming-ssr.md`).
 
 ## 한국어
