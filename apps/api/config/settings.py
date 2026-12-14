@@ -86,3 +86,5 @@ CELERY_BEAT_SCHEDULE = {
 # 세트 원본. 마지막으로 받은 파일 한 벌을 폴더에 남긴다.
 CATALOG_SOURCE_URL = env.str("CATALOG_SOURCE_URL", default="https://cdn.rebrickable.com/media/downloads")
 CATALOG_FILES_DIR = Path(env.str("CATALOG_FILES_DIR", default=str(BASE_DIR.parent.parent / ".data/catalog")))
+# 제품 사진 전체를 끄는 스위치. 삭제 요청을 받으면 false 로 하고 서버를 다시 켠다 — legal.md §3
+CATALOG_SHOWS_IMAGES = env.bool("CATALOG_SHOWS_IMAGES", default=True)

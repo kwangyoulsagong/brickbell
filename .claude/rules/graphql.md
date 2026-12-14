@@ -15,7 +15,7 @@ paths:
 | 대상 | 규칙 | 예 |
 |---|---|---|
 | 타입 | PascalCase 명사 | `LegoSet`, `PriceSnapshot` |
-| 필드 | camelCase | `retiresAt`, `lowestPrice` |
+| 필드 | camelCase | `retiresAt`, `releasedYear` |
 | enum | 대문자 스네이크 | `RetirementStatus.LAST_CHANCE` |
 | query 필드 | 명사 | `legoSet(id)`, `retiringSets(first, after)` |
 | mutation | 동사+명사 | `addWish`, `refreshSetPrices`, `setTargetPrice` |
@@ -28,7 +28,7 @@ paths:
 - 보호 장치: 쿼리 깊이 ≤ 8, 복잡도 상한, `first` 최대 100. 프로덕션은 **persisted query 만 허용**(Relay 컴파일러 산출 id).
 - 에러: 사용자 입력 오류는 payload 의 `errors: [UserError{code, message, field}]` 로 돌려준다(예외 아님). 권한·미인증은 GraphQL error + `extensions.code`(`UNAUTHENTICATED`·`FORBIDDEN`). 메시지는 해요체 한국어.
 - 인증: 세션 쿠키(SameSite=Lax, HttpOnly) + CSRF 토큰 헤더. mutation 은 로그인 필수가 기본.
-- 가격 같은 무거운 필드는 별도 필드로 분리해 클라이언트가 `@defer`/Suspense 로 늦게 받을 수 있게 한다.
+- 댓글 같은 무거운 필드는 별도 필드로 분리해 클라이언트가 `@defer`/Suspense 로 늦게 받을 수 있게 한다.
 
 ## 클라이언트 (Relay)
 - fragment 를 컴포넌트에 붙인다(colocation). 컴포넌트는 자기 fragment 필드만 읽는다.

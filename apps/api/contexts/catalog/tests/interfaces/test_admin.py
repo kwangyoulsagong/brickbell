@@ -1,13 +1,15 @@
+import threading
 from datetime import UTC, datetime
 
 from django.contrib.auth import get_user_model
-from django.test import TestCase
+from django.db import connection, transaction
+from django.test import TestCase, TransactionTestCase
 from django.urls import reverse
 
 from contexts.catalog.application.import_catalog import store_catalog
 from contexts.catalog.infrastructure.models import CatalogImport, LegoSet, Theme
 from contexts.catalog.infrastructure.repositories import OrmCatalogRepository
-from contexts.catalog.tests.factories import source_catalog
+from contexts.catalog.tests.factories import IMAGES, source_catalog
 
 THEME_FORM = {"theme_group": "city", "slug": "trains", "display_order": 5}
 
@@ -52,6 +54,78 @@ class ThemeAdminTest(TestCase):
 
         self.assertNotContains(self.client.get(reverse("admin:catalog_theme_changelist")), "Lion Knights")
 
-    def test_세트는_고치거나_추가할_수_없다(self) -> None:
+    def test_세트와_테마를_추가할_수_없다(self) -> None:
         self.assertEqual(self.client.get(reverse("admin:catalog_legoset_add")).status_code, 403)
         self.assertEqual(self.client.get(reverse("admin:catalog_theme_add")).status_code, 403)
+
+
+class LegoSetAdminTest(TestCase):
+    def setUp(self) -> None:
+        self.store()
+        self.client.force_login(get_user_model().objects.create_superuser("operator"))
+        self.castle = LegoSet.objects.get(set_number="375-2")
+
+    def store(self) -> None:
+        store_catalog(OrmCatalogRepository(), source_catalog(), datetime(2026, 12, 14, tzinfo=UTC).date())
+
+    def test_사진만_끌_수_있고_원본_값은_바뀌지_않는다(self) -> None:
+        url = reverse("admin:catalog_legoset_change", args=[self.castle.id])
+
+        self.client.post(url, {"is_image_hidden": "on", "name": "바꾼 이름", "image_url": ""})
+
+        before = (self.castle.name, self.castle.image_url)
+        self.castle.refresh_from_db()
+        self.assertTrue(self.castle.is_image_hidden)
+        self.assertEqual((self.castle.name, self.castle.image_url), before)
+
+    def test_여러_세트를_한_번에_끄고_켠다(self) -> None:
+        url = reverse("admin:catalog_legoset_changelist")
+
+        for action, hidden_count in (("hide_images", 3), ("show_images", 0)):
+            with self.subTest(action):
+                ids = list(LegoSet.objects.values_list("id", flat=True))
+                self.client.post(url, {"action": action, "_selected_action": ids})
+                self.assertEqual(LegoSet.objects.filter(is_image_hidden=True).count(), hidden_count)
+
+    def test_끈_사진은_주소가_바뀌어_다시_가져와도_꺼져_있다(self) -> None:
+        LegoSet.objects.update(is_image_hidden=True, image_url=None)
+
+        self.store()
+
+        self.castle.refresh_from_db()
+        self.assertEqual((self.castle.is_image_hidden, self.castle.image_url), (True, f"{IMAGES}/375-2.jpg"))
+
+
+class HideWhileImportingTest(TransactionTestCase):
+    def test_가져오는_중에_끄면_기다리지_않고_알려_준다(self) -> None:
+        store_catalog(OrmCatalogRepository(), source_catalog(), datetime(2026, 12, 14, tzinfo=UTC).date())
+        self.client.force_login(get_user_model().objects.create_superuser("operator"))
+        castle = LegoSet.objects.get(set_number="375-2")
+        list_url = reverse("admin:catalog_legoset_changelist")
+        requests = [
+            (list_url, {"action": "hide_images", "_selected_action": [castle.id]}),
+            (reverse("admin:catalog_legoset_change", args=[castle.id]), {"is_image_hidden": "on"}),
+        ]
+        is_locked, can_finish = threading.Event(), threading.Event()
+
+        def import_slowly() -> None:
+            with transaction.atomic():
+                LegoSet.objects.filter(id=castle.id).update(name="Castle")
+                is_locked.set()
+                can_finish.wait(10)
+            connection.close()
+
+        importing = threading.Thread(target=import_slowly)
+        importing.start()
+        try:
+            is_locked.wait(10)
+            for url, form in requests:
+                with self.subTest(url):
+                    self.assertContains(self.client.post(url, form, follow=True), "가져오는 중이라 바꾸지 못했어요")
+        finally:
+            can_finish.set()
+            importing.join()
+
+        castle.refresh_from_db()
+        self.assertFalse(castle.is_image_hidden)
+        self.assertContains(self.client.post(*requests[0], follow=True), "세트 1개의 사진을 껐어요")

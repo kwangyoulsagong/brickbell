@@ -9,7 +9,7 @@ import './globals.css';
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: SITE_NAME,
-  description: '브릭 팬을 위한 가격·단종 알림과 진열 도우미',
+  description: '브릭 팬을 위한 단종 알림과 진열 도우미',
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

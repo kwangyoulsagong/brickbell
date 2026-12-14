@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>모두의 브릭판 시험판 — BrickBell</title>
+<style>
+:root{--ink:#191f28;--i2:#4e5968;--line:#e5e8eb;--card:#f2f4f6;--g:#1a7f45;--o:#b54e08}
+*{box-sizing:border-box;margin:0}
+body{font:16px/1.5 Pretendard,"Apple SD Gothic Neo",sans-serif;color:var(--ink);background:#fff;overflow-x:hidden}
+main{max-width:720px;margin:auto;padding:20px 16px 48px}
+h1{font-size:24px;letter-spacing:-.025em;line-height:1.3}.sub{color:var(--i2);font-size:14px;margin-top:4px}
+.bar{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:16px 0 8px;font-size:14px;color:var(--i2)}
+.bar b{font-size:20px;color:var(--ink)}
+.meter{height:8px;background:var(--card);border-radius:999px;overflow:hidden}.meter i{display:block;height:100%;background:var(--g);transition:width .3s}
+.stage{position:relative;margin-top:12px}canvas{display:block;width:100%;border-radius:16px;touch-action:manipulation;cursor:pointer}
+.say{position:absolute;left:12px;top:12px;background:rgb(25 31 40/.82);color:#fff;font-size:13px;padding:6px 12px;border-radius:999px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:calc(100% - 24px)}.say.on{opacity:1}
+.tray{margin-top:16px;background:var(--card);border-radius:20px;padding:16px;min-height:132px}
+.bag{display:block;width:100%;border:0;background:none;font:inherit;font-weight:700;cursor:pointer;padding:4px;color:var(--ink)}
+.bag svg{width:84px;display:block;margin:0 auto 4px}
+.set{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.b{width:52px;height:52px;border:0;border-radius:10px;cursor:pointer;position:relative;box-shadow:inset 0 -5px 0 rgb(0 0 0/.16)}
+.b::before{content:"";position:absolute;inset:11px 11px 15px;border-radius:50%;background:rgb(255 255 255/.28)}
+.b span{position:absolute;right:-4px;top:-6px;background:var(--ink);color:#fff;font:700 13px/22px sans-serif;min-width:22px;border-radius:999px;padding:0 5px}
+.b.on{outline:3px solid #2f80ed;outline-offset:3px}button:focus-visible{outline:3px solid #2f80ed;outline-offset:3px}
+.hint{text-align:center;font-size:14px;color:var(--i2);margin-top:12px}
+.done{text-align:center}.done b{display:block;font-size:20px}.row{display:flex;gap:8px;margin-top:12px}
+.btn{flex:1;min-height:48px;border:0;border-radius:12px;font:700 15px Pretendard,"Apple SD Gothic Neo",sans-serif;cursor:pointer;background:#fff;color:var(--ink)}.btn.g{background:var(--g);color:#fff}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:8px}.cards canvas{border-radius:12px;cursor:default}.cards p{font-size:13px;color:var(--i2);margin-top:4px}h2{font-size:18px;margin-top:28px}.built{display:flex;gap:8px;margin-top:12px}.built input{flex:1;min-width:0;min-height:48px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font:16px Pretendard,"Apple SD Gothic Neo",sans-serif}.built .btn{flex:none;padding:0 16px}
+.note{font-size:13px;color:var(--i2);margin-top:20px;border-top:1px solid var(--line);padding-top:12px}.snd{border:0;background:var(--card);border-radius:999px;min-height:44px;padding:0 14px;font:600 13px Pretendard,sans-serif;cursor:pointer;color:var(--ink)}
+@media(prefers-reduced-motion:no-preference){.bag:hover svg{animation:wig .4s}.pop{animation:pop .35s cubic-bezier(.2,1.6,.4,1) both;animation-delay:calc(var(--i)*70ms)}@keyframes wig{25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}@keyframes pop{from{opacity:0;transform:translateY(-40px) scale(.4)}}}
+</style>
+</head>
+<body><main>
+<h1>모두의 브릭판</h1>
+<p class="sub">하루에 봉투 하나. 모두가 함께 그림 하나를 완성해요.</p>
+<div class="bar"><span>이번 주 그림 <b id="pct"></b></span><span id="streak"></span><button class="snd" id="snd" type="button" aria-pressed="true">소리 켜짐</button></div>
+<div class="meter"><i id="m"></i></div>
+<div class="stage"><canvas id="c" width="1200" height="900" role="img" aria-label="함께 채우는 브릭판"></canvas><div class="say" id="say" role="status"></div></div>
+<div class="tray" id="tray"></div>
+<h2 id="ch" hidden>내 카드</h2><div class="cards" id="cards"></div>
+<p class="note">시험판입니다. 다른 사람들은 컴퓨터가 흉내 낸 거예요. 기록은 이 기기에만 남고 어디로도 보내지 않아요. <span id="log"></span> 그림은 BrickBell 이 직접 그렸어요. LEGO® is a trademark of the LEGO Group of companies which does not sponsor, authorize or endorse this site.</p>
+</main>
+<script>
+const W=40,H=30,S=30,$=s=>document.querySelector(s),c=$('#c'),x=c.getContext('2d');
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const COL={sky:'#bfdcec',dusk:'#f0c9a8',sun:'#ff9a4a',cloud:'#f7f5ef',sea:'#2f7f86',deep:'#23636a',land:'#5b8c3a',sand:'#d9c39a',wall:'#f3efe6',plum:'#7a5673',roof:'#4a4f6a',wood:'#6b4a2f',lamp:'#ffd9a0'};
+const NAMES=[{sun:'해',tower:'등대',ship:'배',house:'마을',cloud:'구름',sea:'바다',land:'섬',sky:'하늘'},{moon:'달',train:'기차',tree:'숲',mount:'산',snow:'눈밭',rail:'철길',sky:'밤하늘'}],TITLE=['바닷가 마을','밤 기차'];
+Object.assign(COL,{night:'#3a4566',night2:'#4d5a80',moon:'#f5e6c4',mount:'#7d8aa3',peak:'#f3f5f8',tree:'#3f6b52',snow:'#dfe8ef',rail:'#5a4a3d',car:'#2f7f86',car2:'#b5652f',win:'#ffd9a0',iron:'#2f343b'});
+let T=[];const put=(a,b,w,h,k,z)=>{for(let j=b;j<b+h;j++)for(let i=a;i<a+w;i++)if(i>=0&&j>=0&&i<W&&j<H)T[j*W+i]={k,z}};
+const sea=()=>{put(0,0,W,14,'sky','sky');put(0,14,W,5,'dusk','sky');put(0,19,W,11,'sea','sea');put(0,26,W,4,'deep','sea');
+for(let j=0;j<H;j++)for(let i=0;i<W;i++)if((i-9)**2+(j-15)**2<17&&j<19)T[j*W+i]={k:'sun',z:'sun'};
+put(3,4,7,2,'cloud','cloud');put(5,3,3,1,'cloud','cloud');put(19,6,8,2,'cloud','cloud');put(21,5,4,1,'cloud','cloud');
+put(22,19,18,3,'land','land');put(20,21,20,2,'sand','land');put(24,18,16,1,'land','land');
+put(33,6,4,12,'wall','tower');put(33,9,4,2,'plum','tower');put(33,14,4,2,'plum','tower');put(32,5,6,1,'roof','tower');put(34,3,2,2,'lamp','tower');put(33,2,4,1,'roof','tower');
+put(24,14,4,4,'wall','house');put(23,13,6,1,'roof','house');put(24,12,4,1,'roof','house');put(25,15,1,1,'lamp','house');put(29,15,3,3,'wall','house');put(28,14,5,1,'plum','house');put(30,16,1,1,'lamp','house');
+put(6,23,10,1,'wood','ship');put(7,24,8,1,'wood','ship');put(8,25,6,1,'wood','ship');put(10,17,1,6,'wood','ship');put(11,18,3,1,'cloud','ship');put(11,19,4,2,'cloud','ship');put(11,21,5,1,'cloud','ship');put(7,20,3,2,'cloud','ship')};
+const night=()=>{put(0,0,W,9,'night','sky');put(0,9,W,11,'night2','sky');for(let j=0;j<H;j++)for(let i=0;i<W;i++)if((i-31)**2+(j-5)**2<11)T[j*W+i]={k:'moon',z:'moon'};
+[[9,10],[21,8]].forEach(([a,h])=>{for(let q=0;q<h;q++)put(a-q,20-h+q,q*2+1,1,q<3?'peak':'mount','mount')});put(0,20,W,10,'snow','snow');put(0,26,W,1,'rail','rail');
+[2,15,34,38].forEach(a=>{put(a,15,1,1,'tree','tree');put(a-1,16,3,2,'tree','tree');put(a-2,18,5,2,'tree','tree');put(a,20,1,2,'wood','tree')});
+put(4,21,9,4,'car','train');put(14,21,9,4,'car2','train');put(24,20,5,5,'iron','train');put(29,22,6,3,'iron','train');put(32,20,1,2,'iron','train');put(13,24,1,1,'iron','train');put(23,24,1,1,'iron','train');[5,8,11,15,18,21].forEach(a=>put(a,22,1,1,'win','train'));put(26,21,1,2,'win','train');[5,10,15,20,25,30,33].forEach(a=>put(a,25,2,1,'iron','train'))};
+const SCENES=[sea,night];
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647,pick=a=>a[Math.floor(rnd()*a.length)];
+const WHO=['성주인','초록손','브릭덕후','모듈러초보','등대지기','파도','기차아빠'],SAID=['딸이랑 같이 놨어요','오늘 첫 브릭!','여기가 제 자리','퇴근길에 하나','등대 불 켜지는 거 보고 싶다'];
+const FILL={sky:.62,sea:.5,land:.8,sun:.7,cloud:.75,tower:.93,house:.7,ship:.55,moon:.8,train:.6,tree:.7,mount:.7,snow:.5,rail:.75};
+const fresh=()=>{T=[];SCENES[pic]();return T.map(t=>({...t,on:rnd()<FILL[t.z],who:pick(WHO),say:rnd()<.12?pick(SAID):'',at:0}))};
+const TEST=new URLSearchParams(location.search).has('test'),KEY='brickbell-board-1',today=()=>new Date().toLocaleDateString('sv');
+let pic=0,B,day=1,tray=[],sel=null,lit={},fx=[],mine=0,open=false,ac=null,sound=true,replay=0,cards=[],visits=[],built='',bonus=false,first=false;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({pic,day,tray,lit:Object.keys(lit),mine,open,cards,visits,built,bonus,b:B.map(b=>b.on?(b.me?2:1):0)}))}catch{}};
+const left=z=>B.filter(b=>b.z===z&&!b.on).length;
+const tone=(f,d=.09,v=.12,t='triangle',w=0)=>{if(!sound)return;ac??=new AudioContext();const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime+w;o.type=t;o.frequency.setValueAtTime(f,n);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+d)};
+const click=n=>{tone(170,.05,.25,'square');tone(420*1.06**n,.12,.14,'triangle',.02)},chord=()=>[523,659,784,1047].forEach((f,i)=>tone(f,.5,.12,'triangle',i*.09));
+let sayT;const say=(s,ms=2200)=>{$('#say').textContent=s;$('#say').classList.add('on');clearTimeout(sayT);sayT=setTimeout(()=>$('#say').classList.remove('on'),ms)};
+// 오늘 봉투: 거의 다 된 곳의 조각을 먼저 준다. 그래야 내 손으로 끝낼 수 있다
+const nearZone=()=>Object.keys(NAMES[pic]).filter(left).sort((a,b)=>left(a)-left(b))[0];
+const fill=()=>{const near=nearZone(),o=B.filter(b=>!b.on);const first=o.filter(b=>b.z===near).slice(0,9),rest=o.filter(b=>b.z!==near).sort(()=>rnd()-.5).slice(0,12-first.length);tray=[...first,...rest].map(b=>b.k)};
+const groups=()=>Object.entries(tray.reduce((a,k)=>(a[k]=(a[k]||0)+1,a),{}));
+const ui=()=>{const n=B.filter(b=>b.on).length,p=n/B.length*100;$('#pct').textContent=p.toFixed(1)+'%';$('#m').style.width=p+'%';$('#streak').textContent=`${day}일째 · 내 브릭 ${mine}개`;save();const full=!B.some(b=>!b.on);const t=$('#tray');
+if(!open)t.innerHTML=`<button class="bag" id="bag" type="button"><svg viewBox="0 0 84 72" aria-hidden="true"><path d="M12 10h60l4 56H8z" fill="#fff" stroke="#b0b8c1" stroke-width="2"/><path d="M12 10l5 5 5-5 5 5 5-5 5 5 5-5 5 5 5-5 5 5 5-5 5 5 5-5" fill="none" stroke="#b0b8c1" stroke-width="2"/><rect x="24" y="36" width="18" height="16" rx="3" fill="#2f7f86"/><rect x="44" y="30" width="16" height="22" rx="3" fill="#7a5673"/></svg>오늘 봉투 뜯기</button>`;
+else if(tray.length)t.innerHTML=`<div class="set">${groups().map(([k,n],i)=>`<button class="b pop${sel===k?' on':''}" style="--i:${i};background:${COL[k]}" data-k="${k}" type="button" aria-label="브릭 ${n}개"><span>${n}</span></button>`).join('')}</div><p class="hint">${sel?'반짝이는 자리를 눌러 끼우세요':'브릭을 고르세요'}</p>`;
+else t.innerHTML=`<div class="done"><b>오늘 봉투를 다 썼어요</b><span class="sub">${near()}</span>${!bonus&&!full?`<form class="built" id="bf"><input id="bi" maxlength="40" aria-label="오늘 조립한 것" placeholder="오늘 진짜 레고도 조립했나요? 예: 성문까지"><button class="btn">봉투 하나 더</button></form>`:''}<div class="row"><button class="btn" id="re" type="button">다시 보기</button>${full?'<button class="btn g" id="new" type="button">카드 받고 다음 그림</button>':TEST?'<button class="btn g" id="next" type="button">내일로 가기 (시험용)</button>':''}</div></div>`};
+const near=()=>{const z=nearZone();return z?`${NAMES[pic][z]}까지 ${left(z)}개 남았어요. 내일 누가 끝낼까요?`:'그림을 완성했어요!'};
+const place=(i,me)=>{const b=B[i];b.on=true;b.at=performance.now();b.me=me;if(me){b.who='나';b.say=first?built:'';first=false;mine++}fx.push({i,t:b.at,me});if(!left(b.z)&&!lit[b.z]){lit[b.z]=performance.now();chord();say(me?`내가 마지막 조각을 끼웠어요! ${NAMES[pic][b.z]} 완성`:`${b.who} 님이 ${NAMES[pic][b.z]} 완성!`,3500);for(let n=0;n<(calm?0:70);n++)fx.push({c:1,x:(i%W+.5)*S,y:(Math.floor(i/W)+.5)*S,a:rnd()*6.3,v:3+rnd()*9,k:pick(Object.values(COL)),t:b.at})}};
+let run=0;
+c.onclick=e=>{const r=c.getBoundingClientRect(),px=(e.clientX-r.left)/r.width*W,py=(e.clientY-r.top)/r.height*H;if(open&&sel){let best=-1,d=25;B.forEach((b,i)=>{if(b.on||b.k!==sel)return;const q=(i%W+.5-px)**2+(Math.floor(i/W)+.5-py)**2;if(q<d){d=q;best=i}});if(best>=0){tray.splice(tray.indexOf(sel),1);place(best,true);click(run++);if(navigator.vibrate)navigator.vibrate(12);if(!tray.includes(sel))sel=tray[0]||null;ui();return}}
+const b=B[Math.floor(py)*W+Math.floor(px)];if(b?.on)say(b.me?(b.say?`내가 진짜로 조립한 날: ${b.say}`:'내가 놓은 브릭이에요'):`${b.who}${b.say?` “${b.say}”`:' 님이 놓았어요'}`);else if(open&&tray.length)say(sel?'반짝이는 곳 가까이를 눌러 주세요':'먼저 아래에서 브릭을 고르세요')};
+$('#tray').onclick=e=>{const t=e.target.closest('button');if(!t)return;if(t.id==='bag'){fill();open=true;run=0;sel=tray[0];for(let i=0;i<9;i++)tone(900+rnd()*900,.04,.06,'square',i*.05)}else if(t.dataset.k){sel=t.dataset.k;tone(330,.05)}else if(t.id==='re')replay=performance.now();else if(t.id==='next')morning();else if(t.id==='new'){cards.push({pic,b:B.map(b=>b.me?1:0).join(''),n:B.filter(b=>b.me).length});pic=(pic+1)%2;lit={};fx=[];B=fresh();order.sort(()=>rnd()-.5);open=false;showCards();say(`새 그림: ${TITLE[pic]}`,3000)}ui()};
+$('#tray').onsubmit=e=>{e.preventDefault();const v=$('#bi').value.trim();if(!v){say('무엇을 조립했는지 한마디 적어 주세요');$('#bi').focus();return}built=v;bonus=true;first=true;fill();run=0;sel=tray[0];chord();ui()};
+const morning=()=>{day++;open=false;sel=null;tray=[];bonus=false;built='';const o=B.map((b,i)=>b.on?-1:i).filter(i=>i>=0).sort(()=>rnd()-.5);o.slice(0,Math.min(90,o.length)).forEach(i=>place(i,false));fx=fx.filter(f=>f.c);say('밤사이 다른 사람들이 놓고 갔어요',3000)};
+const showCards=()=>{$('#ch').hidden=!cards.length;$('#cards').innerHTML=cards.map((d,i)=>`<div><canvas width="320" height="240" data-i="${i}" role="img" aria-label="${TITLE[d.pic]} 카드"></canvas><p>${TITLE[d.pic]} · 내 브릭 ${d.n}개</p></div>`).join('');const keep=T,now=pic;document.querySelectorAll('#cards canvas').forEach(e=>{const d=cards[e.dataset.i],g=e.getContext('2d');T=[];SCENES[d.pic]();T.forEach((t,i)=>{const X=i%W*8,Y=Math.floor(i/W)*8;g.globalAlpha=d.b[i]==='1'?1:.38;g.fillStyle=COL[t.k];g.fillRect(X,Y,7.4,7.4);if(d.b[i]==='1'){g.strokeStyle='#191f28';g.lineWidth=1.4;g.strokeRect(X+.4,Y+.4,6.6,6.6)}})});T=keep;pic=now};
+$('#snd').onclick=()=>{sound=!sound;$('#snd').textContent=sound?'소리 켜짐':'소리 꺼짐';$('#snd').setAttribute('aria-pressed',sound)};
+const order=Array.from({length:W*H},(_,i)=>i).sort(()=>rnd()-.5);
+const brick=(i,k,s=1,dy=0)=>{const X=(i%W)*S+S/2,Y=Math.floor(i/W)*S+S/2+dy,w=(S-1.5)*s;x.fillStyle=k;x.fillRect(X-w/2,Y-w/2,w,w);x.fillStyle='rgb(0 0 0/.13)';x.fillRect(X-w/2,Y+w/2-4*s,w,4*s);x.fillStyle='rgb(255 255 255/.26)';x.beginPath();x.arc(X,Y-1,S*.27*s,0,7);x.fill()};
+const draw=n=>{x.fillStyle='#e9edf0';x.fillRect(0,0,c.width,c.height);const pop=new Map(fx.filter(f=>!f.c).map(f=>[f.i,f]));let shown=null;if(replay){const q=(n-replay)/4000;if(q>=1)replay=0;else shown=new Set(order.slice(0,Math.floor(order.length*q)))}
+B.forEach((b,i)=>{const on=b.on&&(!shown||shown.has(i));if(!on){const X=(i%W)*S,Y=Math.floor(i/W)*S;x.globalAlpha=.16;x.fillStyle=COL[b.k];x.fillRect(X+1,Y+1,S-2,S-2);x.globalAlpha=1;if(open&&sel===b.k&&!shown){x.strokeStyle='#2f80ed';x.lineWidth=3;x.globalAlpha=calm?.9:.55+.45*Math.sin(n/180);x.strokeRect(X+3,Y+3,S-6,S-6);x.globalAlpha=1}return}
+const f=pop.get(i);let s=1,dy=0;if(f&&!calm){const q=Math.min(1,(n-f.t)/260);s=1+.9*(1-q)*Math.cos(q*5);dy=-(1-q)*36}if(lit.ship&&b.z==='ship'&&!calm)dy+=Math.sin(n/500)*4;if(lit.train&&b.z==='train'&&!calm)dy+=Math.sin(n/90+i%W)*1.5;brick(i,(lit[b.z]&&(b.k==='lamp'||b.k==='win'))?'#ffb347':COL[b.k],s,dy)});
+if(lit.tower&&!shown){const a=calm?2.9:Math.PI+Math.sin(n/1400)*.5,X=35*S,Y=4*S,g=x.createRadialGradient(X,Y,0,X,Y,900);g.addColorStop(0,'rgb(255 214 140/.75)');g.addColorStop(1,'rgb(255 214 140/0)');x.fillStyle=g;x.beginPath();x.moveTo(X,Y);x.arc(X,Y,900,a-.14,a+.14);x.fill()}
+if(lit.moon&&!shown){const g=x.createRadialGradient(945,165,90,945,165,330);g.addColorStop(0,'rgb(255 240 200/.5)');g.addColorStop(1,'rgb(255 240 200/0)');x.fillStyle=g;x.fillRect(600,0,600,520)}
+if(lit.train&&!shown&&!calm)for(let k=0;k<5;k++){const q=(n/2400+k/5)%1;x.globalAlpha=.6*(1-q);x.fillStyle='#fff';x.beginPath();x.arc(975-q*170,590-q*190,12+q*34,0,7);x.fill();x.globalAlpha=1}
+if(lit.sun&&!shown){x.strokeStyle='rgb(255 154 74/.5)';x.lineWidth=6;for(let k=0;k<12;k++){const a=k*.524+(calm?0:n/4000);x.beginPath();x.moveTo(285+Math.cos(a)*145,465+Math.sin(a)*145);x.lineTo(285+Math.cos(a)*185,465+Math.sin(a)*185);x.stroke()}}
+fx=fx.filter(f=>n-f.t<(f.c?1500:f.me?700:400));fx.forEach(f=>{const q=n-f.t;if(f.c){x.globalAlpha=1-q/1500;x.fillStyle=f.k;x.fillRect(f.x+Math.cos(f.a)*f.v*q/16,f.y+Math.sin(f.a)*f.v*q/16+q*q/5000,12,12);x.globalAlpha=1}else if(f.me&&!calm){x.strokeStyle=`rgb(47 128 237/${1-q/700})`;x.lineWidth=5;x.beginPath();x.arc((f.i%W+.5)*S,(Math.floor(f.i/W)+.5)*S,S*.5+q/8,0,7);x.stroke()}});
+requestAnimationFrame(draw)};
+setInterval(()=>{if(document.hidden||replay)return;const nz=nearZone(),o=B.map((b,i)=>b.on||b.z===nz||tray.includes(b.k)?-1:i).filter(i=>i>=0);if(o.length)place(pick(o),false),ui0()},2600);
+const ui0=()=>{const p=B.filter(b=>b.on).length/B.length*100;$('#pct').textContent=p.toFixed(1)+'%';$('#m').style.width=p+'%'};
+let old=null;try{old=JSON.parse(localStorage.getItem(KEY))}catch{}
+if(old&&!TEST){({pic,day,tray,mine,open,cards,visits,built,bonus}=old);B=fresh();B.forEach((b,i)=>{b.on=old.b[i]>0;b.me=old.b[i]===2;if(b.me){b.who='나';b.say=''}});old.lit.forEach(z=>lit[z]=1);sel=tray[0]||null}else B=fresh();
+if(visits.at(-1)!==today()){const again=visits.length>0;visits.push(today());if(again&&!TEST)morning()}
+$('#log').textContent=visits.length>1?`지금까지 ${visits.length}일 열었어요.`:'';
+showCards();ui();requestAnimationFrame(draw);
+</script></body></html>

@@ -25,4 +25,4 @@ def import_catalog_files(folder: Path) -> ImportCatalogFiles:
 
 
 def browse_themes() -> BrowseThemes:
-    return BrowseThemes(reader=OrmThemeSetReader())
+    return BrowseThemes(reader=OrmThemeSetReader(), shows_images=settings.CATALOG_SHOWS_IMAGES)

@@ -4,19 +4,20 @@ import { Button } from 'design-system';
 import { useState } from 'react';
 import { usePaginationFragment } from 'react-relay';
 import { graphql } from 'relay-runtime';
-import { SetCard, type BrickTone } from '@/entities/lego-set';
+import { SetCard } from '@/entities/lego-set';
 import type { ThemeSets_theme$key } from './__generated__/ThemeSets_theme.graphql';
 import type { ThemeSetsPaginationQuery } from './__generated__/ThemeSetsPaginationQuery.graphql';
 import { SetGrid } from './SetGrid';
 
 const PAGE_SIZE = 24;
+const FIRST_ROW_COUNT = 4;
 
 interface ThemeSetsProps {
   theme: ThemeSets_theme$key;
-  tone: BrickTone;
+  themeSlug: string;
 }
 
-export function ThemeSets({ theme, tone }: ThemeSetsProps) {
+export function ThemeSets({ theme, themeSlug }: ThemeSetsProps) {
   const { data, hasNext, isLoadingNext, loadNext } = usePaginationFragment<
     ThemeSetsPaginationQuery,
     ThemeSets_theme$key
@@ -60,9 +61,9 @@ export function ThemeSets({ theme, tone }: ThemeSetsProps) {
   return (
     <>
       <SetGrid>
-        {data.sets.edges.map(({ node }) => (
+        {data.sets.edges.map(({ node }, index) => (
           <li key={node.id}>
-            <SetCard set={node} tone={tone} />
+            <SetCard set={node} themeSlug={themeSlug} isFirstRow={index < FIRST_ROW_COUNT} />
           </li>
         ))}
       </SetGrid>

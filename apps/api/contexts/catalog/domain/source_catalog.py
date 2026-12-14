@@ -7,6 +7,8 @@ from datetime import date
 from contexts.catalog.domain.errors import InvalidSourceError
 
 MINIMUM_KEPT_PERCENT = 90
+# 웹이 이 주소의 파일을 대신 받아 줄인다. 다른 곳의 주소는 받지 않는다.
+IMAGE_ADDRESS_PREFIX = "https://cdn.rebrickable.com/media/sets/"
 
 
 @dataclass(frozen=True)
@@ -24,6 +26,7 @@ class SourceSet:
     released_year: int
     part_count: int
     theme_source_id: int
+    image_url: str | None = None
 
 
 @dataclass(frozen=True)
@@ -35,6 +38,7 @@ class CatalogSet:
     theme_source_id: int
     root_theme_source_id: int
     missing_since: date | None = None
+    image_url: str | None = None
 
 
 @dataclass(frozen=True)
@@ -64,6 +68,7 @@ def build_source_catalog(themes: list[CatalogTheme], sets: list[SourceSet]) -> S
             part_count=source_set.part_count,
             theme_source_id=source_set.theme_source_id,
             root_theme_source_id=root_ids[source_set.theme_source_id],
+            image_url=_trusted_image_url(source_set.image_url),
         )
     return SourceCatalog(themes=theme_by_id, sets=set_by_number)
 
@@ -72,6 +77,11 @@ def ensure_not_shrunk(incoming_count: int, stored_count: int) -> None:
     """파일이 중간에 잘리면 세트가 한꺼번에 사라진 것처럼 보인다. 저장하기 전에 막는다."""
     if incoming_count * 100 < stored_count * MINIMUM_KEPT_PERCENT:
         raise InvalidSourceError(f"세트가 너무 많이 줄었다: {stored_count}개 → {incoming_count}개")
+
+
+def _trusted_image_url(url: str | None) -> str | None:
+    # 사진 하나 때문에 세트 전체를 못 받으면 안 된다. 틀린 주소는 사진이 없는 것으로 둔다.
+    return url if url and url.startswith(IMAGE_ADDRESS_PREFIX) else None
 
 
 def _find_root(source_id: int, theme_by_id: Mapping[int, CatalogTheme]) -> int:

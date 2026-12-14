@@ -3,9 +3,9 @@
 > 적용 범위: 저장소 전역(TS·Python).
 
 ## 이름
-- 무엇인지 드러나게: `retiringSets`, `lowestPrice`, `is_target_reached`. 약어·한 글자(`d`, `tmp`, `data2`) 금지(반복문 `i` 정도만).
+- 무엇인지 드러나게: `retiringSets`, `releasedYear`, `is_public`. 약어·한 글자(`d`, `tmp`, `data2`) 금지(반복문 `i` 정도만).
 - 함수는 동사로 시작(`refreshSetPrices`, `calculate_dday`), boolean 은 `is/has/can`.
-- 같은 개념은 같은 이름: 저장소 전체에서 `set` = 레고 세트, `seller` = 판매처, `snapshot` = 한 시점 가격. 동의어를 섞지 않는다.
+- 같은 개념은 같은 이름: 저장소 전체에서 `set` = 레고 세트, `wish` = 관심 세트, `deal` = 회원 세일 제보. 동의어를 섞지 않는다.
 
 ## 함수
 - 한 가지 일. 20~30줄을 넘으면 나눌 이유를 찾는다. 들여쓰기 3단 이상이면 조기 반환으로 편다.
@@ -22,7 +22,7 @@
 
 ## 주석
 - **왜**를 쓴다. 무엇을 하는지는 코드로 드러낸다.
-- 법·약관 때문에 이상해 보이는 코드에는 근거를 남긴다: `# 쿠팡 검색 API 시간당 10회 제한 — legal.md §2`.
+- 법·약관 때문에 이상해 보이는 코드에는 근거를 남긴다: `# Rebrickable CSV 는 하루 한 번만 받는다 — legal.md §2`.
 - TODO 는 작업 ID 와 함께: `TODO(BB-31): …`. ID 없는 TODO 금지.
 
 ## 타입

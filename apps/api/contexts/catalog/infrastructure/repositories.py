@@ -42,6 +42,7 @@ class OrmCatalogRepository:
             "theme__source_id",
             "root_theme__source_id",
             "missing_since",
+            "image_url",
         )
         return {row[0]: CatalogSet(*row) for row in rows}
 
@@ -79,7 +80,8 @@ class OrmCatalogRepository:
         )
         LegoSet.objects.bulk_update(
             [_set_row(item, theme_ids, set_ids[item.set_number]) for item in changes.updated],
-            ["name", "released_year", "part_count", "theme", "root_theme", "missing_since"],
+            # 운영자가 정하는 is_image_hidden 은 쓰지 않는다
+            ["name", "released_year", "part_count", "theme", "root_theme", "missing_since", "image_url"],
             batch_size=UPDATE_BATCH_SIZE,
         )
 
@@ -110,6 +112,7 @@ def _set_row(item: CatalogSet, theme_ids: Mapping[int, int], row_id: int | None 
         theme_id=theme_ids[item.theme_source_id],
         root_theme_id=theme_ids[item.root_theme_source_id],
         missing_since=item.missing_since,
+        image_url=item.image_url,
     )
 
 
@@ -224,4 +227,5 @@ def _listed_set(row: LegoSet) -> ListedSet:
         name=row.name,
         released_year=row.released_year,
         part_count=row.part_count,
+        image_url=None if row.is_image_hidden else row.image_url,
     )

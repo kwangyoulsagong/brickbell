@@ -1,20 +1,22 @@
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from django import forms
-from django.contrib import admin
+from django.contrib import admin, messages
+from django.db import OperationalError, transaction
 from django.db.models import Model, Q, QuerySet
-from django.http import HttpRequest
+from django.http import HttpRequest, HttpResponse, HttpResponseRedirect
 
 from contexts.catalog.infrastructure.models import CatalogImport, LegoSet, Theme
 
 # Django 는 실행할 때 제네릭을 받지 않는다. 타입 검사에만 알려 준다.
 if TYPE_CHECKING:
     ThemeModelForm = forms.ModelForm[Theme]
+    LegoSetModelForm = forms.ModelForm[LegoSet]
     ThemeModelAdmin = admin.ModelAdmin[Theme]
     LegoSetModelAdmin = admin.ModelAdmin[LegoSet]
     CatalogImportModelAdmin = admin.ModelAdmin[CatalogImport]
 else:
-    ThemeModelForm = forms.ModelForm
+    ThemeModelForm = LegoSetModelForm = forms.ModelForm
     ThemeModelAdmin = LegoSetModelAdmin = CatalogImportModelAdmin = admin.ModelAdmin
 
 OPERATOR_FIELDS = ["theme_group", "slug", "display_order", "is_public"]
@@ -70,12 +72,68 @@ class ReadOnly:
         return False
 
 
+IMPORT_IN_PROGRESS = "지금 세트를 가져오는 중이라 바꾸지 못했어요. 1분 뒤에 다시 해 주세요"
+
+
+def _lock_without_waiting(queryset: QuerySet[LegoSet]) -> list[int]:
+    """가져오기가 잠근 세트면 바로 OperationalError 를 낸다. 기다리면 statement_timeout 에 걸린다."""
+    return list(queryset.select_for_update(nowait=True, of=("self",)).values_list("id", flat=True))
+
+
 @admin.register(LegoSet)
-class LegoSetAdmin(ReadOnly, LegoSetModelAdmin):
-    list_display = ["set_number", "name", "released_year", "part_count", "theme", "missing_since"]
+class LegoSetAdmin(LegoSetModelAdmin):
+    """사진만 끄고 켤 수 있다. 원본에서 온 값은 볼 수만 있다."""
+
+    readonly_fields = ["set_number", "name", "released_year", "part_count", "theme", "image_url", "missing_since"]
+    fields = [*readonly_fields, "is_image_hidden"]
+    list_display = ["set_number", "name", "released_year", "part_count", "theme", "is_image_hidden", "missing_since"]
+    list_filter = ["is_image_hidden"]
     list_select_related = ["theme"]
     search_fields = ["set_number", "name"]
     ordering = ["-released_year", "-id"]
+    actions = ["hide_images", "show_images"]
+
+    @admin.action(description="고른 세트의 사진 끄기", permissions=["change"])
+    def hide_images(self, request: HttpRequest, queryset: QuerySet[LegoSet]) -> None:
+        self._switch_images(request, queryset, is_hidden=True)
+
+    @admin.action(description="고른 세트의 사진 켜기", permissions=["change"])
+    def show_images(self, request: HttpRequest, queryset: QuerySet[LegoSet]) -> None:
+        self._switch_images(request, queryset, is_hidden=False)
+
+    def _switch_images(self, request: HttpRequest, queryset: QuerySet[LegoSet], *, is_hidden: bool) -> None:
+        try:
+            with transaction.atomic():
+                rows = LegoSet.objects.filter(id__in=_lock_without_waiting(queryset))
+                count = rows.update(is_image_hidden=is_hidden)
+        except OperationalError:
+            self.message_user(request, IMPORT_IN_PROGRESS, messages.ERROR)
+            return
+        self.message_user(request, f"세트 {count}개의 사진을 {'껐어요' if is_hidden else '켰어요'}")
+
+    def changeform_view(
+        self,
+        request: HttpRequest,
+        object_id: str | None = None,
+        form_url: str = "",
+        extra_context: dict[str, Any] | None = None,
+    ) -> HttpResponse:
+        try:
+            return super().changeform_view(request, object_id, form_url, extra_context)
+        except OperationalError:
+            self.message_user(request, IMPORT_IN_PROGRESS, messages.ERROR)
+            return HttpResponseRedirect(request.get_full_path())
+
+    def save_model(self, request: HttpRequest, obj: LegoSet, form: LegoSetModelForm, change: bool) -> None:
+        _lock_without_waiting(LegoSet.objects.filter(id=obj.id))
+        # 가져오기가 고친 원본 컬럼을 옛 값으로 덮지 않는다
+        obj.save(update_fields=["is_image_hidden"])
+
+    def has_add_permission(self, request: HttpRequest) -> bool:
+        return False
+
+    def has_delete_permission(self, request: HttpRequest, obj: LegoSet | None = None) -> bool:
+        return False
 
 
 @admin.register(CatalogImport)

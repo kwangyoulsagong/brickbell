@@ -16,7 +16,8 @@ MIDDLE_EARTH = [
 ]
 THEMES = [LION_KNIGHTS, CASTLE, TRAINS]
 
-YELLOW_CASTLE = SourceSet("375-2", "Castle", 1978, 775, 186)
+IMAGES = "https://cdn.rebrickable.com/media/sets"
+YELLOW_CASTLE = SourceSet("375-2", "Castle", 1978, 775, 186, f"{IMAGES}/375-2.jpg")
 FORTRESS = SourceSet("6074-1", "Black Falcon's Fortress", 1986, 430, 187)
 FLAG = SourceSet("854029-1", "Lion Knights Sword", 2020, 0, 187)
 SETS = [YELLOW_CASTLE, FORTRESS, FLAG]
@@ -43,6 +44,6 @@ def csv_gz(*rows: list[str]) -> bytes:
 THEMES_CSV = csv_gz(["id", "name", "parent_id"], ["186", "Castle", ""], ["187", "Lion Knights", "186"])
 SETS_CSV = csv_gz(
     ["set_num", "name", "year", "theme_id", "num_parts", "img_url"],
-    ["375-2", "Castle", "1978", "186", "775", "https://example.com/375-2.jpg"],
+    ["375-2", "Castle", "1978", "186", "775", f"{IMAGES}/375-2.jpg"],
     ["6074-1", "Black Falcon's Fortress", "1986", "187", "430", "https://example.com/6074-1.jpg"],
 )

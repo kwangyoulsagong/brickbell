@@ -9,9 +9,9 @@ import httpx
 from contexts.catalog.domain.errors import InvalidSourceError, SourceUnavailableError
 from contexts.catalog.infrastructure import rebrickable
 from contexts.catalog.infrastructure.rebrickable import RebrickableDownload, SavedFiles, read_catalog
-from contexts.catalog.tests.factories import SETS_CSV, THEMES_CSV, csv_gz
+from contexts.catalog.tests.factories import IMAGES, SETS_CSV, THEMES_CSV, csv_gz
 
-HEADER = ["set_num", "name", "year", "theme_id", "num_parts"]
+HEADER = ["set_num", "name", "year", "theme_id", "num_parts", "img_url"]
 
 
 class ReadCatalogTest(TestCase):
@@ -21,9 +21,15 @@ class ReadCatalogTest(TestCase):
         self.assertEqual(catalog.sets["375-2"].released_year, 1978)
         self.assertEqual(catalog.sets["6074-1"].root_theme_source_id, 186)
 
+    def test_정해_둔_곳의_사진_주소만_읽고_세트는_모두_들어온다(self) -> None:
+        catalog = read_catalog(THEMES_CSV, SETS_CSV)
+
+        self.assertEqual(catalog.sets["375-2"].image_url, f"{IMAGES}/375-2.jpg")
+        self.assertIsNone(catalog.sets["6074-1"].image_url)
+
     def test_믿을_수_없는_세트_파일은_막는다(self) -> None:
         broken = {
-            "컬럼이 없다": csv_gz(["set_num", "name", "year", "theme_id"], ["375-2", "Castle", "1978", "186"]),
+            "컬럼이 없다": csv_gz(HEADER[:-1], ["375-2", "Castle", "1978", "186", "775"]),
             "숫자가 아니다": csv_gz(HEADER, ["375-2", "Castle", "작년", "186", "775"]),
             "비어 있다": csv_gz(HEADER, ["375-2", "Castle"]),
             "압축을 풀 수 없다": b"<html>Payment Required</html>",

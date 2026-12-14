@@ -27,6 +27,7 @@ class LegoSet(relay.Node):
     name: str = strawberry.field(description="원본 영어 이름")
     released_year: int = strawberry.field(description="나온 해")
     part_count: int = strawberry.field(description="부품 수")
+    image_url: str | None = strawberry.field(description="제품 사진 주소. 사진이 없거나 껐으면 null")
 
     @classmethod
     def resolve_nodes(cls, *, info: strawberry.Info, node_ids: Iterable[str], required: bool = False) -> Iterable[Any]:
@@ -152,6 +153,7 @@ def to_lego_set(listed_set: browse.ListedSet) -> LegoSet:
         name=listed_set.name,
         released_year=listed_set.released_year,
         part_count=listed_set.part_count,
+        image_url=listed_set.image_url,
     )
 
 

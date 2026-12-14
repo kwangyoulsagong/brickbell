@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<b42ce91981de207fa65f3e3a37f25771>>
+ * @generated SignedSource<<4ce5b0a265bddf8ac5f352e8539070f1>>
  * @lightSyntaxTransform
  */
 
@@ -222,6 +222,13 @@ return {
                             "name": "partCount",
                             "storageKey": null
                           },
+                          {
+                            "alias": null,
+                            "args": null,
+                            "kind": "ScalarField",
+                            "name": "imageUrl",
+                            "storageKey": null
+                          },
                           (v8/*:: as any*/)
                         ],
                         "storageKey": null
@@ -286,12 +293,12 @@ return {
     ]
   },
   "params": {
-    "cacheID": "c75fbcdeb5e4935beae4f6c24138e8e9",
+    "cacheID": "2e367f0c497937012b29f4f67aa19375",
     "id": null,
     "metadata": {},
     "name": "ThemeSetsPaginationQuery",
     "operationKind": "query",
-    "text": "query ThemeSetsPaginationQuery(\n  $count: Int = 24\n  $cursor: String\n  $sort: ThemeSetSort = NEWEST\n  $subTheme: Int\n  $id: ID!\n) {\n  node(id: $id) {\n    __typename\n    ...ThemeSets_theme_3yhNEQ\n    id\n  }\n}\n\nfragment SetCard_set on LegoSet {\n  setNumber\n  name\n  releasedYear\n  partCount\n}\n\nfragment ThemeSets_theme_3yhNEQ on Theme {\n  sets(first: $count, after: $cursor, sort: $sort, subTheme: $subTheme) {\n    edges {\n      node {\n        id\n        ...SetCard_set\n        __typename\n      }\n      cursor\n    }\n    pageInfo {\n      endCursor\n      hasNextPage\n    }\n  }\n  id\n}\n"
+    "text": "query ThemeSetsPaginationQuery(\n  $count: Int = 24\n  $cursor: String\n  $sort: ThemeSetSort = NEWEST\n  $subTheme: Int\n  $id: ID!\n) {\n  node(id: $id) {\n    __typename\n    ...ThemeSets_theme_3yhNEQ\n    id\n  }\n}\n\nfragment SetCard_set on LegoSet {\n  setNumber\n  name\n  releasedYear\n  partCount\n  imageUrl\n}\n\nfragment ThemeSets_theme_3yhNEQ on Theme {\n  sets(first: $count, after: $cursor, sort: $sort, subTheme: $subTheme) {\n    edges {\n      node {\n        id\n        ...SetCard_set\n        __typename\n      }\n      cursor\n    }\n    pageInfo {\n      endCursor\n      hasNextPage\n    }\n  }\n  id\n}\n"
   }
 };
 })();
