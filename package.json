@@ -1,0 +1,28 @@
+{
+  "name": "brickbell",
+  "private": true,
+  "license": "MIT",
+  "packageManager": "pnpm@12.29.0",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "dev": "bash scripts/dev.sh",
+    "services:start": "bash scripts/services.sh start",
+    "services:stop": "bash scripts/services.sh stop",
+    "build": "turbo run build",
+    "lint": "turbo run lint && bash scripts/check-layers.sh && prettier --check .",
+    "format": "prettier --write .",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "relay": "pnpm --filter web relay",
+    "schema:pull": "pnpm --filter api schema:export",
+    "storybook": "pnpm --filter design-system dev"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.2",
+    "prettier-plugin-tailwindcss": "^0.8.1",
+    "turbo": "^2.11.14"
+  },
+  "prettier": "./packages/config/prettier.json"
+}
