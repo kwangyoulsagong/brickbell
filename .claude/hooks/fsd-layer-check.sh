@@ -4,21 +4,44 @@
 set -uo pipefail
 RANK() { case "$1" in shared) echo 1;; entities) echo 2;; features) echo 3;; widgets) echo 4;; views) echo 5;; *) echo 0;; esac; }
 
+# import 경로를 src 기준 경로로 바꾼다. 외부 패키지면 빈 문자열.
+resolve_import() { # $1=importing file (src 기준)  $2=import 경로
+  local base part rest
+  case "$2" in
+    @/*) echo "${2#@/}"; return ;;
+    .|..|./*|../*) ;;
+    *) return ;;
+  esac
+  base="$(dirname "$1")"; rest="$2/"
+  while [ -n "$rest" ]; do
+    part="${rest%%/*}"; rest="${rest#*/}"
+    case "$part" in
+      ''|.) ;;
+      ..) [ "$base" = "." ] && return; base="$(dirname "$base")" ;;
+      *) [ "$base" = "." ] && base="$part" || base="$base/$part" ;;
+    esac
+  done
+  echo "$base"
+}
+
 check_content() { # $1=file path  $2=content
   local file="$1" content="$2"
   [[ "$file" == *apps/web/src/* ]] || return 0
   local rel="${file#*apps/web/src/}" layer slice
   layer="${rel%%/*}"; slice="$(echo "$rel" | cut -d/ -f2)"
   local mine; mine=$(RANK "$layer"); [ "$mine" -eq 0 ] && return 0
-  local bad=0
-  while IFS= read -r line; do
-    tgt=$(echo "$line" | sed -nE "s#.*from ['\"]@/(shared|entities|features|widgets|views)(/([^/'\"]+))?.*#\1 \3#p")
-    [ -z "$tgt" ] && continue
-    tl="${tgt%% *}"; ts="${tgt#* }"; tr=$(RANK "$tl")
-    if [ "$tr" -gt "$mine" ]; then echo "FSD 위반: $layer → $tl (상향 import) — $file" >&2; bad=1; fi
+  local bad=0 spec target tl ts tr
+  while IFS= read -r spec; do
+    [ -z "$spec" ] && continue
+    target="$(resolve_import "$rel" "$spec")"
+    [ -z "$target" ] && continue
+    tl="${target%%/*}"; ts="$(echo "$target" | cut -s -d/ -f2)"; tr=$(RANK "$tl")
+    if [ "$tr" -gt "$mine" ]; then echo "FSD 위반: $layer → $tl (상향 import '$spec') — $file" >&2; bad=1; fi
     if [ "$tl" = "$layer" ] && [ "$layer" != "shared" ] && [ -n "$ts" ] && [ "$ts" != "$slice" ]; then
-      echo "FSD 위반: $layer/$slice → $layer/$ts (cross-slice) — $file" >&2; bad=1; fi
-  done <<< "$(printf '%s\n' "$content" | grep -E "from ['\"]@/" || true)"
+      echo "FSD 위반: $layer/$slice → $layer/$ts (cross-slice import '$spec') — $file" >&2; bad=1; fi
+  done <<< "$(printf '%s\n' "$content" \
+    | grep -oE "(from|import)[[:space:]]*\(?[[:space:]]*['\"][^'\"]+['\"]" \
+    | sed -E "s/^[^'\"]*['\"]//; s/['\"]$//" || true)"
   return $bad
 }
 
