@@ -5,7 +5,7 @@ paths:
 # 서버 DB 규칙 (PostgreSQL)
 
 ## 이름
-- 테이블: `{context}_{복수 명사}` — Django 기본(`pricing_price_snapshots` 는 `db_table` 명시).
+- 테이블: `{context}_{복수 명사}` — Django 기본(`catalog_sets` 처럼 `db_table` 명시).
 - 컬럼 snake_case. FK 는 `{대상}_id`. boolean 은 `is_`/`has_`. 시각은 `_at`, 날짜는 `_on`.
 - 인덱스 `ix_{table}_{cols}`, 유니크 `uq_{table}_{cols}`, 체크 `ck_{table}_{rule}` — 이름을 명시한다.
 

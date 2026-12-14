@@ -5,7 +5,7 @@ paths:
 # 서버 DDD 규칙 (apps/api)
 
 ## context 하나 = Django app 하나
-`architecture.md` 의 bounded context 표가 진실원이다(`catalog`·`pricing`·`retirement`·`wishlist`·`alerting`·`community`·`display`·`accounts`).
+`architecture.md` 의 bounded context 표가 진실원이다(`catalog`·`retirement`·`wishlist`·`alerting`·`community`·`display`·`accounts`).
 
 ```
 apps/api/
@@ -47,7 +47,7 @@ interfaces → application → domain ← infrastructure
 
 ## context 사이 통신
 - 동기: 상대 context 의 application 서비스(공개 함수)만 부른다. 상대 domain·ORM 직접 import 금지.
-- 비동기: 도메인 이벤트 → Celery 태스크. 예: `pricing.PriceDropped` → `alerting` 이 목표가 알림 생성.
+- 비동기: 도메인 이벤트 → Celery 태스크. 예: `community.DealReported` → `alerting` 이 세일 제보 알림 생성.
 
 ## 금지
 - domain 에 프레임워크 import, 서비스 계층에 ORM 쿼리 흩뿌리기, fat model 에 유스케이스 로직

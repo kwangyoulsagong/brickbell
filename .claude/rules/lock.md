@@ -21,9 +21,8 @@ paths:
 ## 이 서비스의 정해진 자리
 | 자리 | 방법 |
 |---|---|
-| 쿠팡 API 호출 제한(사이트 전체 시간당 8회) | Redis 토큰 버킷(Lua 원자 연산). 토큰 없으면 대기열로, 403·429 오면 버킷을 비우고 1시간 차단 — `legal.md` §2 |
-| 가격 새로고침 버튼(세트별 15~30분) | Redis `SET refresh:{set_id} 1 NX EX 1800` 성공한 요청만 수행(single-flight). 실패하면 남은 시간 응답 |
-| 가격 갱신 배치 | `pg_try_advisory_lock(hash('pricing.refresh'))` 실패하면 이번 회차 건너뜀 |
+| 외부 API 호출 제한 | Redis 토큰 버킷(Lua 원자 연산). 토큰 없으면 대기열로, 403·429 오면 버킷을 비우고 1시간 차단. 지금 쓰는 곳은 없다 |
+| 한 번에 하나만 도는 배치 | `pg_try_advisory_lock(hash('{context}.{이름}'))` 실패하면 이번 회차 건너뜀 |
 | 관심 세트·좋아요 | 유니크 제약 + `ON CONFLICT DO NOTHING`(`bulk_create(ignore_conflicts=True)`) |
 | 조회수·좋아요 수 | `F('count') + 1`, 정확도가 덜 중요하면 Redis INCR 후 주기 반영 |
 | 단종일·게시글 편집 | 낙관적 락(`version`) |

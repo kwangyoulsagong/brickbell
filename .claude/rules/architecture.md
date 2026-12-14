@@ -15,8 +15,8 @@
               ├─ domain               ← 규칙 (프레임워크 없음)
               └─ infrastructure       ← ORM · 외부 API · Redis
                     │            │
-              PostgreSQL       Redis ◄── Celery worker + beat (가격 갱신, 카탈로그 동기화, 알림)
-                                          └─► 쿠팡 파트너스 API · 제휴 피드 · Rebrickable CSV
+              PostgreSQL       Redis ◄── Celery worker + beat (카탈로그 동기화, 알림)
+                                          └─► Rebrickable CSV
 관리자: Django admin (/admin) — 단종 날짜 입력, 실측 치수 승인, 신고 처리
 ```
 
@@ -37,11 +37,10 @@
 | context | 책임 | 대표 집합 |
 |---|---|---|
 | `catalog` | 세트·테마·부품·실측 치수 | `LegoSet`, `Theme`, `DimensionReport` |
-| `pricing` | 판매처 가격 수집·기록·새로고침 | `PriceSnapshot`, `Seller` |
 | `retirement` | 단종 예정 표시·확인 이력 | `RetirementNotice` |
 | `wishlist` | 관심 세트 | `Wish` |
 | `alerting` | 알림 구독·발송·수신 동의 | `AlertSubscription`, `Delivery`, `MarketingConsent` |
-| `community` | 게시판·댓글·세트 댓글·신고 | `Post`, `Comment`, `Report` |
+| `community` | 게시판·댓글·세트 댓글·세일 제보·신고 | `Post`, `Comment`, `DealReport`, `Report` |
 | `display` | 진열장·LED 매칭 | `Cabinet`, `LedKit` |
 | `accounts` | 회원·소셜 로그인·연령 확인 | `User` |
 
@@ -53,7 +52,7 @@ context 사이는 **ID 로만** 참조한다(다른 context 의 ORM 모델을 FK
 |---|---|---|
 | 세트 상세 · 단종 캘린더 | RSC + 스트리밍 + ISR(revalidate 1h) | SEO, 첫 화면 속도 |
 | 카탈로그 첫 화면 · 테마 목록 | 요청마다 RSC + 서버 응답 캐시 1h | 정렬과 하위 테마가 주소의 `?sort` · `?sub` 에 있고, 빌드할 때 서버가 꺼져 있어 미리 만들어 둘 수 없다 |
-| 가격 표 | 서버 컴포넌트 + `<Suspense>` 로 늦게 스트리밍 | 가장 느린 데이터 |
+| 댓글 · 세일 제보 | 서버 컴포넌트 + `<Suspense>` 로 늦게 스트리밍 | 세트 정보보다 덜 급하다 |
 | 관심 세트 · 알림 설정 · 글쓰기 | 클라이언트(Relay) | 로그인 사용자 전용 |
 | 진열장 계산기 · 모자이크 메이커 | 클라이언트 전용 | 서버 데이터 거의 없음 |
 

@@ -15,14 +15,13 @@ paths:
 - 생성 mutation 은 클라이언트가 `clientMutationId`(UUID)를 보내고, 서버는 `(user_id, client_mutation_id)` 유니크로 중복을 막는다(관심 세트·댓글·제보).
 - 태스크 인자는 ID 와 기준 시각만(객체 직렬화 금지). 처리 전 "이미 처리됨" 상태를 확인한다.
 - 알림 발송: `deliveries` 에 `(subscription_id, trigger_key)` 유니크 — 같은 단종일·같은 목표가 도달로 두 번 보내지 않는다.
-- 가격 기록: `(set_id, seller_id, captured_bucket)` 유니크로 같은 회차 중복 저장 방지.
 
 ## Celery
 - `acks_late=True` + `reject_on_worker_lost=True`, 재시도는 지수 백오프 + 지터, 최대 횟수 명시.
 - 실패해도 다시 시도하면 안 되는 오류(입력 오류, 403 차단)는 재시도하지 않고 기록만.
 - 태스크 시간 제한(`soft_time_limit`)을 둔다. 긴 작업은 청크로 나눠 체인.
 - 주기 작업(beat)은 실행 겹침을 락으로 막는다(`lock.md`).
-- 큐 분리: `default`(가벼움) · `pricing`(외부 API, 동시성 1) · `alerts`(발송). 외부 호출 제한이 있는 큐는 동시성을 1로.
+- 큐 분리: `default`(가벼움) · `catalog`(외부 파일 받기, 동시성 1) · `alerts`(발송). 외부 호출 제한이 있는 큐는 동시성을 1로.
 
 ## 경쟁 상황 패턴
 | 상황 | 해법 |

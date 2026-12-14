@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BrickBell 스토리보드</title>
-<meta name="claude:search" content="BrickBell(브릭벨) 레고 팬 앱의 화면 스토리보드. 스케치북 종이 위에 12개 장면을 번호 순서대로 휴대폰 화면 시안과 손글씨 메모로 배치했다. 홈, 카탈로그, 세트 상세, 가격 그래프, 단종 캘린더, 관심 세트, 진열장 매칭, 정품 체크, 게시판, 모자이크 메이커, 설명서 PDF, 로그인 화면. UI 시안, 와이어프레임, 화면 흐름도.">
+<meta name="claude:search" content="BrickBell(브릭벨) 레고 팬 앱의 화면 스토리보드. 스케치북 종이 위에 15개 장면을 번호 순서대로 휴대폰 화면 시안과 손글씨 메모로 배치했다. 홈, 카탈로그, 세트 상세, 추억의 세트 찾기, 단종 캘린더, 관심 세트, 진열장 매칭, 정품 체크, 게시판, 모자이크 메이커, 설명서 PDF, 로그인, 태어난 해, 같이 조립, 행사 달력 화면. UI 시안, 와이어프레임, 화면 흐름도.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;800&family=Noto+Sans+KR:wght@400;500;700;800&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
 <style>
@@ -116,12 +116,12 @@ footer{font-size:12.5px;color:var(--mute);border-top:1px solid #d9d3c5;margin-to
 <div class="head">
 <div>
 <div class="logo"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#1e8e4e"/><path d="M24 11h16a2 2 0 0 1 2 2v5H22v-5a2 2 0 0 1 2-2z" fill="#fff"/><path d="M18 46c0-6 1-11 2-16 1.5-6 6-11 12-11s10.5 5 12 11c1 5 2 10 2 16z" fill="#fff"/><rect x="10" y="44" width="44" height="9" rx="3" fill="#fff"/><circle cx="32" cy="58" r="4.5" fill="#ff7a1a"/></svg>BrickBell</div>
-<h1>스토리보드 v0.1: 앱을 열고 세트를 사기까지, 그리고 직접 만들기까지</h1>
-<p>필수 기능 12개를 실제로 쓰는 순서대로 그렸습니다. 화면 속 세트 이름, 가격, 날짜, 닉네임은 전부 샘플이고 박스 그림은 LDraw 렌더 자리입니다.</p>
+<h1>스토리보드 v0.2: 어릴 때 그 세트를 찾고, 우리 집에 놓고, 같이 조립하기까지</h1>
+<p>필수 기능 12개를 화면 15개로 그렸습니다. 화면 속 세트 이름, 날짜, 닉네임은 전부 샘플이고 브릭 그림은 제품 사진 자리입니다. 제휴와 광고는 없습니다.</p>
 </div>
-<div class="meta">12/9 · 1차 스케치<br>다음: 홈 피드 순서 다시 보기</div>
+<div class="meta">12/14 · 2차 스케치<br>가격을 빼고 추억과 같이 하기를 넣음</div>
 </div>
-<div class="legend"><span style="--c:#1e8e4e">그린: 주요 버튼, 가격 내림</span><span style="--c:#ff7a1a">오렌지: 단종 D-day, 알림</span><span style="--c:#2346a8">파란 펜: 기획 메모</span></div>
+<div class="legend"><span style="--c:#1e8e4e">그린: 주요 버튼</span><span style="--c:#ff7a1a">오렌지: 단종 D-day, 알림</span><span style="--c:#2346a8">파란 펜: 기획 메모</span></div>
 
 <div class="board">
 
@@ -138,15 +138,14 @@ footer{font-size:12.5px;color:var(--mute);border-top:1px solid #d9d3c5;margin-to
 <div class="set"><div class="thumb" style="--bgc:#f1e8e1;--bc:#a0522d"></div><div class="nm">사자 기사의 성</div><span class="dd">D-31</span></div>
 <div class="set"><div class="thumb" style="--bgc:#eaf1e6;--bc:#5b8c3a"></div><div class="nm">꽃다발</div><span class="dd">D-58</span></div>
 </div>
-<div class="lbl">어제보다 내려갔어요 <small>12분 전 기준</small></div>
-<div class="row"><span>테크닉 슈퍼카<br><span class="sm">쿠팡</span></span><span class="down">▼ 21,000원</span></div>
-<div class="row"><span>우주 왕복선 탐사<br><span class="sm">오픈마켓 A</span></span><span class="down">▼ 8,500원</span></div>
-<div class="lbl">세일 제보 <small>게시판</small></div>
-<div class="row"><span>포인트 2배 오늘 자정까지</span><span class="sm">댓글 14</span></div>
+<div class="box" style="background:var(--g2);border-color:#cfe6d8;margin-top:10px"><b>어릴 때 갖고 놀던 그 레고, 찾아볼까요?</b><div class="sm">연도와 테마만 기억나도 돼요</div></div>
+<div class="lbl">12월의 같이 조립 <small>38명</small></div>
+<div class="row"><span>사자 기사의 성<br><span class="sm">나는 봉투 6 / 36</span></span><b style="color:var(--g)">이어서 →</b></div>
+<div class="row"><span>[행사] 부산 브릭 전시 1/17</span><span class="sm">댓글 3</span></div>
 </div>
 <div class="tabs"><span class="on"><i></i>홈</span><span><i></i>카탈로그</span><span><i></i>관심</span><span><i></i>게시판</span><span><i></i>만들기</span></div>
 </div></div>
-<p class="note">열자마자 <u>"곧 사라지는 것"</u>이랑 <u>"싸진 것"</u>. 이게 앱 여는 이유.</p>
+<p class="note">처음 온 사람은 <u>추억</u>, 다시 온 사람은 <u>단종과 같이 조립</u>.</p>
 </section>
 
 <!-- 2 catalog -->
@@ -171,42 +170,43 @@ footer{font-size:12.5px;color:var(--mute);border-top:1px solid #d9d3c5;margin-to
 
 <!-- 3 detail -->
 <section class="panel">
-<div class="pn"><b>03</b><span>세트 상세</span><em>가격·단종·댓글이 다 여기</em></div>
+<div class="pn"><b>03</b><span>세트 상세</span><em>단종·살 곳·댓글이 다 여기</em></div>
 <div class="phone"><div class="tape" style="left:70%"></div><div class="sb"><span>9:42</span><span>●●● 5G</span></div>
 <div class="scr"><div class="top"><span class="ic">←</span><h3 style="font-size:15px">10305 사자 기사의 성</h3><span class="ic" style="color:var(--o)">♥</span></div>
 <div class="body">
 <div class="thumb" style="height:96px;--bgc:#f1e8e1;--bc:#a0522d"></div>
 <div style="display:flex;gap:6px;align-items:center;margin:8px 0 4px"><span class="dd hot">D-31</span><span class="sm">공식몰 '마지막 구매 기회' 표시 · 12/9 확인</span></div>
-<div class="ad">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</div>
-<div class="lbl" style="margin-top:2px">제휴 판매처 3곳 <small>실시간 아님 · 배송비 별도</small></div>
-<div class="row"><span>오픈마켓 A <span class="sm">8분 전</span><span class="tg">제휴</span></span><b>478,000원</b></div>
-<div class="row"><span>쿠팡 <span class="sm">41분 전</span><span class="tg">제휴</span></span><b>489,000원</b></div>
-<div class="row"><span>레고 공식몰 <span class="sm">8분 전</span></span><b>519,900원</b></div>
-<div style="display:flex;justify-content:space-between;align-items:center;margin:6px 0"><span class="btn l" style="padding:6px 10px;font-size:12.5px">↻ 새로고침</span><span class="sm">쿠팡은 다음 갱신 14:00</span></div>
+<div class="sm">사진 저작권은 LEGO Group 에 있어요 · 삭제 요청</div>
+<div class="lbl">살 곳 찾기 <small>가격은 각 사이트에서</small></div>
+<div class="chips"><span>레고 공식몰 ↗</span><span>쿠팡 ↗</span><span>네이버 쇼핑 ↗</span></div>
+<div class="row"><span>구제품 찾기</span><span class="sm">번개장터 · 당근 · BrickLink ↗</span></div>
+<div class="row"><span>쿠팡 478,000원<br><span class="sm">회원 제보 · 확인 안 됨 · 2시간 전</span></span><span class="sm">세일 제보</span></div>
 <div class="row"><span>내 장식장에 들어갈까?</span><b style="color:var(--g)">확인 →</b></div>
 <div class="row"><span>댓글 23 · ★ 4.6</span><span class="sm">"성벽 조립이 제일 재밌음"</span></div>
 </div>
 </div></div>
 <div class="circle" style="left:16px;top:190px;width:70px;height:34px"></div>
-<p class="note">D-day는 <u>오렌지</u>! 빨강은 레고 느낌이라 안 씀. 새로고침은 쿠팡만 대기열.</p>
+<p class="note">D-day는 <u>오렌지</u>! 빨강은 레고 느낌이라 안 씀. 가격은 <u>모으지 않고 링크만</u>.</p>
 </section>
 
-<!-- 4 price graph -->
+<!-- 04 memory -->
 <section class="panel">
-<div class="pn"><b>04</b><span>가격 그래프·목표가</span><em>03에서 가격 탭</em></div>
-<div class="phone"><div class="sb"><span>9:43</span><span>●●● 5G</span></div>
-<div class="scr"><div class="top"><span class="ic">←</span><h3>가격 기록</h3><span class="ic">?</span></div>
+<div class="pn"><b>04</b><span>추억의 세트 찾기</span><em>홈 "그 레고, 찾아볼까요?"</em></div>
+<div class="phone"><div class="tape" style="left:40%"></div><div class="sb"><span>9:43</span><span>●●● 5G</span></div>
+<div class="scr"><div class="top"><span class="ic">←</span><h3>어릴 때 그 레고</h3><span></span></div>
 <div class="body">
-<div class="chips"><span class="on">90일</span><span>1년</span><span>전체</span></div>
-<svg viewBox="0 0 280 150" style="width:100%" aria-hidden="true"><g stroke="#e4e1da"><line x1="0" y1="30" x2="280" y2="30"/><line x1="0" y1="70" x2="280" y2="70"/><line x1="0" y1="110" x2="280" y2="110"/></g><line x1="0" y1="96" x2="280" y2="96" stroke="#ff7a1a" stroke-width="2" stroke-dasharray="6 5"/><text x="4" y="92" font-size="11" fill="#b4480a">목표 460,000</text><polyline points="0,40 25,42 50,38 75,48 100,46 125,60 150,58 175,72 200,66 225,82 250,80 280,88" fill="none" stroke="#1e8e4e" stroke-width="3" stroke-linejoin="round"/><circle cx="280" cy="88" r="4" fill="#1e8e4e"/><text x="180" y="140" font-size="10.5" fill="#6b6f76">9월        10월        11월</text></svg>
-<div class="box" style="margin-top:6px"><div class="sm">이 사이트 수집 기간 중 최저</div><div class="big">474,000원</div><div class="sm">11/28 · 오픈마켓 A</div></div>
-<div class="lbl">목표가 알림</div>
-<div class="inp"><span>이 가격 이하면 알려줘</span><b>460,000원</b></div>
-<span class="btn g">알림 켜기</span>
-<p class="sm" style="margin:6px 0 0">쿠팡 가격은 그래프에 저장하지 않아요. 알림은 (광고) 표기로, 밤 9시~아침 8시엔 안 보내요.</p>
+<div class="lbl" style="margin-top:0">언제쯤이었나요?</div>
+<div class="inp"><span>1988년</span><b>~ 1993년</b></div>
+<div class="lbl">무엇이었나요?</div>
+<div class="chips"><span>성</span><span class="on">해적</span><span>우주</span><span>도시</span><span>기차</span><span>모르겠어요</span></div>
+<div class="lbl">얼마나 컸나요?</div>
+<div class="chips"><span>손바닥</span><span class="on">책상 반쯤</span><span>아주 큼</span></div>
+<div class="lbl">이 중에 있나요? <small>21개</small></div>
+<div class="grid2"><div class="set"><div class="thumb" style="--bgc:#efe7e0;--bc:#6b4a2f"></div><div class="nm">검은 바다의 배</div><div class="sub">1989 · 915개</div></div><div class="set"><div class="thumb" style="--bgc:#e4f1f2;--bc:#2f7f86"></div><div class="nm">보물섬 요새</div><div class="sub">1991 · 610개</div></div></div>
+<span class="btn l" style="margin-top:8px">없어요, 물어볼래요 → 질문</span>
 </div>
 </div></div>
-<p class="note">"역대 최저" 금지 → <u>"수집 기간 중 최저"</u></p>
+<p class="note">기억은 <u>연도·테마·크기</u>로 남음. 로그인 없이 끝까지 되게.</p>
 </section>
 
 <!-- 5 retire calendar -->
@@ -215,7 +215,7 @@ footer{font-size:12.5px;color:var(--mute);border-top:1px solid #d9d3c5;margin-to
 <div class="phone"><div class="sb"><span>9:44</span><span>●●● 5G</span></div>
 <div class="scr"><div class="top"><h3>단종 캘린더</h3><span class="ic">♥</span></div>
 <div class="body">
-<div class="chips"><span class="on">전체 41</span><span>관심만 3</span><span>2만 원 이하</span></div>
+<div class="chips"><span class="on">전체 41</span><span>관심만 3</span></div>
 <div class="lbl">이번 달 <small>12월</small></div>
 <div class="row"><span><span class="dd hot">D-12</span> 항구 마을 모듈러</span><span style="color:var(--o)">♥</span></div>
 <div class="row"><span><span class="dd hot">D-12</span> 미니 정원 화분</span><span class="sm">♡</span></div>
@@ -237,9 +237,9 @@ footer{font-size:12.5px;color:var(--mute);border-top:1px solid #d9d3c5;margin-to
 <div class="phone"><div class="sb"><span>9:45</span><span>●●● 5G</span></div>
 <div class="scr"><div class="top"><h3>관심 세트 9</h3><span class="ic">↗</span></div>
 <div class="body">
-<div class="box" style="display:flex;gap:10px;align-items:center;margin-bottom:8px"><div class="thumb" style="width:64px;height:54px;flex:none;--bgc:#e4ecf3;--bc:#6d7f8f"></div><div style="flex:1"><b>항구 마을 모듈러</b><div class="sm">단종 D-12 · 목표가 없음</div></div><span class="sw on"></span></div>
-<div class="box" style="display:flex;gap:10px;align-items:center;margin-bottom:8px"><div class="thumb" style="width:64px;height:54px;flex:none;--bgc:#f1e8e1;--bc:#a0522d"></div><div style="flex:1"><b>사자 기사의 성</b><div class="sm">목표 460,000원 · 지금 478,000원</div></div><span class="sw on"></span></div>
-<div class="box" style="display:flex;gap:10px;align-items:center;margin-bottom:8px"><div class="thumb" style="width:64px;height:54px;flex:none;--bgc:#eef0f3;--bc:#3a3f47"></div><div style="flex:1"><b>테크닉 슈퍼카</b><div class="sm">목표 320,000원 · 지금 329,000원</div></div><span class="sw on"></span></div>
+<div class="box" style="display:flex;gap:10px;align-items:center;margin-bottom:8px"><div class="thumb" style="width:64px;height:54px;flex:none;--bgc:#e4ecf3;--bc:#6d7f8f"></div><div style="flex:1"><b>항구 마을 모듈러</b><div class="sm">단종 D-12 · 알림 켜짐</div></div><span class="sw on"></span></div>
+<div class="box" style="display:flex;gap:10px;align-items:center;margin-bottom:8px"><div class="thumb" style="width:64px;height:54px;flex:none;--bgc:#f1e8e1;--bc:#a0522d"></div><div style="flex:1"><b>사자 기사의 성</b><div class="sm">단종 D-31 · 세일 제보 1개</div></div><span class="sw on"></span></div>
+<div class="box" style="display:flex;gap:10px;align-items:center;margin-bottom:8px"><div class="thumb" style="width:64px;height:54px;flex:none;--bgc:#eef0f3;--bc:#3a3f47"></div><div style="flex:1"><b>테크닉 슈퍼카</b><div class="sm">단종 표시 없음</div></div><span class="sw on"></span></div>
 <div class="box" style="display:flex;gap:10px;align-items:center"><div class="thumb" style="width:64px;height:54px;flex:none;--bgc:#eaf1e6;--bc:#5b8c3a"></div><div style="flex:1"><b>꽃다발</b><div class="sm">알림 꺼짐</div></div><span class="sw"></span></div>
 <span class="btn l" style="margin-top:10px">선물용 링크 복사</span>
 </div>
@@ -258,13 +258,13 @@ footer{font-size:12.5px;color:var(--mute);border-top:1px solid #d9d3c5;margin-to
 <div class="grid2" style="grid-template-columns:1fr 1fr 1fr;gap:6px"><div class="inp"><span class="sm">가로</span><b>60</b></div><div class="inp"><span class="sm">깊이</span><b>35</b></div><div class="inp"><span class="sm">높이</span><b>40</b></div></div>
 <svg viewBox="0 0 260 140" style="width:100%;margin:4px 0" aria-hidden="true"><rect x="20" y="10" width="220" height="120" fill="#faf9f6" stroke="#15171c" stroke-width="2.5"/><rect x="38" y="38" width="170" height="92" fill="#a0522d" opacity=".85"/><rect x="38" y="38" width="170" height="10" fill="#7b3e22" opacity=".6"/><line x1="208" y1="70" x2="240" y2="70" stroke="#1e8e4e" stroke-width="2"/><text x="207" y="64" font-size="11" fill="#1e8e4e" font-weight="700">+3cm</text><line x1="38" y1="34" x2="38" y2="10" stroke="#1e8e4e" stroke-width="2"/><text x="44" y="26" font-size="11" fill="#1e8e4e" font-weight="700">위 +2cm</text></svg>
 <div class="row"><span><b style="color:var(--g)">들어가요</b> · 성 57×32×38cm (회원 실측 4명)</span></div>
-<div class="row"><span>LED 키트</span><span class="sm">나와 있음</span></div>
-<div class="lbl">맞는 진열장 <small>적합도순 · 제휴는 순위와 무관</small></div>
-<div class="row"><span>아크릴 케이스 60 <span class="tg">제휴</span></span><b>여유 넉넉</b></div>
+<div class="row"><span>우리 집에는 이렇게 들어가요</span><b style="color:var(--g)">사진 7장 →</b></div>
+<div class="lbl">맞는 진열장 <small>적합도순</small></div>
+<div class="row"><span>아크릴 케이스 60</span><b>여유 넉넉</b></div>
 <div class="row"><span>3단 장식장 칸형</span><b>딱 맞음</b></div>
 </div>
 </div></div>
-<p class="note">카페 <u>마이뮤지엄 게시판</u> 질문 1위가 이거. 우리만 있는 기능.</p>
+<p class="note">카페 <u>마이뮤지엄 게시판</u> 질문 1위가 이거. 치수에 <u>회원 진열 사진</u>까지.</p>
 </section>
 
 <!-- 8 genuine -->
@@ -289,11 +289,11 @@ footer{font-size:12.5px;color:var(--mute);border-top:1px solid #d9d3c5;margin-to
 
 <!-- 9 board -->
 <section class="panel">
-<div class="pn"><b>09</b><span>게시판</span><em>딱 3개만</em></div>
+<div class="pn"><b>09</b><span>게시판</span><em>딱 4개만</em></div>
 <div class="phone"><div class="sb"><span>9:48</span><span>●●● 5G</span></div>
 <div class="scr"><div class="top"><h3>게시판</h3><span class="ic">⌕</span></div>
 <div class="body">
-<div class="chips"><span class="on">세일 제보</span><span>질문</span><span>자유</span></div>
+<div class="chips"><span class="on">세일 제보</span><span>행사</span><span>질문</span><span>자유</span></div>
 <div class="post"><div class="t">[쿠팡] 테크닉 슈퍼카 32만 원대</div><div class="m">브릭덕후 · 12분 · 댓글 18 · 좋아요 41</div></div>
 <div class="post"><div class="t">공식몰 포인트 2배 오늘 자정까지</div><div class="m">성주인 · 1시간 · 댓글 14</div></div>
 <div class="post"><div class="t">보태니컬 꽃다발 마트 행사가 정리</div><div class="m">초록손 · 3시간 · 댓글 6</div></div>
@@ -303,7 +303,7 @@ footer{font-size:12.5px;color:var(--mute);border-top:1px solid #d9d3c5;margin-to
 <div class="fab">+ 글쓰기</div>
 <div class="tabs"><span><i></i>홈</span><span><i></i>카탈로그</span><span><i></i>관심</span><span class="on"><i></i>게시판</span><span><i></i>만들기</span></div>
 </div></div>
-<p class="note">소식은 <u>원문 링크 + 내 요약</u>만. 붙여넣기 금지. 모든 글에 신고.</p>
+<p class="note">가격은 <u>회원 제보 · 확인 안 됨</u>으로. 소식은 원문 링크 + 내 요약만.</p>
 </section>
 
 <!-- 10 mosaic -->
@@ -364,7 +364,7 @@ footer{font-size:12.5px;color:var(--mute);border-top:1px solid #d9d3c5;margin-to
 <div class="check y" style="border:0;padding-top:0"><i></i><span>이용약관·개인정보처리방침 동의 (필수)</span></div>
 <div class="lbl">받을 알림 <small>언제든 끌 수 있어요</small></div>
 <div class="row"><span>단종 D-day (광고)</span><span class="sw on"></span></div>
-<div class="row"><span>목표가 도달 (광고)</span><span class="sw on"></span></div>
+<div class="row"><span>담은 세트 세일 제보 (광고)</span><span class="sw on"></span></div>
 <div class="row"><span>내 글 댓글</span><span class="sw on"></span></div>
 <div class="row"><span>밤 9시~아침 8시에도 받기</span><span class="sw"></span></div>
 <p class="sm" style="margin:6px 0 0">수신 거부는 로그인 안 해도 메일 하단에서 바로 돼요.</p>
@@ -373,30 +373,88 @@ footer{font-size:12.5px;color:var(--mute);border-top:1px solid #d9d3c5;margin-to
 <p class="note">로그인은 <u>필요할 때만</u> 띄우기. 구경은 그냥 됨.</p>
 </section>
 
+<!-- 13 birth year -->
+<section class="panel">
+<div class="pn"><b>13</b><span>내가 태어난 해</span><em>04 위쪽 탭</em></div>
+<div class="phone"><div class="tape"></div><div class="sb"><span>9:54</span><span>●●● 5G</span></div>
+<div class="scr"><div class="top"><span class="ic">←</span><h3>내가 태어난 해</h3><span class="ic">↗</span></div>
+<div class="body">
+<div class="inp"><span>태어난 해</span><b>1992년</b></div>
+<div class="box" style="background:#e4f1f2;border-color:#c9e2e4;text-align:center;padding:16px 10px"><div class="sm">1992년에 나온 레고</div><div class="big">1992</div>
+<div style="width:150px;margin:8px auto"><div class="thumb" style="--bgc:#e4f1f2;--bc:#2f7f86;height:90px"></div></div><div class="sm">BrickBell 에서 찾아보기</div></div>
+<div class="sm" style="margin:6px 0 2px">공유 카드예요. 제품 사진 대신 브릭 그림이 들어가요.</div>
+<span class="btn g">카드 저장하기</span>
+<div class="lbl">그해의 세트</div>
+<div class="grid2"><div class="set"><div class="thumb" style="--bgc:#f3eaf1;--bc:#7a5673"></div><div class="nm">숲속 성</div></div><div class="set"><div class="thumb" style="--bgc:#e7eef4;--bc:#6d7f8f"></div><div class="nm">달 기지</div></div></div>
+</div>
+</div></div>
+<p class="note">친구한테 보내는 건 <u>카드</u>. 태어난 해는 저장 안 함.</p>
+</section>
+
+<!-- 14 together -->
+<section class="panel">
+<div class="pn"><b>14</b><span>같이 조립</span><em>홈 "12월의 같이 조립"</em></div>
+<div class="phone"><div class="sb"><span>9:55</span><span>●●● 5G</span></div>
+<div class="scr"><div class="top"><span class="ic">←</span><h3>12월의 같이 조립</h3><span class="ic">38</span></div>
+<div class="body">
+<div class="box" style="display:flex;gap:10px;align-items:center"><div class="thumb" style="width:72px;height:58px;flex:none;--bgc:#f1e8e1;--bc:#a0522d"></div><div><b>사자 기사의 성</b><div class="sm">12/1 ~ 12/31 · 봉투 36개</div></div></div>
+<div class="lbl">나는 지금 <small>봉투 6 / 36</small></div>
+<div style="height:8px;border-radius:4px;background:#efede8;overflow:hidden;margin-bottom:8px"><i style="display:block;height:100%;width:17%;background:var(--g)"></i></div>
+<div class="grid2"><span class="btn g">봉투 7 시작</span><span class="btn l">사진 올리기</span></div>
+<div class="lbl">같이 하는 사람들</div>
+<div class="post"><div class="t">초록손 · 봉투 5</div><div class="m">"성문이 진짜로 열려요" · 사진 2장</div></div>
+<div class="post"><div class="t">브릭덕후 · 봉투 6</div><div class="m">"주말에 여기까지" · 사진 1장</div></div>
+<div class="post" style="opacity:.6"><div class="t">성주인 · 봉투 14</div><div class="m">아직 안 간 봉투라 가려 뒀어요 · 그래도 보기</div></div>
+</div>
+</div></div>
+<p class="note">앞서간 사진은 <u>가려 두기</u>. 상품은 안 걸기, 재미로만.</p>
+</section>
+
+<!-- 15 events -->
+<section class="panel">
+<div class="pn"><b>15</b><span>행사 달력</span><em>09 "행사" 탭</em></div>
+<div class="phone"><div class="sb"><span>9:56</span><span>●●● 5G</span></div>
+<div class="scr"><div class="top"><h3>행사</h3><span class="ic">+</span></div>
+<div class="body">
+<div class="chips"><span class="on">전체</span><span>서울</span><span>부산</span><span>전시</span><span>모임</span></div>
+<div class="lbl">1월</div>
+<div class="row"><span><b>17 토</b> 부산 브릭 전시<br><span class="sm">벡스코 · 유료 · 공식 안내 ↗</span></span><span class="sm">♡ 12</span></div>
+<div class="row"><span><b>24 토</b> 성 좋아하는 사람 모임<br><span class="sm">서울 · 10명 · 회원이 올림</span></span><span class="sm">♡ 5</span></div>
+<div class="lbl">2월</div>
+<div class="row"><span><b>7 일</b> 창작 전시 참가 신청 마감<br><span class="sm">온라인 · 공식 안내 ↗</span></span><span class="sm">♡ 31</span></div>
+<p class="sm" style="margin-top:10px">날짜와 장소는 바뀔 수 있어요. 공식 안내를 확인해 주세요.</p>
+<span class="btn l" style="margin-top:8px">행사 알려주기</span>
+</div>
+<div class="tabs"><span><i></i>홈</span><span><i></i>카탈로그</span><span><i></i>관심</span><span class="on"><i></i>게시판</span><span><i></i>만들기</span></div></div></div>
+<p class="note">포스터는 <u>올리지 않기</u>. 날짜·장소·공식 링크만.</p>
+</section>
+
 </div>
 
 <div class="flow">
 <div>
 <h2>사용 흐름</h2>
 <ol>
-<li>홈에서 단종 임박·가격 내림 확인 (01)</li>
+<li>처음 온 사람은 어릴 때 그 세트 찾기, 태어난 해 보기 (01 → 04 · 13)</li>
 <li>카탈로그에서 테마로 찾기, 옛날 세트도 같이 (02)</li>
-<li>세트 상세에서 가격 비교, 새로고침, 댓글 (03)</li>
-<li>목표가 정하고 알림 켜기 (04 → 12 로그인)</li>
+<li>세트 상세에서 단종일, 살 곳 링크, 댓글 (03)</li>
+<li>하트를 눌러 단종 알림 받기 (03 → 12 로그인 → 05 · 06)</li>
 <li>사기 전에 장식장에 들어가는지 확인 (07)</li>
 <li>받고 나서 정품 체크, 애매하면 게시판에 질문 (08 → 09)</li>
+<li>이번 달 세트를 같이 조립하고 사진 남기기 (14)</li>
+<li>전시와 모임 일정 보기 (15)</li>
 <li>모자이크 만들어 설명서 PDF로 조립 (10 → 11)</li>
 </ol>
 </div>
 <div class="hand">
 남은 고민<br>
-· 홈에 세일 제보를 둘지, 관심 세트 가격을 먼저 둘지<br>
-· 구제품 찾기 링크(번개장터·당근 등)는 03 아래에 접어 둘까?<br>
+· 같이 조립에 사람이 안 모이면? → 한 달에 하나만, 운영자가 먼저 시작<br>
+· 추억 찾기에서 색으로 찾으려면 부품 파일을 더 받아야 함 → 1차는 연도·테마·크기만<br>
 · 만들기 탭 하나 더 만드는 게 맞나 → 일단 탭으로
 </div>
 </div>
 
-<footer>BrickBell 스토리보드 v0.1 · 화면의 데이터는 모두 샘플입니다 · LEGO® is a trademark of the LEGO Group of companies which does not sponsor, authorize or endorse this site.</footer>
+<footer>BrickBell 스토리보드 v0.2 · 화면의 데이터는 모두 샘플입니다 · LEGO® is a trademark of the LEGO Group of companies which does not sponsor, authorize or endorse this site.</footer>
 </div></div>
 
 <script>

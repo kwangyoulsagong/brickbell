@@ -1,6 +1,6 @@
 # BrickBell
 
-브릭 팬을 위한 가격·단종 알림과 진열 도우미. pnpm + Turborepo 모노레포(웹) + Django(서버).
+브릭 팬을 위한 단종 알림과 진열 도우미. 제휴·광고 없이 비영리로 운영한다(`legal.md` §3). pnpm + Turborepo 모노레포(웹) + Django(서버).
 설계서: `docs/blueprint.html` · 화면 시안: `docs/design.html`(웹·모바일·스토리보드 탭).
 
 ## 워크스페이스

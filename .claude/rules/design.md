@@ -35,15 +35,14 @@ packages/design-system/tokens/
 | 그룹 | 토큰 | light | dark |
 |---|---|---|---|
 | 배경 | `bg-default` / `bg-subtle` / `bg-brand` | gray-0 / gray-100 / paper | #101215 / #1B1E23 / #1F2420 |
-| 면 | `surface-card` / `surface-raised` / `surface-overlay` | gray-100 / gray-0 / 검정 40% | #1B1E23 / #23272E / 검정 60% |
+| 면 | `surface-card` / `surface-raised` / `surface-photo` / `surface-overlay` | gray-100 / gray-0 / gray-0 / 검정 40% | #1B1E23 / #23272E / gray-0 / 검정 60% |
 | 글자 | `text-primary` / `text-secondary` / `text-tertiary` / `text-inverse` / `text-link` | gray-900 / gray-700 / gray-600 / gray-0 / sky-600 | #ECEEF1 / #B0B8C1 / #7E8792 / gray-900 / sky-300 |
 | 선 | `border-default` / `border-focus` | gray-200 / sky-500 | #2A2E35 / sky-300 |
 | 행동 | `action-primary` / `-hover` / `-pressed` / `action-secondary` | green-600 / 700 / 800 / gray-100 | green-400 / 300 / 400 / #1B1E23 |
 | 신호 | `feedback-dday` / `feedback-dday-subtle` | orange-700 / orange-50 | orange-400 / #3A2414 |
 | 신호 | `feedback-price-down` / `feedback-price-down-subtle` | green-600 / green-50 | green-300 / #163524 |
 | 신호 | `feedback-error` / `feedback-success` / `feedback-info` | orange-700 / green-600 / sky-600 | orange-300 / green-300 / sky-300 |
-| 광고 | `notice-affiliate-bg` / `notice-affiliate-text` | #FFF8E1 / #5A4A1A | #2B2614 / #E9D9A6 |
-| 브릭 그림 | `brick-{색}` / `brick-{색}-bg` — slate·moss·steel·leaf·umber·graphite·plum·teal. 세트 사진 자리 전용 | `semantic.ts` | `semantic.ts` |
+| 브릭 그림 | `brick-{색}` / `brick-{색}-bg` — slate·moss·steel·leaf·umber·graphite·plum·teal. 스터드는 `brick-stud`. 사진이 없는 세트의 그림 전용 | `semantic.ts` | `semantic.ts` |
 
 - Tailwind 클래스는 시멘틱 이름 그대로: `bg-surface-card`, `text-text-secondary` 대신 **`text-secondary`**(`build.ts` 가 묶음마다 자리를 나눈다), `border-default`, `bg-action-primary`.
 - 새 색이 필요하면 원시 토큰부터 추가하지 말고 **용도(시멘틱)를 먼저 정한다.** 기존 용도로 표현되면 새로 만들지 않는다.
@@ -65,7 +64,7 @@ packages/design-system/tokens/
 
 ## 레이아웃
 - 웹: 본문 최대 1080px, 2단(콘텐츠 | 따라다니는 사이드 패널). 모바일: 한 줄 + 아래 탭 5개.
-- 한 카드에 중요한 숫자 하나. 가격은 Outfit 큰 숫자, 단종은 orange 큰 D-day.
+- 한 카드에 중요한 숫자 하나. 단종은 orange 큰 D-day.
 
 ## 금지
-보라 그라디언트, 이모지 아이콘, 큰 소프트 그림자, 전부 가운데 정렬, 장식용 모노스페이스 라벨, 레고 공식 이미지.
+보라 그라디언트, 이모지 아이콘, 큰 소프트 그림자, 전부 가운데 정렬, 장식용 모노스페이스 라벨, LEGO 로고, 세트 카드 밖의 제품 사진(`legal.md` §3).

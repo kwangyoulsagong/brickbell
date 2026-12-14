@@ -6,14 +6,13 @@ paths:
 # SEO 규칙
 
 ## 메타
-- 모든 공개 라우트에 `generateMetadata`: `title`(`{세트 이름} 가격·단종 정보 | BrickBell`, 60자 이내), `description`(120~160자, 해요체), `alternates.canonical`, Open Graph·Twitter 카드.
-- OG 이미지는 `opengraph-image.tsx` 로 생성(LDraw 렌더·브랜드 색). 레고 공식 이미지 금지(`legal.md` §3).
+- 모든 공개 라우트에 `generateMetadata`: `title`(`{세트 이름} 단종 정보 | BrickBell`, 60자 이내), `description`(120~160자, 해요체), `alternates.canonical`, Open Graph·Twitter 카드.
+- OG 이미지는 `opengraph-image.tsx` 로 생성(브랜드 색과 글자). 공유 이미지에는 제품 사진을 쓰지 않는다(`legal.md` §3).
 - 로그인 전용 화면(관심 세트·알림 설정)·검색 결과·필터 조합 URL 은 `robots: { index: false }`.
 
 ## 구조화 데이터 (JSON-LD)
-- 세트 상세: `Product`(name, sku=세트 번호, brand 는 쓰지 않음 — 상표 오인 방지, image, `offers` 는 제휴 판매처 최저가·`priceCurrency: KRW`·`availability`). 가격이 없으면 `offers` 생략.
+- 세트 상세: `Product`(name, sku=세트 번호, brand 는 쓰지 않음 — 상표 오인 방지, image). 가격을 모으지 않으므로 `offers` 는 넣지 않는다.
 - 목록: `ItemList`, 빵부스러기: `BreadcrumbList`, 홈: `WebSite` + `SearchAction`.
-- 구조화 데이터의 가격·시각은 화면 표시값과 같아야 한다(다르면 표시광고 위험).
 
 ## URL
 - 세트: `/sets/{세트번호}-{slug}` (예 `/sets/10305-lion-knights-castle`). 번호만 맞으면 slug 가 달라도 301 로 정규화.
@@ -29,4 +28,4 @@ paths:
 - 첫 화면에 필요한 데이터만 서버에서, 나머지는 스트리밍(`streaming-ssr.md`).
 
 ## 한국어
-- `<html lang="ko">`. 제목·설명에 사람들이 검색하는 말을 쓴다: "단종", "최저가", "가격", 세트 번호.
+- `<html lang="ko">`. 제목·설명에 사람들이 검색하는 말을 쓴다: "단종", "단종일", 세트 번호.
