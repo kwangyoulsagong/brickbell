@@ -29,3 +29,6 @@ celerybeat-schedule*
 # 배포
 .wrangler/
 .vercel/
+
+# 로컬 DB · Redis 파일
+.data/
