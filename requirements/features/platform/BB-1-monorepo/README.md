@@ -6,6 +6,7 @@ status: done
 priority: high
 related: []
 created: 2026-12-14
+revised: 2026-12-14
 ---
 
 ## 왜 만드나
@@ -99,6 +100,11 @@ flowchart LR
 
 ## 이번에 안 하는 것
 
-- GitHub Actions — 여기서 만든 명령을 그대로 부르면 된다. 바로 다음 요구사항(BB-2)으로 한다.
+- GitHub Actions — 여기서 만든 명령을 그대로 부르면 된다. 나중에 따로 한다.
 - 배포와 도메인 — 첫 공개 전에 한다. 호스팅을 고르면 처리방침의 해외 위탁 항목도 같이 정해야 한다 (legal.md §7).
 - 로그인 · 회원 — 계정 기능에서 한다. 다만 Django 사용자 모델은 나중에 바꾸기 어려우니 빈 `accounts.User` 만 지금 만든다.
+
+## Changelog
+
+- **2026-12-14**: GitHub Actions 를 BB-2 에서 하지 않고 뒤로 미룸
+  - 사유: 관심 세트·가격·단종이 모두 세트 데이터에 기대므로 카탈로그(BB-2)를 먼저 한다
