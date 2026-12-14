@@ -14,5 +14,5 @@ trap : INT TERM HUP
 bash scripts/setup-env.sh
 bash scripts/services.sh start
 (cd apps/api && uv run python manage.py migrate --verbosity 0)
-echo "웹 http://localhost:3000 · 서버 http://localhost:8000/graphql · 스토리북 http://localhost:6006"
+echo "웹 http://localhost:4300 · 서버 http://localhost:4800/graphql · 스토리북 http://localhost:6006"
 pnpm exec turbo run dev || true

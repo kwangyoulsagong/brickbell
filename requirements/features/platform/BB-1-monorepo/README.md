@@ -2,7 +2,7 @@
 id: BB-1
 title: 모노레포 스캐폴딩
 type: infra
-status: in-progress
+status: done
 priority: high
 related: []
 created: 2026-12-14
@@ -76,26 +76,26 @@ flowchart LR
 
 | 순서 | 파일 | 하는 일 | 상태 |
 |---|---|---|---|
-| 1 | [infra.md](infra.md) | 폴더 · 버전 · 설정 · 순서 | in-progress |
+| 1 | [infra.md](infra.md) | 폴더 · 버전 · 설정 · 순서 | done |
 
 ## 완료 조건
 
 **실행**
-- [ ] 새로 받은 폴더에서 `brew bundle`, `pnpm install`, `pnpm dev` 를 차례로 치면 웹 · 서버 · 스토리북이 뜬다.
-- [ ] `pnpm dev` 를 끄면 이 프로젝트의 PostgreSQL 과 Redis 도 꺼진다. 원래 돌던 PostgreSQL 14 는 그대로 돈다.
-- [ ] 첫 화면에 "서버와 연결됐어요"가 보인다. 서버를 끄면 해요체 에러 문구가 보인다.
-- [ ] 서버에 필드를 하나 더하고 `pnpm schema:pull`, `pnpm relay` 를 치면 웹에서 그 필드를 타입과 함께 쓸 수 있다.
+- [x] 새로 받은 폴더에서 `brew bundle`, `pnpm install`, `pnpm dev` 를 차례로 치면 웹 · 서버 · 스토리북이 뜬다.
+- [x] `pnpm dev` 를 끄면 이 프로젝트의 PostgreSQL 과 Redis 도 꺼진다. 원래 돌던 PostgreSQL 14 는 그대로 돈다.
+- [x] 첫 화면에 "서버와 연결됐어요"가 보인다. 서버를 끄면 해요체 에러 문구가 보인다.
+- [x] 서버에 필드를 하나 더하고 `pnpm schema:pull`, `pnpm relay` 를 치면 웹에서 그 필드를 타입과 함께 쓸 수 있다.
 
 **검사**
-- [ ] `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build` 가 모두 통과한다. 서버 검사도 여기에 포함된다.
-- [ ] 일부러 넣은 레이어 위반이 검사에서 잡힌다. 확인한 뒤 지운다.
+- [x] `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build` 가 모두 통과한다. 서버 검사도 여기에 포함된다.
+- [x] 일부러 넣은 레이어 위반이 검사에서 잡힌다. 확인한 뒤 지운다.
 
 **화면**
-- [ ] 스토리북에 토큰 페이지와 버튼이 있고, 라이트와 다크에서 `design.md` 의 색으로 보인다.
-- [ ] 첫 화면 맨 아래에 `legal.md` §1 의 상표 고지가 원문 그대로 있다.
+- [x] 스토리북에 토큰 페이지와 버튼이 있고, 라이트와 다크에서 `design.md` 의 색으로 보인다.
+- [x] 첫 화면 맨 아래에 `legal.md` §1 의 상표 고지가 원문 그대로 있다.
 
 **보안**
-- [ ] `.env.example` 에는 이름만 있고 `.env` 는 git 이 무시한다. 커밋 기록에 비밀 키나 비밀번호가 없다.
+- [x] `.env.example` 에는 이름만 있고 `.env` 는 git 이 무시한다. 커밋 기록에 비밀 키나 비밀번호가 없다.
 
 ## 이번에 안 하는 것
 

@@ -4,9 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "relay-compiler && next dev --port 3000",
+    "dev": "relay-compiler && next dev --port 4300",
     "build": "relay-compiler && next build",
-    "start": "next start --port 3000",
+    "start": "next start --port 4300",
     "relay": "relay-compiler",
     "lint": "eslint .",
     "typecheck": "relay-compiler --validate && next typegen && tsc",

@@ -28,7 +28,7 @@ pnpm install
 pnpm dev
 ```
 
-웹은 http://localhost:3000, 스토리북은 http://localhost:6006 에서 열린다. `Ctrl+C` 를 누르면 DB 까지 모두 꺼진다.
+웹은 http://localhost:4300, 스토리북은 http://localhost:6006 에서 열린다. `Ctrl+C` 를 누르면 DB 까지 모두 꺼진다.
 
 ## 개발 방식
 

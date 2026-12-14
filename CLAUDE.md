@@ -20,7 +20,7 @@
 ```bash
 brew bundle            # PostgreSQL 18 · Redis 설치 (처음 한 번). Docker 는 쓰지 않는다
 pnpm install           # apps/api/.env 도 만든다
-pnpm dev               # DB · 웹(3000) · 서버(8000) · 워커 · 스토리북(6006). Ctrl+C 로 DB 까지 끈다
+pnpm dev               # DB · 웹(4300) · 서버(4800) · 워커 · 스토리북(6006). Ctrl+C 로 DB 까지 끈다
 pnpm services:start | services:stop      # PostgreSQL(5433) · Redis(6380)만
 pnpm build | lint | typecheck | test     # 서버 검사(ruff · mypy · Django 테스트)도 같이 돈다
 pnpm relay             # Relay 컴파일. GraphQL 쿼리를 바꾸면 친다
