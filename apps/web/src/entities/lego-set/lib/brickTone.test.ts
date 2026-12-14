@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { brickToneAt } from './brickTone';
+import { brickToneOf } from './brickTone';
 
-describe('brickToneAt', () => {
-  it('옆 테마와 색이 겹치지 않는다', () => {
-    const tones = Array.from({ length: 20 }, (_, index) => brickToneAt(index));
+describe('brickToneOf', () => {
+  it('같은 테마는 언제나 같은 색이고 테마끼리는 색이 나뉜다', () => {
+    const tones = ['castle', 'city', 'town', 'pirates', 'star-wars', 'technic'].map(brickToneOf);
 
-    expect(tones.some((tone, index) => tone === tones[index + 1])).toBe(false);
+    expect(brickToneOf('castle')).toBe(tones[0]);
+    expect(new Set(tones).size).toBeGreaterThan(3);
   });
 });

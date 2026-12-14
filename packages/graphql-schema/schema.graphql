@@ -58,7 +58,7 @@ type PageInfo {
 }
 
 type Query {
-  """공개 테마 전부. 운영자가 정한 순서"""
+  """세트가 있는 공개 테마 전부. 묶음 순서, 운영자가 정한 순서, 세트가 많은 순서"""
   themes: [Theme!]!
 
   """주소 이름으로 찾은 테마. 없거나 공개하지 않았으면 null"""
@@ -72,16 +72,31 @@ type Query {
   health: String!
 }
 
+"""맨 위 테마 바로 아래 단계. 그 아래 단계의 세트까지 더한다"""
+type SubTheme {
+  """원본 번호. 주소에 쓴다"""
+  code: Int!
+
+  """원본 영어 이름"""
+  name: String!
+
+  """세트 수"""
+  setCount: Int!
+}
+
 """공개한 맨 위 테마"""
 type Theme implements Node {
   """The Globally Unique ID of this object"""
   id: ID!
 
-  """한글 이름"""
+  """원본 영어 이름"""
   name: String!
 
   """주소에 쓰는 이름"""
   slug: String!
+
+  """첫 화면의 묶음"""
+  group: ThemeGroup!
 
   """하위 테마까지 더한 세트 수"""
   setCount: Int!
@@ -92,8 +107,21 @@ type Theme implements Node {
   """가장 최근 세트가 나온 해. 세트가 없으면 null"""
   lastYear: Int
 
-  """이 테마와 하위 테마의 세트"""
-  sets(first: Int! = 24, after: String = null, sort: ThemeSetSort! = NEWEST): LegoSetConnection!
+  """세트가 있는 하위 테마. 세트가 많은 순서"""
+  subThemes: [SubTheme!]!
+
+  """이 테마와 하위 테마의 세트. subTheme 을 주면 그 하위 테마만"""
+  sets(first: Int! = 24, after: String = null, sort: ThemeSetSort! = NEWEST, subTheme: Int = null): LegoSetConnection!
+}
+
+enum ThemeGroup {
+  CHARACTERS
+  ADVENTURE
+  SPACE
+  CITY
+  DISPLAY
+  KIDS
+  OTHER
 }
 
 enum ThemeSetSort {

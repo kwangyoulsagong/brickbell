@@ -9,6 +9,8 @@ from contexts.catalog.infrastructure.models import CatalogImport, LegoSet, Theme
 from contexts.catalog.infrastructure.repositories import OrmCatalogRepository
 from contexts.catalog.tests.factories import source_catalog
 
+THEME_FORM = {"theme_group": "city", "slug": "trains", "display_order": 5}
+
 
 class ThemeAdminTest(TestCase):
     def setUp(self) -> None:
@@ -17,25 +19,28 @@ class ThemeAdminTest(TestCase):
         self.trains = Theme.objects.get(source_id=233)
         self.url = reverse("admin:catalog_theme_change", args=[self.trains.id])
 
-    def test_이름과_주소를_정하면_공개된다(self) -> None:
-        self.client.post(self.url, {"korean_name": "기차", "slug": "trains", "display_order": 5, "is_public": "on"})
+    def test_주소를_정하면_공개된다(self) -> None:
+        self.client.post(self.url, THEME_FORM | {"is_public": "on"})
 
         self.trains.refresh_from_db()
-        self.assertEqual((self.trains.korean_name, self.trains.slug, self.trains.is_public), ("기차", "trains", True))
+        self.assertEqual(
+            (self.trains.slug, self.trains.theme_group, self.trains.is_public),
+            ("trains", "city", True),
+        )
 
-    def test_이름_없이는_공개할_수_없다(self) -> None:
-        response = self.client.post(self.url, {"korean_name": "", "slug": "", "display_order": 5, "is_public": "on"})
+    def test_주소_이름_없이는_공개할_수_없다(self) -> None:
+        response = self.client.post(self.url, THEME_FORM | {"slug": "", "is_public": "on"})
 
-        self.assertContains(response, "공개하려면 한글 이름과 주소 이름이 있어야 해요")
+        self.assertContains(response, "공개하려면 주소 이름이 있어야 해요")
 
     def test_주소_이름은_겹치거나_대문자일_수_없다(self) -> None:
         for slug, message in (("castle", "이미 쓰고 있는"), ("Trains", "영어 소문자")):
             with self.subTest(slug):
-                response = self.client.post(self.url, {"korean_name": "기차", "slug": slug, "display_order": 5})
+                response = self.client.post(self.url, THEME_FORM | {"slug": slug})
                 self.assertContains(response, message)
 
     def test_비워_둔_테마가_여럿이어도_저장된다(self) -> None:
-        self.client.post(self.url, {"korean_name": "", "slug": "", "display_order": 5})
+        self.client.post(self.url, THEME_FORM | {"slug": ""})
 
         self.trains.refresh_from_db()
         self.assertIsNone(self.trains.slug)

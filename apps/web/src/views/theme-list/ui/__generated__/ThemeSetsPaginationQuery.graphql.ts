@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<76931ab8d068cf2ddaa94ed8c417892f>>
+ * @generated SignedSource<<b42ce91981de207fa65f3e3a37f25771>>
  * @lightSyntaxTransform
  */
 
@@ -15,6 +15,7 @@ export type ThemeSetsPaginationQuery$variables = {
   cursor?: string | null | undefined;
   id: string;
   sort?: ThemeSetSort | null | undefined;
+  subTheme?: number | null | undefined;
 };
 export type ThemeSetsPaginationQuery$data = {
   readonly node: {
@@ -47,33 +48,43 @@ v3 = {
   "kind": "LocalArgument",
   "name": "sort"
 },
-v4 = [
+v4 = {
+  "defaultValue": null,
+  "kind": "LocalArgument",
+  "name": "subTheme"
+},
+v5 = [
   {
     "kind": "Variable",
     "name": "id",
     "variableName": "id"
   }
 ],
-v5 = {
+v6 = {
   "kind": "Variable",
   "name": "sort",
   "variableName": "sort"
 },
-v6 = {
+v7 = {
+  "kind": "Variable",
+  "name": "subTheme",
+  "variableName": "subTheme"
+},
+v8 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "__typename",
   "storageKey": null
 },
-v7 = {
+v9 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "id",
   "storageKey": null
 },
-v8 = [
+v10 = [
   {
     "kind": "Variable",
     "name": "after",
@@ -84,7 +95,8 @@ v8 = [
     "name": "first",
     "variableName": "count"
   },
-  (v5/*:: as any*/)
+  (v6/*:: as any*/),
+  (v7/*:: as any*/)
 ];
 return {
   "fragment": {
@@ -92,7 +104,8 @@ return {
       (v0/*:: as any*/),
       (v1/*:: as any*/),
       (v2/*:: as any*/),
-      (v3/*:: as any*/)
+      (v3/*:: as any*/),
+      (v4/*:: as any*/)
     ],
     "kind": "Fragment",
     "metadata": null,
@@ -100,7 +113,7 @@ return {
     "selections": [
       {
         "alias": null,
-        "args": (v4/*:: as any*/),
+        "args": (v5/*:: as any*/),
         "concreteType": null,
         "kind": "LinkedField",
         "name": "node",
@@ -118,7 +131,8 @@ return {
                 "name": "cursor",
                 "variableName": "cursor"
               },
-              (v5/*:: as any*/)
+              (v6/*:: as any*/),
+              (v7/*:: as any*/)
             ],
             "kind": "FragmentSpread",
             "name": "ThemeSets_theme"
@@ -136,6 +150,7 @@ return {
       (v0/*:: as any*/),
       (v1/*:: as any*/),
       (v3/*:: as any*/),
+      (v4/*:: as any*/),
       (v2/*:: as any*/)
     ],
     "kind": "Operation",
@@ -143,20 +158,20 @@ return {
     "selections": [
       {
         "alias": null,
-        "args": (v4/*:: as any*/),
+        "args": (v5/*:: as any*/),
         "concreteType": null,
         "kind": "LinkedField",
         "name": "node",
         "plural": false,
         "selections": [
-          (v6/*:: as any*/),
-          (v7/*:: as any*/),
+          (v8/*:: as any*/),
+          (v9/*:: as any*/),
           {
             "kind": "InlineFragment",
             "selections": [
               {
                 "alias": null,
-                "args": (v8/*:: as any*/),
+                "args": (v10/*:: as any*/),
                 "concreteType": "LegoSetConnection",
                 "kind": "LinkedField",
                 "name": "sets",
@@ -178,7 +193,7 @@ return {
                         "name": "node",
                         "plural": false,
                         "selections": [
-                          (v7/*:: as any*/),
+                          (v9/*:: as any*/),
                           {
                             "alias": null,
                             "args": null,
@@ -207,7 +222,7 @@ return {
                             "name": "partCount",
                             "storageKey": null
                           },
-                          (v6/*:: as any*/)
+                          (v8/*:: as any*/)
                         ],
                         "storageKey": null
                       },
@@ -251,9 +266,10 @@ return {
               },
               {
                 "alias": null,
-                "args": (v8/*:: as any*/),
+                "args": (v10/*:: as any*/),
                 "filters": [
-                  "sort"
+                  "sort",
+                  "subTheme"
                 ],
                 "handle": "connection",
                 "key": "ThemeSets_sets",
@@ -270,16 +286,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "8ca9a3f25f2d4ba456ddf3e1c102447b",
+    "cacheID": "c75fbcdeb5e4935beae4f6c24138e8e9",
     "id": null,
     "metadata": {},
     "name": "ThemeSetsPaginationQuery",
     "operationKind": "query",
-    "text": "query ThemeSetsPaginationQuery(\n  $count: Int = 24\n  $cursor: String\n  $sort: ThemeSetSort = NEWEST\n  $id: ID!\n) {\n  node(id: $id) {\n    __typename\n    ...ThemeSets_theme_1RfMLO\n    id\n  }\n}\n\nfragment SetCard_set on LegoSet {\n  setNumber\n  name\n  releasedYear\n  partCount\n}\n\nfragment ThemeSets_theme_1RfMLO on Theme {\n  sets(first: $count, after: $cursor, sort: $sort) {\n    edges {\n      node {\n        id\n        ...SetCard_set\n        __typename\n      }\n      cursor\n    }\n    pageInfo {\n      endCursor\n      hasNextPage\n    }\n  }\n  id\n}\n"
+    "text": "query ThemeSetsPaginationQuery(\n  $count: Int = 24\n  $cursor: String\n  $sort: ThemeSetSort = NEWEST\n  $subTheme: Int\n  $id: ID!\n) {\n  node(id: $id) {\n    __typename\n    ...ThemeSets_theme_3yhNEQ\n    id\n  }\n}\n\nfragment SetCard_set on LegoSet {\n  setNumber\n  name\n  releasedYear\n  partCount\n}\n\nfragment ThemeSets_theme_3yhNEQ on Theme {\n  sets(first: $count, after: $cursor, sort: $sort, subTheme: $subTheme) {\n    edges {\n      node {\n        id\n        ...SetCard_set\n        __typename\n      }\n      cursor\n    }\n    pageInfo {\n      endCursor\n      hasNextPage\n    }\n  }\n  id\n}\n"
   }
 };
 })();
 
-(node as any).hash = "cba5960d5694b3e0cbd87bbadce4cb49";
+(node as any).hash = "30f529cda861af21169696013fc13f75";
 
 export default node;

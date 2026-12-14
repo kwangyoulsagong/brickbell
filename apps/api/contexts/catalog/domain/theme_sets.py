@@ -1,7 +1,10 @@
 """공개 테마와 그 안의 세트를 읽을 때 오가는 값."""
 
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from enum import Enum
+
+from contexts.catalog.domain.theme_labels import ThemeGroup
 
 ORDINARY_SUFFIX = "-1"
 MAXIMUM_PAGE_SIZE = 100
@@ -21,6 +24,8 @@ class PublicTheme:
     id: int
     name: str
     slug: str
+    group: ThemeGroup
+    display_order: int
 
 
 @dataclass(frozen=True)
@@ -31,6 +36,29 @@ class ThemeSummary:
 
 
 EMPTY_SUMMARY = ThemeSummary(set_count=0, first_year=None, last_year=None)
+
+
+@dataclass(frozen=True)
+class ThemeDirectory:
+    """첫 화면에 내는 테마와 그 개수"""
+
+    themes: list[PublicTheme]
+    summaries: Mapping[int, ThemeSummary]
+
+
+def arrange_themes(themes: Iterable[PublicTheme], summaries: Mapping[int, ThemeSummary]) -> ThemeDirectory:
+    """묶음 순서, 운영자가 정한 순서, 세트가 많은 순서. 세트가 없는 테마는 뺀다."""
+    group_order = {group: index for index, group in enumerate(ThemeGroup)}
+    arranged = sorted(
+        (theme for theme in themes if theme.id in summaries),
+        key=lambda theme: (
+            group_order[theme.group],
+            theme.display_order,
+            -summaries[theme.id].set_count,
+            theme.id,
+        ),
+    )
+    return ThemeDirectory(themes=arranged, summaries=summaries)
 
 
 @dataclass(frozen=True)

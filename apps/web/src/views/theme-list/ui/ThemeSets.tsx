@@ -27,9 +27,10 @@ export function ThemeSets({ theme, tone }: ThemeSetsProps) {
         count: { type: "Int", defaultValue: 24 }
         cursor: { type: "String" }
         sort: { type: "ThemeSetSort", defaultValue: NEWEST }
+        subTheme: { type: "Int" }
       )
       @refetchable(queryName: "ThemeSetsPaginationQuery") {
-        sets(first: $count, after: $cursor, sort: $sort) @connection(key: "ThemeSets_sets") {
+        sets(first: $count, after: $cursor, sort: $sort, subTheme: $subTheme) @connection(key: "ThemeSets_sets") {
           edges {
             node {
               id

@@ -17,6 +17,7 @@ DEFAULT_PAGE_SIZE = 24
 MAXIMUM_BIGINT = 2**63 - 1
 
 ThemeSetSort = strawberry.enum(browse.ThemeSetSort, name="ThemeSetSort")
+ThemeGroup = strawberry.enum(browse.ThemeGroup, name="ThemeGroup")
 
 
 @strawberry.type(description="세트 하나")
@@ -40,7 +41,7 @@ class ThemeSummaries:
     """같은 요청에서 나온 테마들의 개수를 한 번에 센다. 동기 resolver 라 DataLoader 대신 쓴다."""
 
     theme_ids: list[int]
-    _loaded: Mapping[int, browse.ThemeSummary] | None = field(default=None, init=False)
+    _loaded: Mapping[int, browse.ThemeSummary] | None = None
 
     def of(self, theme_id: int) -> browse.ThemeSummary:
         if self._loaded is None:
@@ -48,12 +49,34 @@ class ThemeSummaries:
         return self._loaded[theme_id]
 
 
+@dataclass
+class SubThemeLists:
+    """같은 요청에서 나온 테마들의 하위 테마를 한 번에 읽는다."""
+
+    theme_ids: list[int]
+    _loaded: Mapping[int, list[browse.SubTheme]] | None = field(default=None, init=False)
+
+    def of(self, theme_id: int) -> list[browse.SubTheme]:
+        if self._loaded is None:
+            self._loaded = container.browse_themes().list_sub_themes(self.theme_ids)
+        return self._loaded[theme_id]
+
+
+@strawberry.type(description="맨 위 테마 바로 아래 단계. 그 아래 단계의 세트까지 더한다")
+class SubTheme:
+    code: int = strawberry.field(description="원본 번호. 주소에 쓴다")
+    name: str = strawberry.field(description="원본 영어 이름")
+    set_count: int = strawberry.field(description="세트 수")
+
+
 @strawberry.type(description="공개한 맨 위 테마")
 class Theme(relay.Node):
     id: relay.NodeID[int]
-    name: str = strawberry.field(description="한글 이름")
+    name: str = strawberry.field(description="원본 영어 이름")
     slug: str = strawberry.field(description="주소에 쓰는 이름")
+    group: Annotated[browse.ThemeGroup, ThemeGroup] = strawberry.field(description="첫 화면의 묶음")
     summaries: strawberry.Private[ThemeSummaries]
+    sub_theme_lists: strawberry.Private[SubThemeLists]
 
     @strawberry.field(description="하위 테마까지 더한 세트 수")
     def set_count(self) -> int:
@@ -67,19 +90,32 @@ class Theme(relay.Node):
     def last_year(self) -> int | None:
         return self.summaries.of(self.id).last_year
 
-    @strawberry.field(description="이 테마와 하위 테마의 세트")
+    @strawberry.field(description="세트가 있는 하위 테마. 세트가 많은 순서")
+    def sub_themes(self) -> list[SubTheme]:
+        return [
+            SubTheme(code=sub_theme.code, name=sub_theme.name, set_count=sub_theme.set_count)
+            for sub_theme in self.sub_theme_lists.of(self.id)
+        ]
+
+    @strawberry.field(description="이 테마와 하위 테마의 세트. subTheme 을 주면 그 하위 테마만")
     def sets(
         self,
         first: int = DEFAULT_PAGE_SIZE,
         after: str | None = None,
         sort: Annotated[browse.ThemeSetSort, ThemeSetSort] = browse.ThemeSetSort.NEWEST,
+        sub_theme: int | None = None,
     ) -> relay.Connection[LegoSet]:
         position = None if after is None else decode_cursor(after)
         try:
             request = browse.SetPageRequest(size=first, sort=sort, after=position)
         except browse.InvalidPageSizeError as error:
             raise GraphQLError("한 번에 100개까지 볼 수 있어요", extensions={"code": "INVALID_PAGE_SIZE"}) from error
-        return to_connection(container.browse_themes().read_sets(self.id, request), has_previous=after is not None)
+        themes = container.browse_themes()
+        if sub_theme is None:
+            page = themes.read_sets(self.id, request)
+        else:
+            page = themes.read_sub_theme_sets(self.id, sub_theme, request)
+        return to_connection(page, has_previous=after is not None)
 
     @classmethod
     def resolve_nodes(cls, *, info: strawberry.Info, node_ids: Iterable[str], required: bool = False) -> Iterable[Any]:
@@ -89,10 +125,24 @@ class Theme(relay.Node):
         return [themes.get(theme_id) if theme_id is not None else None for theme_id in ids]
 
 
-def to_themes(themes: Iterable[browse.PublicTheme]) -> list[Theme]:
+def to_themes(
+    themes: Iterable[browse.PublicTheme], counted: Mapping[int, browse.ThemeSummary] | None = None
+) -> list[Theme]:
     listed = list(themes)
-    summaries = ThemeSummaries([theme.id for theme in listed])
-    return [Theme(id=theme.id, name=theme.name, slug=theme.slug, summaries=summaries) for theme in listed]
+    theme_ids = [theme.id for theme in listed]
+    summaries = ThemeSummaries(theme_ids, counted)
+    sub_theme_lists = SubThemeLists(theme_ids)
+    return [
+        Theme(
+            id=theme.id,
+            name=theme.name,
+            slug=theme.slug,
+            group=theme.group,
+            summaries=summaries,
+            sub_theme_lists=sub_theme_lists,
+        )
+        for theme in listed
+    ]
 
 
 def to_lego_set(listed_set: browse.ListedSet) -> LegoSet:

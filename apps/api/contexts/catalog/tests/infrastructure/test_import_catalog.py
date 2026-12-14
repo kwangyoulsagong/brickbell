@@ -7,10 +7,17 @@ from django.test import TestCase, TransactionTestCase
 
 from contexts.catalog.application.import_catalog import ImportCatalogFiles, ImportOutcome, ImportTodayCatalog
 from contexts.catalog.domain.errors import SourceUnavailableError
-from contexts.catalog.domain.source_catalog import SourceCatalog
+from contexts.catalog.domain.source_catalog import CatalogTheme, SourceCatalog
 from contexts.catalog.infrastructure.models import CatalogImport, LegoSet, Theme
 from contexts.catalog.infrastructure.repositories import OrmCatalogRepository, OrmImportLog
-from contexts.catalog.tests.factories import CASTLE, LION_KNIGHTS, TRAINS, numbered_sets, source_catalog
+from contexts.catalog.tests.factories import (
+    CASTLE,
+    LION_KNIGHTS,
+    THEMES,
+    TRAINS,
+    numbered_sets,
+    source_catalog,
+)
 
 NOON = datetime(2026, 12, 14, 3, 0, tzinfo=UTC)
 
@@ -93,8 +100,8 @@ class StoreCatalogTest(TestCase):
     def test_같은_파일을_다시_저장해도_늘지_않고_쓰지도_않는다(self) -> None:
         self.store(source_catalog())
 
-        # 차례 기다리기, 세트 읽기, 테마 읽기, 테마 번호 읽기와 트랜잭션 앞뒤
-        with self.assertNumQueries(6):
+        # 차례 기다리기, 세트 읽기, 테마 읽기, 테마 번호 읽기, 새 테마 확인과 트랜잭션 앞뒤
+        with self.assertNumQueries(7):
             self.store(source_catalog())
 
         self.assertEqual(LegoSet.objects.count(), 3)
@@ -111,20 +118,45 @@ class StoreCatalogTest(TestCase):
 
     def test_운영자가_정한_값은_다음_가져오기_뒤에도_남는다(self) -> None:
         self.store(source_catalog())
-        Theme.objects.filter(source_id=186).update(korean_name="성", slug="castles", display_order=5, is_public=False)
+        Theme.objects.filter(source_id=186).update(slug="castles", display_order=5, is_public=False, theme_group="kids")
 
         self.store(source_catalog(themes=[replace(CASTLE, source_name="Castle (new)"), LION_KNIGHTS, TRAINS]))
 
         castle = Theme.objects.get(source_id=186)
         self.assertEqual(castle.source_name, "Castle (new)")
         self.assertEqual(
-            (castle.korean_name, castle.slug, castle.display_order, castle.is_public), ("성", "castles", 5, False)
+            (castle.slug, castle.display_order, castle.is_public, castle.theme_group),
+            ("castles", 5, False, "kids"),
         )
 
-    def test_처음_공개할_테마만_공개한다(self) -> None:
+    def test_맨_위_테마만_정해_둔_묶음에_공개한다(self) -> None:
         self.store(source_catalog())
 
-        self.assertEqual(list(Theme.objects.filter(is_public=True).values_list("slug", flat=True)), ["castle"])
+        public = Theme.objects.filter(is_public=True).order_by("source_id")
+        self.assertEqual(
+            list(public.values_list("theme_group", "slug")),
+            [("adventure", "castle"), ("city", "train")],
+        )
+
+    def test_원본에_새로_생긴_테마는_그_밖에에_공개한다(self) -> None:
+        self.store(source_catalog())
+
+        self.store(source_catalog([*THEMES, CatalogTheme(9001, "Pokémon & Friends", None)]))
+
+        new_theme = Theme.objects.get(source_id=9001)
+        self.assertEqual(
+            (new_theme.theme_group, new_theme.slug, new_theme.is_public),
+            ("other", "pokemon-friends", True),
+        )
+
+    def test_주소를_정하기_전에_운영자가_정한_묶음은_남긴다(self) -> None:
+        self.store(source_catalog())
+        Theme.objects.filter(source_id=186).update(slug=None, is_public=False, theme_group="kids")
+
+        self.store(source_catalog())
+
+        castle = Theme.objects.get(source_id=186)
+        self.assertEqual((castle.theme_group, castle.slug), ("kids", "castle"))
 
 
 class ConcurrentImportTest(TransactionTestCase):

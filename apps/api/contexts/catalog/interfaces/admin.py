@@ -17,17 +17,14 @@ else:
     ThemeModelForm = forms.ModelForm
     ThemeModelAdmin = LegoSetModelAdmin = CatalogImportModelAdmin = admin.ModelAdmin
 
-OPERATOR_FIELDS = ["korean_name", "slug", "display_order", "is_public"]
+OPERATOR_FIELDS = ["theme_group", "slug", "display_order", "is_public"]
 
 
 class ThemeForm(ThemeModelForm):
     class Meta:
         model = Theme
         fields = OPERATOR_FIELDS
-        widgets = {"korean_name": forms.TextInput, "slug": forms.TextInput}
-
-    def clean_korean_name(self) -> str | None:
-        return self.cleaned_data["korean_name"] or None
+        widgets = {"slug": forms.TextInput}
 
     def clean_slug(self) -> str | None:
         return self.cleaned_data["slug"] or None
@@ -35,18 +32,18 @@ class ThemeForm(ThemeModelForm):
 
 @admin.register(Theme)
 class ThemeAdmin(ThemeModelAdmin):
-    """맨 위 테마의 이름, 순서, 공개 여부를 정한다. 원본에서 온 값은 볼 수만 있다."""
+    """맨 위 테마의 묶음, 주소 이름, 순서, 공개 여부를 정한다. 원본에서 온 값은 볼 수만 있다."""
 
     form = ThemeForm
     fields = ["source_name", "source_id", *OPERATOR_FIELDS, "missing_since"]
     readonly_fields = ["source_name", "source_id", "missing_since"]
-    list_display = ["source_name", "korean_name", "slug", "display_order", "is_public", "missing_since"]
-    list_filter = ["is_public"]
-    search_fields = ["source_name", "korean_name"]
+    list_display = ["source_name", "theme_group", "slug", "display_order", "is_public", "missing_since"]
+    list_filter = ["theme_group", "is_public"]
+    search_fields = ["source_name"]
     ordering = ["display_order", "source_name"]
 
     def get_queryset(self, request: HttpRequest) -> QuerySet[Theme]:
-        # 공개한 테마가 원본에서 하위로 옮겨지면 여기서 주소를 풀 수 있어야 한다
+        # 공개한 테마가 원본에서 하위로 옮겨지면 여기서 주소를 풀 수 있어야 한다.
         return super().get_queryset(request).filter(Q(parent__isnull=True) | Q(slug__isnull=False))
 
     def save_model(self, request: HttpRequest, obj: Theme, form: ThemeForm, change: bool) -> None:

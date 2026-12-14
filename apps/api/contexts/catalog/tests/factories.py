@@ -9,6 +9,11 @@ from contexts.catalog.domain.source_catalog import CatalogTheme, SourceCatalog, 
 CASTLE = CatalogTheme(source_id=186, source_name="Castle", parent_source_id=None)
 LION_KNIGHTS = CatalogTheme(source_id=187, source_name="Lion Knights", parent_source_id=186)
 TRAINS = CatalogTheme(source_id=233, source_name="Train", parent_source_id=None)
+MIDDLE_EARTH = [
+    CatalogTheme(source_id=561, source_name="The Hobbit and Lord of the Rings", parent_source_id=None),
+    CatalogTheme(source_id=562, source_name="The Hobbit", parent_source_id=561),
+    CatalogTheme(source_id=566, source_name="The Lord of the Rings", parent_source_id=561),
+]
 THEMES = [LION_KNIGHTS, CASTLE, TRAINS]
 
 YELLOW_CASTLE = SourceSet("375-2", "Castle", 1978, 775, 186)

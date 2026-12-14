@@ -2,19 +2,29 @@ from django.core.validators import RegexValidator
 from django.db import models
 from django.db.models import Q
 
+from contexts.catalog.domain.theme_labels import ThemeGroup
+
 DEFAULT_DISPLAY_ORDER = 1000
 
 
 class Theme(models.Model):
     """원본 테마. source_* · parent · missing_since 는 가져오기가, 나머지는 운영자가 고친다."""
 
+    class Group(models.TextChoices):
+        CHARACTERS = ThemeGroup.CHARACTERS.value, "영화와 캐릭터"
+        ADVENTURE = ThemeGroup.ADVENTURE.value, "성과 모험"
+        SPACE = ThemeGroup.SPACE.value, "우주와 로봇"
+        CITY = ThemeGroup.CITY.value, "도시와 탈것"
+        DISPLAY = ThemeGroup.DISPLAY.value, "전시와 취미"
+        KIDS = ThemeGroup.KIDS.value, "어린이"
+        OTHER = ThemeGroup.OTHER.value, "그 밖에"
+
     source_id = models.IntegerField("원본 번호")
     source_name = models.TextField("원본 이름")
     parent = models.ForeignKey(
         "self", on_delete=models.PROTECT, null=True, blank=True, db_index=False, verbose_name="위 테마"
     )
-    # 아직 정하지 않은 이름과 주소는 null 이다. 빈 문자열로 두면 slug 유니크에 걸린다.
-    korean_name = models.TextField("한글 이름", null=True, blank=True)  # noqa: DJ001
+    # 아직 정하지 않은 주소 이름은 null 이다. 빈 문자열로 두면 slug 유니크에 걸린다.
     slug = models.TextField(  # noqa: DJ001
         "주소 이름",
         null=True,
@@ -22,7 +32,12 @@ class Theme(models.Model):
         validators=[RegexValidator(r"^[a-z0-9]+(-[a-z0-9]+)*\Z", "영어 소문자, 숫자, 하이픈만 쓸 수 있어요")],
         help_text="주소에 쓰여요. 예: star-wars",
     )
-    display_order = models.IntegerField("순서", default=DEFAULT_DISPLAY_ORDER, help_text="작은 숫자가 앞에 와요")
+    theme_group = models.TextField("묶음", choices=Group, default=Group.OTHER, db_default=Group.OTHER)
+    display_order = models.IntegerField(
+        "순서",
+        default=DEFAULT_DISPLAY_ORDER,
+        help_text="묶음 안에서 작은 숫자가 앞에 와요. 같으면 세트가 많은 테마가 먼저예요",
+    )
     is_public = models.BooleanField("공개", default=False)
     missing_since = models.DateField("원본에서 사라진 날", null=True, blank=True)
 
@@ -35,14 +50,18 @@ class Theme(models.Model):
                 fields=["slug"], name="uq_catalog_themes_slug", violation_error_message="이미 쓰고 있는 주소 이름이에요"
             ),
             models.CheckConstraint(
-                condition=Q(is_public=False) | (Q(korean_name__isnull=False) & Q(slug__isnull=False)),
-                name="ck_catalog_themes_public_has_name",
-                violation_error_message="공개하려면 한글 이름과 주소 이름이 있어야 해요",
+                condition=Q(is_public=False) | Q(slug__isnull=False),
+                name="ck_catalog_themes_public_has_slug",
+                violation_error_message="공개하려면 주소 이름이 있어야 해요",
+            ),
+            models.CheckConstraint(
+                condition=Q(theme_group__in=[group.value for group in ThemeGroup]),
+                name="ck_catalog_themes_theme_group",
             ),
         ]
 
     def __str__(self) -> str:
-        return self.korean_name or self.source_name
+        return self.source_name
 
 
 class LegoSet(models.Model):
