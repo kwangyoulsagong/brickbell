@@ -10,7 +10,8 @@
     "relay": "relay-compiler",
     "lint": "eslint .",
     "typecheck": "relay-compiler --validate && next typegen && tsc",
-    "test": "vitest run"
+    "test": "vitest run",
+    "figure:parts": "node scripts/figure-parts/build.ts"
   },
   "dependencies": {
     "design-system": "workspace:*",
@@ -31,6 +32,7 @@
     "eslint-config-next": "^16.5.1",
     "graphql-schema": "workspace:*",
     "relay-compiler": "^21.0.1",
+    "sharp": "^0.35.6",
     "tailwindcss": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"

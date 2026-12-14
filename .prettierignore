@@ -5,6 +5,8 @@ docs/
 requirements/
 
 # 생성물
+apps/web/src/entities/figure/model/parts.json
+apps/web/scripts/figure-parts/list.json
 pnpm-lock.yaml
 __generated__/
 *.graphql
