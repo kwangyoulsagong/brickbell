@@ -27,6 +27,7 @@ pnpm relay             # Relay 컴파일. GraphQL 쿼리를 바꾸면 실행한�
 pnpm schema:pull       # apps/api 에서 schema.graphql 내보내 packages/graphql-schema 갱신
 pnpm storybook         # design-system
 cd apps/api && uv run python manage.py runserver | test | makemigrations
+cd apps/api && uv run python manage.py import_catalog   # 받아 둔 파일로 세트를 다시 저장한다. 하루 한 번 받기는 워커가 맡는다
 ```
 
 ## 작업 방식 — SDD

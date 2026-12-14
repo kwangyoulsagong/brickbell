@@ -1,6 +1,7 @@
 from pathlib import Path
 
 import environ
+from celery.schedules import crontab
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -19,6 +20,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "contexts.accounts",
+    "contexts.catalog",
 ]
 
 MIDDLEWARE = [
@@ -76,3 +78,11 @@ CELERY_TASK_ACKS_LATE = True
 CELERY_TASK_REJECT_ON_WORKER_LOST = True
 CELERY_TASK_IGNORE_RESULT = True
 CELERY_TIMEZONE = TIME_ZONE
+CELERY_BEAT_SCHEDULE = {
+    # 오늘 이미 시도했으면 DB 만 보고 끝난다. 맥이 잠들어 정각을 놓쳐도 다음 정각에 받는다.
+    "catalog-import-today": {"task": "catalog.import_today", "schedule": crontab(minute=0)},
+}
+
+# 세트 원본. 마지막으로 받은 파일 한 벌을 폴더에 남긴다.
+CATALOG_SOURCE_URL = env.str("CATALOG_SOURCE_URL", default="https://cdn.rebrickable.com/media/downloads")
+CATALOG_FILES_DIR = Path(env.str("CATALOG_FILES_DIR", default=str(BASE_DIR.parent.parent / ".data/catalog")))

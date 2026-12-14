@@ -1,4 +1,102 @@
+"""세트 하나"""
+type LegoSet implements Node {
+  """The Globally Unique ID of this object"""
+  id: ID!
+
+  """
+  화면에 보이는 번호. "10305"
+  """
+  setNumber: String!
+
+  """원본 영어 이름"""
+  name: String!
+
+  """나온 해"""
+  releasedYear: Int!
+
+  """부품 수"""
+  partCount: Int!
+}
+
+"""A connection to a list of items."""
+type LegoSetConnection {
+  """Pagination data for this connection"""
+  pageInfo: PageInfo!
+
+  """Contains the nodes in this connection"""
+  edges: [LegoSetEdge!]!
+}
+
+"""An edge in a connection."""
+type LegoSetEdge {
+  """A cursor for use in pagination"""
+  cursor: String!
+
+  """The item at the end of the edge"""
+  node: LegoSet!
+}
+
+"""An object with a Globally Unique ID"""
+interface Node {
+  """The Globally Unique ID of this object"""
+  id: ID!
+}
+
+"""Information to aid in pagination."""
+type PageInfo {
+  """When paginating forwards, are there more items?"""
+  hasNextPage: Boolean!
+
+  """When paginating backwards, are there more items?"""
+  hasPreviousPage: Boolean!
+
+  """When paginating backwards, the cursor to continue."""
+  startCursor: String
+
+  """When paginating forwards, the cursor to continue."""
+  endCursor: String
+}
+
 type Query {
+  """공개 테마 전부. 운영자가 정한 순서"""
+  themes: [Theme!]!
+
+  """주소 이름으로 찾은 테마. 없거나 공개하지 않았으면 null"""
+  theme(slug: String!): Theme
+  node(
+    """The ID of the object."""
+    id: ID!
+  ): Node
+
   """서버가 요청을 받을 수 있으면 ok"""
   health: String!
+}
+
+"""공개한 맨 위 테마"""
+type Theme implements Node {
+  """The Globally Unique ID of this object"""
+  id: ID!
+
+  """한글 이름"""
+  name: String!
+
+  """주소에 쓰는 이름"""
+  slug: String!
+
+  """하위 테마까지 더한 세트 수"""
+  setCount: Int!
+
+  """가장 오래된 세트가 나온 해. 세트가 없으면 null"""
+  firstYear: Int
+
+  """가장 최근 세트가 나온 해. 세트가 없으면 null"""
+  lastYear: Int
+
+  """이 테마와 하위 테마의 세트"""
+  sets(first: Int! = 24, after: String = null, sort: ThemeSetSort! = NEWEST): LegoSetConnection!
+}
+
+enum ThemeSetSort {
+  NEWEST
+  OLDEST
 }

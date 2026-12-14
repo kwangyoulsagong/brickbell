@@ -43,6 +43,7 @@ packages/design-system/tokens/
 | 신호 | `feedback-price-down` / `feedback-price-down-subtle` | green-600 / green-50 | green-300 / #163524 |
 | 신호 | `feedback-error` / `feedback-success` / `feedback-info` | orange-700 / green-600 / sky-600 | orange-300 / green-300 / sky-300 |
 | 광고 | `notice-affiliate-bg` / `notice-affiliate-text` | #FFF8E1 / #5A4A1A | #2B2614 / #E9D9A6 |
+| 브릭 그림 | `brick-{색}` / `brick-{색}-bg` — slate·moss·steel·leaf·umber·graphite·plum·teal. 세트 사진 자리 전용 | `semantic.ts` | `semantic.ts` |
 
 - Tailwind 클래스는 시멘틱 이름 그대로: `bg-surface-card`, `text-text-secondary` 대신 **`text-secondary`**(`build.ts` 가 묶음마다 자리를 나눈다), `border-default`, `bg-action-primary`.
 - 새 색이 필요하면 원시 토큰부터 추가하지 말고 **용도(시멘틱)를 먼저 정한다.** 기존 용도로 표현되면 새로 만들지 않는다.

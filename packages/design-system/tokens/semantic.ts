@@ -46,6 +46,23 @@ export const semantic = {
     'feedback-info': { light: sky[600], dark: sky[300] },
     'notice-affiliate-bg': { light: '#FFF8E1', dark: '#2B2614' },
     'notice-affiliate-text': { light: '#5A4A1A', dark: '#E9D9A6' },
+    // 세트 사진이 없는 자리에 그리는 브릭 그림 전용. 빨강과 노랑은 넣지 않는다 — legal.md §1
+    'brick-slate': { light: '#4A4F6A', dark: '#8A90B0' },
+    'brick-slate-bg': { light: '#E9E9F0', dark: '#23252F' },
+    'brick-moss': { light: '#4F6F5A', dark: '#86A892' },
+    'brick-moss-bg': { light: '#E8EFE9', dark: '#1F2823' },
+    'brick-steel': { light: '#6D7F8F', dark: '#93A7B8' },
+    'brick-steel-bg': { light: '#E7EEF4', dark: '#20272D' },
+    'brick-leaf': { light: '#5B8C3A', dark: '#8DBB6C' },
+    'brick-leaf-bg': { light: '#EBF2E7', dark: '#222A1D' },
+    'brick-umber': { light: '#6B4A2F', dark: '#B08D6E' },
+    'brick-umber-bg': { light: '#F0E9E2', dark: '#2B241E' },
+    'brick-graphite': { light: '#3A3F47', dark: '#8C939D' },
+    'brick-graphite-bg': { light: '#ECEEF1', dark: '#24272B' },
+    'brick-plum': { light: '#7A5673', dark: '#B48CAC' },
+    'brick-plum-bg': { light: '#F3EAF1', dark: '#2B222A' },
+    'brick-teal': { light: '#2F7F86', dark: '#63B0B6' },
+    'brick-teal-bg': { light: '#E4F1F2', dark: '#1B292A' },
   },
 } as const satisfies Record<string, Record<string, ThemeValue>>;
 

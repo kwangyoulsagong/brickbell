@@ -7,7 +7,10 @@ import { fetchGraphQL } from './fetchGraphQL';
 
 function createEnvironment(): Environment {
   return new Environment({
-    network: Network.create((request, variables) => fetchGraphQL('/graphql', request, variables)),
+    // 지금은 공개 데이터만 읽는다. 관리자로 로그인한 브라우저에서 쿠키가 딸려 가면 서버가 CSRF 로 막는다.
+    network: Network.create((request, variables) =>
+      fetchGraphQL('/graphql', request, variables, { credentials: 'omit' }),
+    ),
     store: new Store(new RecordSource()),
   });
 }
