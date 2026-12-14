@@ -11,9 +11,9 @@ export const buttonVariants = cva(
     variants: {
       variant: {
         primary:
-          'bg-action-primary text-inverse enabled:hover:bg-action-primary-hover enabled:active:bg-action-primary-pressed',
+          'bg-action-primary text-inverse not-disabled:hover:bg-action-primary-hover not-disabled:active:bg-action-primary-pressed',
         secondary: 'bg-action-secondary text-primary',
-        ghost: 'bg-transparent text-primary enabled:hover:bg-action-secondary',
+        ghost: 'bg-transparent text-primary not-disabled:hover:bg-action-secondary',
       },
       size: {
         // 보이는 높이는 36px 이고, 누르는 영역은 위아래 4px 씩 넓혀 44px 로 맞춘다

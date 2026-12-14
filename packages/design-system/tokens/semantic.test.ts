@@ -28,6 +28,7 @@ const textPairs = [
   ['주 버튼 hover', text.inverse, color['action-primary-hover']],
   ['주 버튼 눌림', text.inverse, color['action-primary-pressed']],
   ['보조 버튼', text.primary, color['action-secondary']],
+  ['칩', text.secondary, color['action-secondary']],
   ['D-day', color['feedback-dday'], background.default],
   ['D-day 배지', color['feedback-dday'], color['feedback-dday-subtle']],
   ['가격 내림 배지', color['feedback-price-down'], color['feedback-price-down-subtle']],
@@ -35,9 +36,24 @@ const textPairs = [
   ['제휴 안내', color['notice-affiliate-text'], color['notice-affiliate-bg']],
 ] as const;
 
+const brickPairs = [
+  ['slate', color['brick-slate'], color['brick-slate-bg']],
+  ['moss', color['brick-moss'], color['brick-moss-bg']],
+  ['steel', color['brick-steel'], color['brick-steel-bg']],
+  ['leaf', color['brick-leaf'], color['brick-leaf-bg']],
+  ['umber', color['brick-umber'], color['brick-umber-bg']],
+  ['graphite', color['brick-graphite'], color['brick-graphite-bg']],
+  ['plum', color['brick-plum'], color['brick-plum-bg']],
+  ['teal', color['brick-teal'], color['brick-teal-bg']],
+] as const;
+
 describe.each<ThemeName>(['light', 'dark'])('%s 대비', (theme) => {
   it.each(textPairs)('%s 글자는 4.5 를 넘는다', (_name, foreground, behind) => {
     expect(contrast(foreground[theme], behind[theme])).toBeGreaterThanOrEqual(TEXT_CONTRAST);
+  });
+
+  it.each(brickPairs)('%s 브릭 그림은 3 을 넘는다', (_name, brick, behind) => {
+    expect(contrast(brick[theme], behind[theme])).toBeGreaterThanOrEqual(GRAPHIC_CONTRAST);
   });
 
   it('포커스 링은 3 을 넘는다', () => {
