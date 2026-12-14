@@ -4,15 +4,25 @@ from typing import Any
 from django.test import TestCase
 
 from contexts.catalog.application.import_catalog import store_catalog
+from contexts.catalog.domain.source_catalog import CatalogTheme, SourceCatalog, SourceSet
 from contexts.catalog.infrastructure.models import LegoSet, Theme
 from contexts.catalog.infrastructure.repositories import OrmCatalogRepository
-from contexts.catalog.tests.factories import CASTLE, TRAINS, numbered_sets, source_catalog
+from contexts.catalog.tests.factories import CASTLE, MIDDLE_EARTH, THEMES, TRAINS, numbered_sets, source_catalog
+
+SMAUG = CatalogTheme(source_id=9002, source_name="Smaug", parent_source_id=562)
+HOBBIT_AND_TRAIN_SETS = [
+    SourceSet("79018-1", "The Lonely Mountain", 2014, 866, SMAUG.source_id),
+    SourceSet("79003-1", "An Unexpected Gathering", 2012, 652, 562),
+    SourceSet("9474-1", "The Battle of Helm's Deep", 2012, 600, 566),
+    SourceSet("40000-1", "Middle-earth", 2012, 10, 561),
+    SourceSet("60337-1", "Express Train", 2022, 764, 233),
+]
 
 PAGE_QUERY = """
 query Page($slug: String!, $first: Int!, $after: String, $sort: ThemeSetSort!) {
-  themes { name slug }
   theme(slug: $slug) {
     id name setCount firstYear lastYear
+    subThemes { code name setCount }
     sets(first: $first, after: $after, sort: $sort) {
       edges { cursor node { id setNumber name releasedYear partCount } }
       pageInfo { hasNextPage endCursor }
@@ -24,7 +34,9 @@ query Page($slug: String!, $first: Int!, $after: String, $sort: ThemeSetSort!) {
 
 class CatalogGraphQLTest(TestCase):
     def store(self, count: int = 50) -> None:
-        catalog = source_catalog([CASTLE, TRAINS], numbered_sets(count))
+        self.store_catalog(source_catalog([CASTLE, TRAINS], numbered_sets(count)))
+
+    def store_catalog(self, catalog: SourceCatalog) -> None:
         store_catalog(OrmCatalogRepository(), catalog, datetime(2026, 12, 14, tzinfo=UTC).date())
 
     def ask(self, query: str, **variables: object) -> dict[str, Any]:
@@ -59,23 +71,71 @@ class CatalogGraphQLTest(TestCase):
         self.store(50)
 
         for first in (24, 48):
-            with self.subTest(first), self.assertNumQueries(4):
+            with self.subTest(first), self.assertNumQueries(5):
                 self.ask_page(first=first)
 
     def test_여러_테마의_개수를_한_번에_센다(self) -> None:
+        query = "{ themes { name sourceName slug group setCount firstYear lastYear } }"
         self.store()
-        Theme.objects.filter(source_id=233).update(korean_name="기차", slug="trains", is_public=True)
 
         with self.assertNumQueries(2):
-            answer = self.ask("{ themes { slug setCount firstYear } }")
+            one = self.ask(query)["data"]["themes"]
+
+        self.store_catalog(
+            source_catalog([*THEMES, *MIDDLE_EARTH, SMAUG], [*numbered_sets(50), *HOBBIT_AND_TRAIN_SETS])
+        )
+        with self.assertNumQueries(2):
+            three = self.ask(query)["data"]["themes"]
+
+        self.assertEqual((len(one), len(three)), (1, 3))
+
+    def test_묶음과_운영자_순서와_세트_수_순서로_주고_세트가_없으면_뺀다(self) -> None:
+        towns = [CatalogTheme(52, "City", None), CatalogTheme(50, "Town", None), CatalogTheme(1, "Technic", None)]
+        sets = [*numbered_sets(5), SourceSet("t1-1", "Train", 1990, 9, 233), SourceSet("c1-1", "City", 1990, 9, 52)]
+        sets += [SourceSet("c2-1", "City", 1991, 9, 52), SourceSet("w1-1", "Town", 1991, 9, 50)]
+        self.store_catalog(source_catalog([CASTLE, TRAINS, *towns], sets))
+        Theme.objects.filter(source_id=50).update(display_order=5)
+
+        themes = self.ask("{ themes { slug group } }")["data"]["themes"]
 
         self.assertEqual(
-            answer["data"]["themes"],
-            [
-                {"slug": "castle", "setCount": 50, "firstYear": 1980},
-                {"slug": "trains", "setCount": 0, "firstYear": None},
-            ],
+            [(theme["slug"], theme["group"]) for theme in themes],
+            [("castle", "ADVENTURE"), ("town", "CITY"), ("city", "CITY"), ("train", "CITY")],
         )
+
+    def test_한글_이름이_없으면_영어_이름을_준다(self) -> None:
+        self.store()
+        Theme.objects.filter(source_id=186).update(korean_name=None)
+
+        self.assertEqual(self.ask_page()["data"]["theme"]["name"], "Castle")
+
+    def test_하위_테마만_골라_읽는다(self) -> None:
+        self.store_catalog(source_catalog([*THEMES, *MIDDLE_EARTH, SMAUG], HOBBIT_AND_TRAIN_SETS))
+
+        def numbers(sub_theme: int | None) -> list[str]:
+            query = """query($sub: Int) { theme(slug: "the-hobbit-and-lord-of-the-rings") {
+              subThemes { code name setCount }
+              sets(subTheme: $sub) { edges { node { setNumber } } }
+            } }"""
+            theme = self.ask(query, sub=sub_theme)["data"]["theme"]
+            self.assertEqual(
+                theme["subThemes"],
+                [{"code": 562, "name": "호빗", "setCount": 2}, {"code": 566, "name": "반지의 제왕", "setCount": 1}],
+            )
+            return [edge["node"]["setNumber"] for edge in theme["sets"]["edges"]]
+
+        self.assertEqual(numbers(None), ["79018", "79003", "9474", "40000"])
+        self.assertEqual(numbers(562), ["79018", "79003"])
+        self.assertEqual(numbers(566), ["9474"])
+        # 없는 번호, 다른 테마의 하위, 한 단계 더 아래
+        for code in (9999, 187, 9002):
+            self.assertEqual(numbers(code), [])
+
+    def test_여러_테마의_하위_테마를_한_번에_읽는다(self) -> None:
+        self.store_catalog(source_catalog([*THEMES, *MIDDLE_EARTH, SMAUG], [*numbered_sets(5), *HOBBIT_AND_TRAIN_SETS]))
+
+        with self.assertNumQueries(4):
+            self.ask("{ themes { subThemes { code } } }")
 
     def test_부품이_없는_상품은_목록과_개수에서_빠진다(self) -> None:
         self.store(3)

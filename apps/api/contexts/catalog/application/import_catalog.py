@@ -10,6 +10,7 @@ from contexts.catalog.domain.changes import compare
 from contexts.catalog.domain.errors import CatalogImportError
 from contexts.catalog.domain.repositories import CatalogRepository, CatalogSource, ImportLog
 from contexts.catalog.domain.source_catalog import SourceCatalog, ensure_not_shrunk
+from contexts.catalog.domain.theme_labels import SUB_THEME_NAMES, label_themes
 
 SEOUL = ZoneInfo("Asia/Seoul")
 
@@ -75,3 +76,12 @@ def store_catalog(repository: CatalogRepository, catalog: SourceCatalog, today: 
         # 세트가 테마를 가리키므로 테마를 먼저 저장한다
         repository.save_themes(compare(repository.load_themes(), catalog.themes, today))
         repository.save_sets(compare(stored_sets, catalog.sets, today))
+        publish_new_themes(repository)
+
+
+def publish_new_themes(repository: CatalogRepository) -> None:
+    """주소 이름이 없으면 아무도 손대지 않은 테마다. 운영자가 숨긴 테마는 주소 이름이 남아 다시 공개되지 않는다."""
+    unlabeled = repository.load_unlabeled_themes()
+    if unlabeled:
+        repository.publish_themes(label_themes(unlabeled, repository.load_slugs()))
+    repository.name_sub_themes(SUB_THEME_NAMES)

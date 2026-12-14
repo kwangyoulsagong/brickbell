@@ -1,12 +1,12 @@
-from collections.abc import Iterable, Mapping
+from collections.abc import Collection, Iterable, Mapping
 from datetime import date, datetime
 
 from django.db import IntegrityError, connection, transaction
-from django.db.models import Count, Max, Min, Q, QuerySet
+from django.db.models import Case, Count, Max, Min, Q, QuerySet, Value, When
 
 from contexts.catalog.domain.changes import Changes
-from contexts.catalog.domain.opening_themes import OPENING_THEMES
 from contexts.catalog.domain.source_catalog import CatalogSet, CatalogTheme
+from contexts.catalog.domain.theme_labels import ThemeGroup, ThemeLabel, UnlabeledTheme
 from contexts.catalog.domain.theme_sets import (
     ListedSet,
     PublicTheme,
@@ -16,7 +16,8 @@ from contexts.catalog.domain.theme_sets import (
     ThemeSetSort,
     ThemeSummary,
 )
-from contexts.catalog.infrastructure.models import DEFAULT_DISPLAY_ORDER, CatalogImport, LegoSet, Theme
+from contexts.catalog.domain.theme_tree import ThemeNode
+from contexts.catalog.infrastructure.models import CatalogImport, LegoSet, Theme
 
 INSERT_BATCH_SIZE = 1000
 # UPDATE 는 행마다 CASE 가 붙어 문장이 길다. statement_timeout(5초) 안에 끝나게 작게 나눈다.
@@ -47,7 +48,9 @@ class OrmCatalogRepository:
     def save_themes(self, changes: Changes[CatalogTheme]) -> None:
         if not changes.created and not changes.updated:
             return
-        Theme.objects.bulk_create([_new_theme(theme) for theme in changes.created])
+        Theme.objects.bulk_create(
+            [Theme(source_id=theme.source_id, source_name=theme.source_name) for theme in changes.created]
+        )
 
         # 위 테마가 파일에서 뒤에 나올 수 있다. 다 넣은 다음 이어 준다.
         rows = {row.source_id: row for row in Theme.objects.all()}
@@ -80,17 +83,30 @@ class OrmCatalogRepository:
             batch_size=UPDATE_BATCH_SIZE,
         )
 
+    def load_unlabeled_themes(self) -> list[UnlabeledTheme]:
+        rows = Theme.objects.select_for_update().filter(parent__isnull=True, slug__isnull=True).order_by("source_id")
+        return [
+            UnlabeledTheme(row.source_id, row.source_name, row.korean_name, ThemeGroup(row.theme_group)) for row in rows
+        ]
 
-def _new_theme(theme: CatalogTheme) -> Theme:
-    opening = OPENING_THEMES.get(theme.source_id)
-    return Theme(
-        source_id=theme.source_id,
-        source_name=theme.source_name,
-        korean_name=opening.korean_name if opening else None,
-        slug=opening.slug if opening else None,
-        display_order=opening.display_order if opening else DEFAULT_DISPLAY_ORDER,
-        is_public=opening is not None,
-    )
+    def load_slugs(self) -> set[str]:
+        return {slug for slug in Theme.objects.values_list("slug", flat=True) if slug}
+
+    def publish_themes(self, labels: list[ThemeLabel]) -> None:
+        rows = {row.source_id: row for row in Theme.objects.filter(source_id__in=[label.source_id for label in labels])}
+        for label in labels:
+            row = rows[label.source_id]
+            row.korean_name = label.korean_name
+            row.theme_group = label.group.value
+            row.slug = label.slug
+            row.is_public = True
+        Theme.objects.bulk_update(
+            rows.values(), ["korean_name", "theme_group", "slug", "is_public"], batch_size=UPDATE_BATCH_SIZE
+        )
+
+    def name_sub_themes(self, korean_names: Mapping[int, str]) -> None:
+        names = [When(source_id=source_id, then=Value(name)) for source_id, name in korean_names.items()]
+        Theme.objects.filter(source_id__in=korean_names, korean_name__isnull=True).update(korean_name=Case(*names))
 
 
 def _set_row(item: CatalogSet, theme_ids: Mapping[int, int], row_id: int | None = None) -> LegoSet:
@@ -129,7 +145,7 @@ class OrmImportLog:
 
 class OrmThemeSetReader:
     def list_public_themes(self) -> list[PublicTheme]:
-        return [_public_theme(row) for row in _public_themes().order_by("display_order", "id")]
+        return [_public_theme(row) for row in _public_themes()]
 
     def find_public_theme(self, slug: str) -> PublicTheme | None:
         row = _public_themes().filter(slug=slug).first()
@@ -149,8 +165,23 @@ class OrmThemeSetReader:
             row["root_theme_id"]: ThemeSummary(row["set_count"], row["first_year"], row["last_year"]) for row in rows
         }
 
-    def read_sets(self, theme_id: int, request: SetPageRequest) -> SetPage:
+    def list_theme_nodes(self) -> list[ThemeNode]:
+        rows = Theme.objects.values_list("id", "source_id", "korean_name", "source_name", "parent_id")
+        return [
+            ThemeNode(id=row_id, code=source_id, name=korean_name or source_name, parent_id=parent_id)
+            for row_id, source_id, korean_name, source_name, parent_id in rows
+        ]
+
+    def count_sets_by_theme(self, root_theme_ids: Iterable[int]) -> Mapping[int, int]:
+        counts = _listed_sets().filter(root_theme_id__in=root_theme_ids).values("theme_id")
+        return dict(counts.annotate(set_count=Count("id")).values_list("theme_id", "set_count"))
+
+    def read_sets(
+        self, theme_id: int, request: SetPageRequest, only_theme_ids: Collection[int] | None = None
+    ) -> SetPage:
         sets = _listed_sets().filter(root_theme_id=theme_id)
+        if only_theme_ids is not None:
+            sets = sets.filter(theme_id__in=only_theme_ids)
         is_newest_first = request.sort is ThemeSetSort.NEWEST
         if request.after:
             sets = sets.filter(_comes_after(request.after, is_newest_first))
@@ -186,8 +217,14 @@ def _comes_after(position: SetPosition, is_newest_first: bool) -> Q:
 
 
 def _public_theme(row: Theme) -> PublicTheme:
-    # 공개 테마에는 이름과 slug 가 있다 — ck_catalog_themes_public_has_name
-    return PublicTheme(id=row.id, name=row.korean_name or "", slug=row.slug or "")
+    return PublicTheme(
+        id=row.id,
+        name=row.korean_name or row.source_name,
+        source_name=row.source_name,
+        slug=row.slug or "",  # 공개 테마에는 slug 가 있다 — ck_catalog_themes_public_has_slug
+        group=ThemeGroup(row.theme_group),
+        display_order=row.display_order,
+    )
 
 
 def _listed_set(row: LegoSet) -> ListedSet:

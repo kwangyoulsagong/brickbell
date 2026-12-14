@@ -1,10 +1,12 @@
-from collections.abc import Iterable, Mapping
+from collections.abc import Collection, Iterable, Mapping
 from datetime import date, datetime
 from typing import Protocol
 
 from contexts.catalog.domain.changes import Changes
 from contexts.catalog.domain.source_catalog import CatalogSet, CatalogTheme, SourceCatalog
+from contexts.catalog.domain.theme_labels import ThemeLabel, UnlabeledTheme
 from contexts.catalog.domain.theme_sets import ListedSet, PublicTheme, SetPage, SetPageRequest, ThemeSummary
+from contexts.catalog.domain.theme_tree import ThemeNode
 
 
 class CatalogSource(Protocol):
@@ -26,6 +28,18 @@ class CatalogRepository(Protocol):
 
     def save_sets(self, changes: Changes[CatalogSet]) -> None: ...
 
+    def load_unlabeled_themes(self) -> list[UnlabeledTheme]:
+        """주소 이름이 없는 맨 위 테마. 저장할 때까지 운영자가 고치지 못하게 잠근다."""
+        ...
+
+    def load_slugs(self) -> set[str]: ...
+
+    def publish_themes(self, labels: list[ThemeLabel]) -> None: ...
+
+    def name_sub_themes(self, korean_names: Mapping[int, str]) -> None:
+        """한글 이름이 없는 하위 테마에만 붙인다."""
+        ...
+
 
 class ImportLog(Protocol):
     def claim(self, run_on: date, started_at: datetime) -> bool:
@@ -46,6 +60,12 @@ class ThemeSetReader(Protocol):
 
     def summarize(self, theme_ids: Iterable[int]) -> Mapping[int, ThemeSummary]: ...
 
-    def read_sets(self, theme_id: int, request: SetPageRequest) -> SetPage: ...
+    def list_theme_nodes(self) -> list[ThemeNode]: ...
+
+    def count_sets_by_theme(self, root_theme_ids: Iterable[int]) -> Mapping[int, int]: ...
+
+    def read_sets(
+        self, theme_id: int, request: SetPageRequest, only_theme_ids: Collection[int] | None = None
+    ) -> SetPage: ...
 
     def find_sets(self, set_ids: Iterable[int]) -> Mapping[int, ListedSet]: ...
