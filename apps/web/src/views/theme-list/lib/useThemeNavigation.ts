@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useOptimistic, useTransition, type MouseEvent } from 'react';
-import { themePath, type ThemeAddress } from './themeAddress';
+import { themePath, type ThemeAddress } from '@/entities/theme';
 
 /** 누른 칩과 정렬을 응답이 오기 전에 먼저 고른 것으로 보여준다. 실패하면 저절로 돌아간다. */
 export function useThemeNavigation(current: ThemeAddress) {

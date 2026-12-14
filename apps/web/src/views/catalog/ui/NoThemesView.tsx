@@ -1,4 +1,4 @@
-import { PageTitle } from './PageTitle';
+import { PageTitle } from '@/shared/ui';
 
 export function NoThemesView() {
   return (

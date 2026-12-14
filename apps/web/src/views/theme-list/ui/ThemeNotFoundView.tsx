@@ -1,7 +1,7 @@
 import { buttonVariants } from 'design-system';
 import Link from 'next/link';
-import { CATALOG_PATH } from '../lib/themeAddress';
-import { PageTitle } from './PageTitle';
+import { CATALOG_PATH } from '@/entities/theme';
+import { PageTitle } from '@/shared/ui';
 
 export function ThemeNotFoundView() {
   return (

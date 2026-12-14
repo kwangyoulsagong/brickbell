@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<df66ae98b863203d3fc2cece80027462>>
+ * @generated SignedSource<<eda6847ca3b319dbe3f7e71d8c3d82a0>>
  * @lightSyntaxTransform
  */
 
@@ -55,6 +55,11 @@ return {
       "defaultValue": "NEWEST",
       "kind": "LocalArgument",
       "name": "sort"
+    },
+    {
+      "defaultValue": null,
+      "kind": "LocalArgument",
+      "name": "subTheme"
     }
   ],
   "kind": "Fragment",
@@ -95,6 +100,11 @@ return {
           "kind": "Variable",
           "name": "sort",
           "variableName": "sort"
+        },
+        {
+          "kind": "Variable",
+          "name": "subTheme",
+          "variableName": "subTheme"
         }
       ],
       "concreteType": "LegoSetConnection",
@@ -179,6 +189,6 @@ return {
 };
 })();
 
-(node as any).hash = "cba5960d5694b3e0cbd87bbadce4cb49";
+(node as any).hash = "30f529cda861af21169696013fc13f75";
 
 export default node;

@@ -1,5 +1,5 @@
+import { themePath } from '@/entities/theme';
 import { SITE_URL } from '@/shared/config';
-import { themePath } from '../lib/themeAddress';
 
 /** 검색 결과에 홈 › 캐슬 세트 로 보이게 하는 구조화 데이터 */
 export function ThemeBreadcrumb({ name, slug }: { name: string; slug: string }) {
@@ -12,7 +12,7 @@ export function ThemeBreadcrumb({ name, slug }: { name: string; slug: string }) 
         '@type': 'ListItem',
         position: 2,
         name: `${name} 세트`,
-        item: `${SITE_URL}${themePath({ slug, sort: 'NEWEST' })}`,
+        item: `${SITE_URL}${themePath({ slug })}`,
       },
     ],
   };

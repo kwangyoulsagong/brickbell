@@ -12,7 +12,8 @@ const BRICK_TONES = [
 
 export type BrickTone = (typeof BRICK_TONES)[number];
 
-/** 테마 순서대로 색을 돌려 쓴다. 옆에 있는 테마와 색이 겹치지 않는다. */
-export function brickToneAt(themeIndex: number): BrickTone {
-  return BRICK_TONES[themeIndex % BRICK_TONES.length] ?? BRICK_TONES[0];
+/** 테마의 주소 이름으로 색을 정한다. 테마가 늘거나 순서가 바뀌어도 색은 그대로다. */
+export function brickToneOf(themeSlug: string): BrickTone {
+  const letterSum = Array.from(themeSlug).reduce((sum, letter) => sum + letter.charCodeAt(0), 0);
+  return BRICK_TONES[letterSum % BRICK_TONES.length] ?? BRICK_TONES[0];
 }

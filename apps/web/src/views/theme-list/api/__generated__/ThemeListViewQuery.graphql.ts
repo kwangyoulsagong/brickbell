@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<a221158d759e205ceca85912434b0cf9>>
+ * @generated SignedSource<<f98ecaecaf664d8a84fac11f02ae10b7>>
  * @lightSyntaxTransform
  */
 
@@ -13,6 +13,7 @@ export type ThemeSetSort = "NEWEST" | "OLDEST" | "%future added value";
 export type ThemeListViewQuery$variables = {
   slug: string;
   sort: ThemeSetSort;
+  subTheme?: number | null | undefined;
 };
 export type ThemeListViewQuery$data = {
   readonly theme: {
@@ -21,12 +22,14 @@ export type ThemeListViewQuery$data = {
     readonly name: string;
     readonly setCount: number;
     readonly slug: string;
+    readonly sourceName: string;
+    readonly subThemes: ReadonlyArray<{
+      readonly code: number;
+      readonly name: string;
+      readonly setCount: number;
+    }>;
     readonly " $fragmentSpreads": FragmentRefs<"ThemeSets_theme">;
   } | null | undefined;
-  readonly themes: ReadonlyArray<{
-    readonly name: string;
-    readonly slug: string;
-  }>;
 };
 export type ThemeListViewQuery = {
   response: ThemeListViewQuery$data;
@@ -44,70 +47,108 @@ var v0 = [
     "defaultValue": null,
     "kind": "LocalArgument",
     "name": "sort"
+  },
+  {
+    "defaultValue": null,
+    "kind": "LocalArgument",
+    "name": "subTheme"
   }
 ],
-v1 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "name",
-  "storageKey": null
-},
-v2 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "slug",
-  "storageKey": null
-},
-v3 = [
+v1 = [
   {
     "kind": "Variable",
     "name": "slug",
     "variableName": "slug"
   }
 ],
+v2 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "name",
+  "storageKey": null
+},
+v3 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "sourceName",
+  "storageKey": null
+},
 v4 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "setCount",
+  "name": "slug",
   "storageKey": null
 },
 v5 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "firstYear",
+  "name": "setCount",
   "storageKey": null
 },
 v6 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "lastYear",
+  "name": "firstYear",
   "storageKey": null
 },
 v7 = {
-  "kind": "Variable",
-  "name": "sort",
-  "variableName": "sort"
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "lastYear",
+  "storageKey": null
 },
 v8 = {
   "alias": null,
   "args": null,
-  "kind": "ScalarField",
-  "name": "id",
+  "concreteType": "SubTheme",
+  "kind": "LinkedField",
+  "name": "subThemes",
+  "plural": true,
+  "selections": [
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "code",
+      "storageKey": null
+    },
+    (v2/*:: as any*/),
+    (v5/*:: as any*/)
+  ],
   "storageKey": null
 },
-v9 = [
+v9 = {
+  "kind": "Variable",
+  "name": "sort",
+  "variableName": "sort"
+},
+v10 = {
+  "kind": "Variable",
+  "name": "subTheme",
+  "variableName": "subTheme"
+},
+v11 = [
   {
     "kind": "Literal",
     "name": "first",
     "value": 24
   },
-  (v7/*:: as any*/)
-];
+  (v9/*:: as any*/),
+  (v10/*:: as any*/)
+],
+v12 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "id",
+  "storageKey": null
+};
 return {
   "fragment": {
     "argumentDefinitions": (v0/*:: as any*/),
@@ -117,33 +158,23 @@ return {
     "selections": [
       {
         "alias": null,
-        "args": null,
-        "concreteType": "Theme",
-        "kind": "LinkedField",
-        "name": "themes",
-        "plural": true,
-        "selections": [
-          (v1/*:: as any*/),
-          (v2/*:: as any*/)
-        ],
-        "storageKey": null
-      },
-      {
-        "alias": null,
-        "args": (v3/*:: as any*/),
+        "args": (v1/*:: as any*/),
         "concreteType": "Theme",
         "kind": "LinkedField",
         "name": "theme",
         "plural": false,
         "selections": [
-          (v1/*:: as any*/),
           (v2/*:: as any*/),
+          (v3/*:: as any*/),
           (v4/*:: as any*/),
           (v5/*:: as any*/),
           (v6/*:: as any*/),
+          (v7/*:: as any*/),
+          (v8/*:: as any*/),
           {
             "args": [
-              (v7/*:: as any*/)
+              (v9/*:: as any*/),
+              (v10/*:: as any*/)
             ],
             "kind": "FragmentSpread",
             "name": "ThemeSets_theme"
@@ -163,34 +194,22 @@ return {
     "selections": [
       {
         "alias": null,
-        "args": null,
-        "concreteType": "Theme",
-        "kind": "LinkedField",
-        "name": "themes",
-        "plural": true,
-        "selections": [
-          (v1/*:: as any*/),
-          (v2/*:: as any*/),
-          (v8/*:: as any*/)
-        ],
-        "storageKey": null
-      },
-      {
-        "alias": null,
-        "args": (v3/*:: as any*/),
+        "args": (v1/*:: as any*/),
         "concreteType": "Theme",
         "kind": "LinkedField",
         "name": "theme",
         "plural": false,
         "selections": [
-          (v1/*:: as any*/),
           (v2/*:: as any*/),
+          (v3/*:: as any*/),
           (v4/*:: as any*/),
           (v5/*:: as any*/),
           (v6/*:: as any*/),
+          (v7/*:: as any*/),
+          (v8/*:: as any*/),
           {
             "alias": null,
-            "args": (v9/*:: as any*/),
+            "args": (v11/*:: as any*/),
             "concreteType": "LegoSetConnection",
             "kind": "LinkedField",
             "name": "sets",
@@ -212,7 +231,7 @@ return {
                     "name": "node",
                     "plural": false,
                     "selections": [
-                      (v8/*:: as any*/),
+                      (v12/*:: as any*/),
                       {
                         "alias": null,
                         "args": null,
@@ -220,7 +239,7 @@ return {
                         "name": "setNumber",
                         "storageKey": null
                       },
-                      (v1/*:: as any*/),
+                      (v2/*:: as any*/),
                       {
                         "alias": null,
                         "args": null,
@@ -285,32 +304,33 @@ return {
           },
           {
             "alias": null,
-            "args": (v9/*:: as any*/),
+            "args": (v11/*:: as any*/),
             "filters": [
-              "sort"
+              "sort",
+              "subTheme"
             ],
             "handle": "connection",
             "key": "ThemeSets_sets",
             "kind": "LinkedHandle",
             "name": "sets"
           },
-          (v8/*:: as any*/)
+          (v12/*:: as any*/)
         ],
         "storageKey": null
       }
     ]
   },
   "params": {
-    "cacheID": "dd5b88165e3fdf79bf2a1fa510cce3b9",
+    "cacheID": "b68beb332708866d35169370d0ecb15a",
     "id": null,
     "metadata": {},
     "name": "ThemeListViewQuery",
     "operationKind": "query",
-    "text": "query ThemeListViewQuery(\n  $slug: String!\n  $sort: ThemeSetSort!\n) {\n  themes {\n    name\n    slug\n    id\n  }\n  theme(slug: $slug) {\n    name\n    slug\n    setCount\n    firstYear\n    lastYear\n    ...ThemeSets_theme_2GL9EE\n    id\n  }\n}\n\nfragment SetCard_set on LegoSet {\n  setNumber\n  name\n  releasedYear\n  partCount\n}\n\nfragment ThemeSets_theme_2GL9EE on Theme {\n  sets(first: 24, sort: $sort) {\n    edges {\n      node {\n        id\n        ...SetCard_set\n        __typename\n      }\n      cursor\n    }\n    pageInfo {\n      endCursor\n      hasNextPage\n    }\n  }\n  id\n}\n"
+    "text": "query ThemeListViewQuery(\n  $slug: String!\n  $sort: ThemeSetSort!\n  $subTheme: Int\n) {\n  theme(slug: $slug) {\n    name\n    sourceName\n    slug\n    setCount\n    firstYear\n    lastYear\n    subThemes {\n      code\n      name\n      setCount\n    }\n    ...ThemeSets_theme_1okh2L\n    id\n  }\n}\n\nfragment SetCard_set on LegoSet {\n  setNumber\n  name\n  releasedYear\n  partCount\n}\n\nfragment ThemeSets_theme_1okh2L on Theme {\n  sets(first: 24, sort: $sort, subTheme: $subTheme) {\n    edges {\n      node {\n        id\n        ...SetCard_set\n        __typename\n      }\n      cursor\n    }\n    pageInfo {\n      endCursor\n      hasNextPage\n    }\n  }\n  id\n}\n"
   }
 };
 })();
 
-(node as any).hash = "4c25e4124757ab236c5402eb68d50377";
+(node as any).hash = "6da9d2f4568806ad74e7ab9df496028f";
 
 export default node;
