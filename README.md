@@ -18,6 +18,18 @@
 
 전체 설계서: [`docs/blueprint.html`](docs/blueprint.html) · 화면 시안: [`docs/design.html`](docs/design.html) (웹·모바일·스토리보드)
 
+## 시작하기
+
+맥 기준이다. [Homebrew](https://brew.sh), Node 26, [pnpm](https://pnpm.io), [uv](https://docs.astral.sh/uv/)가 필요하다.
+
+```bash
+brew bundle     # PostgreSQL 18, Redis
+pnpm install
+pnpm dev
+```
+
+웹은 http://localhost:3000, 스토리북은 http://localhost:6006 에서 열린다. `Ctrl+C` 를 누르면 DB 까지 모두 꺼진다.
+
 ## 개발 방식
 
 - 스택: pnpm + Turborepo · Next.js(App Router) + Relay · Django + Strawberry GraphQL · PostgreSQL · Redis · Celery

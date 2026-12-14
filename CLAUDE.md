@@ -11,16 +11,19 @@
 | `apps/api` | GraphQL 서버 · 관리자 페이지 · 배치 | Django · Strawberry(Relay) · Celery · DDD |
 | `packages/design-system` | UI 컴포넌트 | React · Tailwind · cva · Storybook |
 | `packages/graphql-schema` | 서버가 내보낸 `schema.graphql` | Relay 컴파일러 입력 |
-| `packages/config` | tsconfig · eslint · prettier · tailwind preset | |
+| `packages/config` | tsconfig · eslint · prettier | |
 
 인프라: PostgreSQL · Redis(Celery 브로커·캐시·호출 제한) · Cloudflare R2(이미지). Kafka는 쓰지 않는다.
 
-## 명령 (스캐폴딩 후 유효)
+## 명령
 
 ```bash
-pnpm dev               # web + storybook (turbo)
-pnpm build | lint | typecheck | test
-pnpm relay             # Relay 컴파일 (packages/graphql-schema 기준)
+brew bundle            # PostgreSQL 18 · Redis 설치 (처음 한 번). Docker 는 쓰지 않는다
+pnpm install           # apps/api/.env 도 만든다
+pnpm dev               # DB · 웹(3000) · 서버(8000) · 워커 · 스토리북(6006). Ctrl+C 로 DB 까지 끈다
+pnpm services:start | services:stop      # PostgreSQL(5433) · Redis(6380)만
+pnpm build | lint | typecheck | test     # 서버 검사(ruff · mypy · Django 테스트)도 같이 돈다
+pnpm relay             # Relay 컴파일. GraphQL 쿼리를 바꾸면 친다
 pnpm schema:pull       # apps/api 에서 schema.graphql 내보내 packages/graphql-schema 갱신
 pnpm storybook         # design-system
 cd apps/api && uv run python manage.py runserver | test | makemigrations

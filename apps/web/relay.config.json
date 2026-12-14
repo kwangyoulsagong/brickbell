@@ -1,0 +1,7 @@
+{
+  "src": "./src",
+  "schema": "../../packages/graphql-schema/schema.graphql",
+  "language": "typescript",
+  "eagerEsModules": true,
+  "excludes": ["**/node_modules/**", "**/__generated__/**"]
+}

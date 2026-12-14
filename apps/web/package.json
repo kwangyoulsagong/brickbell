@@ -1,0 +1,38 @@
+{
+  "name": "web",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "relay-compiler && next dev --port 3000",
+    "build": "relay-compiler && next build",
+    "start": "next start --port 3000",
+    "relay": "relay-compiler",
+    "lint": "eslint .",
+    "typecheck": "relay-compiler --validate && next typegen && tsc",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "design-system": "workspace:*",
+    "next": "^16.5.1",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "react-relay": "^21.0.1",
+    "relay-runtime": "^21.0.1",
+    "server-only": "^0.0.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "config": "workspace:*",
+    "eslint": "catalog:",
+    "eslint-config-next": "^16.5.1",
+    "graphql-schema": "workspace:*",
+    "relay-compiler": "^21.0.1",
+    "tailwindcss": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}
