@@ -28,8 +28,10 @@ cd apps/api && uv run python manage.py runserver | test | makemigrations
 
 ## 작업 방식 — SDD
 
-모든 작업은 스펙에서 시작한다. `requirements/specs/{to-do,in-progress,done}/BB-{번호}.md`.
-파이프라인: `/bb-plan` → `/bb-orchestrate` → `/bb-validate` → `/bb-deliver`.
+`requirements/features/{기능}/BB-{번호}-{요구사항}/` 폴더 하나가 작업 하나다. 루트 `README.md` 에 요구사항과 완료 조건을,
+`web.md` · `api.md` · `db.md` 에 레이어별 설계(실측 px · 스키마 · 테이블)를 쓴다. 견본: `requirements/examples/wishlist/`.
+오타·훅·설정처럼 동작이 그대로인 작은 손질은 스펙 없이 한다.
+파이프라인: `/bb-plan`(요구사항 승인 → 설계·계획 승인) → `/bb-orchestrate` → `/bb-validate` → `/bb-deliver`.
 스펙 형식·작업 ID·변경 이력은 `.claude/rules/requirements-management.md`, 템플릿은 `requirements/templates/`.
 
 ## 규칙 인덱스 (`.claude/rules/`, 각 200줄 이하)
@@ -37,7 +39,7 @@ cd apps/api && uv run python manage.py runserver | test | makemigrations
 | 파일 | 언제 |
 |---|---|
 | `architecture.md` | 항상 — 전체 구조, 경계, context, 렌더링 전략 |
-| `requirements-management.md` · `writing-style.md` | 항상 — SDD 스펙(scope 하나에 파일 하나), 사람 말투 |
+| `requirements-management.md` · `writing-style.md` | 항상 — SDD 스펙(기능 > 요구사항 > 레이어 파일), 설계자 말투 |
 | `legal.md` | 항상 — 법적으로 지킬 것, 빼기로 한 기능 |
 | `clean-code.md` | 항상 |
 | `design.md` · `ui-component.md` · `storybook.md` · `microinteraction.md` | 화면·디자인 시스템 (원시→시멘틱 토큰) |
@@ -52,6 +54,6 @@ cd apps/api && uv run python manage.py runserver | test | makemigrations
 
 - pnpm 만 쓴다. 파이썬은 uv.
 - Prettier: single quote · 120 · trailing comma. Python: ruff(format + lint).
-- 커밋: Conventional Commits, **한국어 서술문으로 시작하고 작업 ID 는 끝 괄호** — `feat: 단종 D-day 카드를 홈에 띄운다 (BB-12)`. scope 는 쓰지 않는다.
+- 커밋: Conventional Commits, **한국어 서술문으로 시작하고 작업 ID 는 끝 괄호** — `feat: 단종 D-day 카드를 홈에 띄운다 (BB-12)`. 괄호 scope(`feat(web):`)는 쓰지 않는다. 작은 손질은 작업 ID 를 뺀다.
 - 브랜치: `feat/bb-12-retire-dday` · `fix/…` · `chore/…`. main 직접 push 금지.
 - 공개 레포다. 비밀값·개인정보·다른 회사 코드를 커밋하지 않는다.

@@ -1,8 +1,8 @@
 ---
 name: bb-deliver
-description: 'Phase 4: 문서·스펙 정리, 스펙을 done 으로 옮기고 BrickBell 규칙대로 커밋한다'
+description: 'Phase 4: 문서·스펙 정리, 끝난 레이어와 요구사항을 done 으로 표시하고 BrickBell 규칙대로 커밋한다'
 when_to_use: '/bb-validate 가 전부 통과한 뒤.'
-argument-hint: <BB-번호>
+argument-hint: <BB-번호> [db|api|web|ds|infra]
 effort: low
 ---
 
@@ -20,8 +20,9 @@ effort: low
 - 시점에 매인 기록(시행착오·티켓 이력)은 CLAUDE.md 가 아니라 `reports/retrospects/BB-n.md` 로.
 
 ## 2. 스펙
-- 본문이 바뀌었으면 `## Changelog`(사유·커밋·영향) + `revised` 갱신.
-- 체크리스트 미충족(❌)이 없을 때만 `git mv requirements/specs/in-progress/BB-n.md requirements/specs/done/`.
+- 본문이 바뀌었으면 루트 `README.md` 에 `## Changelog`(사유·커밋·영향) + `revised` 갱신.
+- 통과한 AC 를 루트에서 `[x]` 로 바꾼다. 맡은 AC 에 ❌ 가 없으면 "나눠서 하기" 표의 그 레이어를 done 으로.
+- 모든 레이어가 done 이고 모든 AC 가 `[x]` 일 때만 루트 `status: done`. 폴더는 옮기지 않는다.
 
 ## 3. 스키마·생성물
 - 서버 스키마가 바뀌었으면 `packages/graphql-schema/schema.graphql` 과 Relay `__generated__` 가 함께 스테이징됐는지.
@@ -29,7 +30,7 @@ effort: low
 
 ## 4. 커밋
 - 관련 파일만 `git add`. `.env*`·비밀·개인정보 제외(공개 레포).
-- 메시지: `type: 한국어 동사구 (BB-n)` — scope 없음, 본문 각 줄 100자 이하, 무엇을 왜.
+- 메시지: `type: 한국어 동사구 (BB-n)` — 괄호 scope 없음, 본문 각 줄 100자 이하, 무엇을 왜.
 - 검증 미통과·미충족이 있으면 커밋하지 않고 보고한다.
 - **push 는 하지 않는다** — 사용자 확인 후.
 

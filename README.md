@@ -22,7 +22,7 @@
 
 - 스택: pnpm + Turborepo · Next.js(App Router) + Relay · Django + Strawberry GraphQL · PostgreSQL · Redis · Celery
 - 구조: 프론트 FSD, 서버 DDD
-- SDD: 스펙(`requirements/specs`)에서 시작 → `/bb-plan` → `/bb-orchestrate` → `/bb-validate` → `/bb-deliver`
+- SDD: 요구사항 폴더(`requirements/features/{기능}/BB-{번호}-…`, [견본](requirements/examples/wishlist/BB-0-save-and-list/README.md)) → `/bb-plan` → `/bb-orchestrate` → `/bb-validate` → `/bb-deliver`
 - 규칙: [`CLAUDE.md`](CLAUDE.md), [`.claude/rules/`](.claude/rules)
 
 ## 만드는 순서
@@ -40,7 +40,7 @@
 ## 브랜드
 
 - 컬러: 베이스플레이트 그린 `#1E8E4E`, 시그널 오렌지 `#FF7A1A`, 잉크 `#15171C`, 페이퍼 `#F6F4EE`, 스카이 `#2F80ED`
-- 글꼴: Outfit ExtraBold(로고·숫자), Noto Sans KR(한글)
+- 글꼴: Outfit ExtraBold(로고·숫자), Pretendard(한글)
 
 ## 라이선스
 

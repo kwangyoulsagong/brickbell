@@ -29,7 +29,7 @@ paths:
 - 목록은 커서(keyset) 페이지네이션: `(sort_key, id)` 복합 인덱스. `OFFSET` 큰 값 금지.
 - 시계열(`price_snapshots`): `(set_id, seller_id, captured_at desc)` 인덱스. 1년 넘으면 일 단위 집계 테이블로 롤업 후 원본 삭제(배치).
 - 한글 검색: `pg_trgm` GIN 인덱스(세트 이름·한글 이름). 커지면 Meilisearch.
-- 풀스캔 위험 쿼리는 `EXPLAIN (ANALYZE, BUFFERS)` 결과를 스펙 Integration 에 붙인다.
+- 풀스캔 위험 쿼리는 `EXPLAIN (ANALYZE, BUFFERS)` 결과를 체크리스트 "실측"에 붙인다.
 
 ## 연결·성능
 - 커넥션 풀(pgbouncer transaction mode 또는 Django `CONN_MAX_AGE`). Celery worker 는 동시성 × 1 커넥션을 넘지 않게.

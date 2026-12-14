@@ -1,63 +1,35 @@
----
-id: BB-{번호}
-title: Design System > {컴포넌트}
-scope: ds
-related: []
-priority: medium
-labels: []
-created: YYYY-MM-DD
----
+# BB-{번호} {컴포넌트} — ds
 
-## Summary
+맡는 완료 조건: AC-{…} · 루트: [README.md](README.md)
 
-지금은 {현재 상태}. {컴포넌트}를 {추가 / 바꾼다}.
+지금은 {현재 상태}. {컴포넌트}를 {추가한다 / 바꾼다}.
 
----
+## Layout Explanation (모양 정의)
 
-## Layout Explanation
+<!-- 시안에서 잰 값. 그림에 px 를 적고 크기별 표를 붙인다. 44px 보다 작으면 터치 영역을 따로. -->
 
-<!-- 모양 정의. 크기별 높이·여백·간격·모서리·글자를 숫자로. -->
+```
+```
 
-- `md` 높이 {44px}, 안쪽 여백 좌우 {16px}, 아이콘과 글자 사이 {6px}, 모서리 {12px}.
-- 글자 {16 / 700}. 아이콘 {20px}.
-- `sm` 은 높이 {36px}, 여백 {12px}, 글자 {14}.
+| 크기 | 높이 | 좌우 여백 | 아이콘–글자 | 모서리 | 글자 |
+|---|---|---|---|---|---|
 
----
-
-## Feature Description
-
-<!-- 변형·상태 정의. -->
+## Feature Description (변형·상태 정의)
 
 | 변형 | 배경 | 글자 | 테두리 |
 |---|---|---|---|
-| primary | `action-primary` | `text-inverse` | 없음 |
-| secondary | `action-secondary` | `text-primary` | 없음 |
 
 | 상태 | 변화 |
 |---|---|
-| hover | `action-primary-hover` |
-| 눌림 | `action-primary-pressed`, scale .98 |
-| 비활성 | 투명도 40%, 클릭 안 됨 |
-| 로딩 | 글자 자리에 스피너, 폭 유지 |
-| 포커스 | `border-focus` 3px 링, offset 2px |
+| hover · 눌림 · 비활성 · 로딩 · 포커스 | |
 
-- 키보드: {Enter·Space 로 실행}. 아이콘만 있으면 `aria-label` 필수.
+- 키보드: {Enter·Space 로 실행}. 아이콘만 있으면 `aria-label`.
 
----
+## Token Specs (토큰 정의)
 
-## Token Specs
+<!-- 쓰는 시멘틱 토큰과 대비(light·dark). 새 토큰이면 이유를 적고 design.md 표도 고친다. -->
 
-<!-- 토큰 정의. 새 시멘틱 토큰이 필요하면 여기서 정하고 design.md 표도 고친다. -->
+## Story Integration (스토리)
 
-- 사용하는 시멘틱 토큰: {action-primary, text-inverse, border-focus}.
-- 새 토큰: 없음 / `{이름}` light {원시} · dark {원시} — 이유: {}.
-
----
-
-## Story Integration
-
-<!-- storybook.md -->
-
-- `Design System/{그룹}/{이름}`: Default · {각 variant} · Disabled · Loading · LongText · Dark.
+- `Design System/{그룹}/{이름}`: Default · {변형별} · Disabled · Loading · LongText · Dark.
 - `play`: {클릭하면 onClick 1회}.
-- 접근성 애드온 경고 0. 뷰포트 mobile·desktop.
