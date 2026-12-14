@@ -2,9 +2,9 @@
 
 무엇을 왜 하는지는 [README.md](README.md)에 있다. 여기에는 어떻게 만들지를 적는다.
 
-지금은 실행할 코드가 하나도 없다. 저장소를 받은 사람이 `pnpm dev` 만 치면 웹, 서버, 스토리북이 모두 뜨게 만든다.
+지금은 실행할 코드가 하나도 없다. 저장소를 받은 사람이 `pnpm dev` 만 실행하면 웹, 서버, 스토리북이 모두 뜨게 만든다.
 
-## pnpm dev 를 치면
+## pnpm dev 를 실행하면
 
 1. 처음이면 DB 를 새로 만든다.
 2. PostgreSQL 과 Redis 를 켠다.
@@ -12,7 +12,7 @@
 4. 웹, 서버, Celery 워커, 스토리북을 켠다.
 5. `Ctrl+C` 를 누르면 전부 꺼진다. PostgreSQL 과 Redis 도 같이 꺼진다.
 
-터미널 창을 그냥 닫으면 DB 가 켜진 채 남을 수 있다. 그럴 때는 `pnpm services:stop` 을 친다. 켜진 채로 `pnpm dev` 를 다시 쳐도 괜찮다. 켜져 있던 것을 이어서 쓴다.
+터미널 창을 그냥 닫으면 DB 가 켜진 채 남을 수 있다. 그럴 때는 `pnpm services:stop` 을 실행한다. DB 가 켜진 상태에서 `pnpm dev` 를 다시 실행해도 된다. 켜져 있던 DB 를 그대로 쓴다.
 
 | 주소 | 무엇 |
 |---|---|
@@ -41,15 +41,15 @@
 
 | 웹 | 서버 | 로컬 |
 |---|---|---|
-| Node 26, pnpm 12, Turborepo 2.11 | Python 3.14 (uv 가 알아서 받는다) | PostgreSQL 18 |
+| Node 26, pnpm 12, Turborepo 2.11 | Python 3.14 (uv 가 자동으로 설치한다) | PostgreSQL 18 |
 | Next.js 16.5, React 19.3 | Django 6.1, Strawberry 0.345 | Redis 8.12 |
 | Relay 21, Tailwind 4.3 | Celery 5.7 | |
 | Storybook 11, Vitest 5 | ruff 0.17, mypy 2.4 | |
 
 세 가지는 일부러 최신을 쓰지 않는다.
 
-- **TypeScript 는 7 대신 6.** 린트 도구가 아직 7 을 모른다.
-- **ESLint 는 10 대신 9.** React 플러그인들이 9 까지만 된다.
+- **TypeScript 는 7 대신 6.** 린트 도구가 아직 7 을 지원하지 않는다.
+- **ESLint 는 10 대신 9.** React 플러그인들이 9 까지만 지원한다.
 - **Python 은 3.15 대신 3.14.** Celery 가 3.14 까지만 지원한다고 적어 두었다.
 
 고민했던 것도 적어 둔다.
@@ -57,7 +57,7 @@
 - Django 는 오래 지원되는 5.2 도 있지만 6.1 로 간다. 새로 시작하는 프로젝트라 옛 버전에 맞출 이유가 없고, 다음 장기 지원 버전인 6.2 로 옮기기도 쉽다.
 - Strawberry 는 아직 1.0 전이다. 버전을 올릴 때 깨질 수 있으니 올릴 때마다 테스트를 본다.
 - Tailwind 4 는 설정을 JS 가 아니라 CSS 로 한다. 그래서 토큰에서 CSS 파일을 만들어 넘긴다.
-- GraphQL 쿼리를 바꾸면 `pnpm relay` 를 한 번 친다. 저장할 때마다 알아서 돌게 하려면 watchman 이라는 프로그램이 늘 떠 있어야 해서 뺐다.
+- GraphQL 쿼리를 바꾸면 `pnpm relay` 를 한 번 실행한다. 저장할 때마다 자동으로 실행되게 하려면 watchman 이라는 프로그램이 늘 떠 있어야 해서 뺐다.
 - 서버 검사도 `pnpm lint`, `pnpm typecheck`, `pnpm test` 로 돌린다. 명령을 두 벌 외우지 않아도 된다.
 
 ## 색
@@ -89,9 +89,9 @@
 
 ## 문제가 생기면
 
-- **DB 가 꼬였다** — `pnpm services:stop` 을 치고 `.data` 폴더를 지운다. 다시 켜면 새로 만들어진다. 개발용 데이터만 사라진다.
-- **PostgreSQL 14 가 안 켜진다** — Homebrew 가 같이 쓰는 라이브러리를 올려서일 수 있다. 1번에서 확인하고, 안 되면 거기서 멈춘다.
-- **다 지우고 싶다** — `brew uninstall postgresql@18 redis`. 14 는 남는다.
+- **로컬 DB 를 초기화하려면** — `pnpm services:stop` 을 실행하고 `.data` 폴더를 지운다. 다시 켜면 새로 만들어진다. 개발용 데이터만 사라진다.
+- **PostgreSQL 14 가 실행되지 않으면** — Homebrew 가 같이 쓰는 라이브러리를 올려서일 수 있다. 1번에서 확인하고, 안 되면 거기서 멈춘다.
+- **설치한 것을 지우려면** — `brew uninstall postgresql@18 redis`. 14 는 남는다.
 
 ## 환경 변수
 

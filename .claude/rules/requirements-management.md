@@ -73,7 +73,7 @@ revised: 2026-12-10           # Changelog 를 쓸 때만
 | `api.md` | Domain Explanation(도메인 정의) · Feature Description(기능 정의) · API Specs(스키마 정의) · Integration(DB·외부 연동) |
 | `db.md` | Table Explanation(테이블 정의) · Feature Description(데이터 규칙 정의) · Migration Specs(마이그레이션 정의) · Integration(사용처·락) |
 | `ds.md` | Layout Explanation(모양 정의) · Feature Description(변형·상태 정의) · Token Specs(토큰 정의) · Story Integration(스토리) |
-| `infra.md` | 정해진 절이 없다. 명령을 치면 생기는 일 · 폴더 · 버전 · 만드는 순서 · 문제가 생기면 · 환경 변수 중 필요한 것 |
+| `infra.md` | 정해진 절이 없다. 명령을 실행하면 생기는 일 · 폴더 · 버전 · 만드는 순서 · 문제가 생기면 · 환경 변수 중 필요한 것 |
 
 - 같은 내용을 두 파일에 쓰지 않는다. 스키마의 원본은 `api.md`, 컬럼의 원본은 `db.md` 다. `web.md` 는 쓰는 필드만 적는다.
 - 해당 없는 절은 지우지 말고 `해당 없음 — {이유}` 한 줄을 남긴다.

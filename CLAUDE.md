@@ -23,7 +23,7 @@ pnpm install           # apps/api/.env 도 만든다
 pnpm dev               # DB · 웹(4300) · 서버(4800) · 워커 · 스토리북(6006). Ctrl+C 로 DB 까지 끈다
 pnpm services:start | services:stop      # PostgreSQL(5433) · Redis(6380)만
 pnpm build | lint | typecheck | test     # 서버 검사(ruff · mypy · Django 테스트)도 같이 돈다
-pnpm relay             # Relay 컴파일. GraphQL 쿼리를 바꾸면 친다
+pnpm relay             # Relay 컴파일. GraphQL 쿼리를 바꾸면 실행한다
 pnpm schema:pull       # apps/api 에서 schema.graphql 내보내 packages/graphql-schema 갱신
 pnpm storybook         # design-system
 cd apps/api && uv run python manage.py runserver | test | makemigrations
