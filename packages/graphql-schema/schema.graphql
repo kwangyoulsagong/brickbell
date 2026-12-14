@@ -1,0 +1,4 @@
+type Query {
+  """서버가 요청을 받을 수 있으면 ok"""
+  health: String!
+}

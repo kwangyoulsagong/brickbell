@@ -69,9 +69,20 @@ stop() {
   echo "PostgreSQL · Redis 를 껐어요."
 }
 
+# 꺼져 있었으면 켜고 명령을 돌린 뒤 다시 끈다. 켜져 있었으면 그대로 둔다. (pnpm test)
+run() {
+  local was_running=false status=0
+  if is_postgres_running && is_redis_running; then was_running=true; fi
+  start
+  "$@" || status=$?
+  if [ "$was_running" = false ]; then stop; fi
+  return $status
+}
+
 require_tools
 case "${1:-}" in
   start) start ;;
   stop) stop ;;
-  *) echo "사용: services.sh start | stop" >&2; exit 1 ;;
+  run) shift; run "$@" ;;
+  *) echo "사용: services.sh start | stop | run <명령>" >&2; exit 1 ;;
 esac

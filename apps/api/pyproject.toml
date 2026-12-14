@@ -1,0 +1,53 @@
+[project]
+name = "brickbell-api"
+version = "0.0.0"
+description = "BrickBell GraphQL 서버"
+requires-python = ">=3.14,<3.15"
+dependencies = [
+  "celery[redis]>=5.7,<5.8",
+  "django>=6.1.4,<6.2",
+  "django-environ>=0.14",
+  "psycopg[binary]>=3.3.10",
+  # 1.0 전이라 판올림마다 깨질 수 있다. 올릴 때는 테스트를 본다.
+  "strawberry-graphql>=0.345.4,<0.346",
+]
+
+[dependency-groups]
+dev = [
+  "celery-types>=0.23",
+  "django-stubs[compatible-mypy]>=6.1.3",
+  "mypy>=2.4,<2.5",
+  "ruff>=0.17.7",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 120
+extend-exclude = ["**/migrations/*"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "DJ", "DTZ", "N", "S", "SIM", "ANN"]
+
+[tool.ruff.lint.per-file-ignores]
+# 테스트 이름은 한국어 문장이고 단언문을 쓴다 (clean-code.md §테스트)
+"**/tests/**" = ["N802", "S101", "S105", "S106"]
+
+[tool.mypy]
+strict = true
+plugins = ["mypy_django_plugin.main", "strawberry.ext.mypy_plugin"]
+exclude = ["\\.venv/", "/migrations/"]
+
+[[tool.mypy.overrides]]
+# 타입 정보를 주지 않는 패키지
+module = ["environ.*"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+# strawberry.field(...) 는 Any 를 돌려주도록 만들어져 있다. GraphQL 파일에서만 푼다.
+module = ["config.schema", "contexts.*.interfaces.graphql.*"]
+disallow_untyped_decorators = false
+
+[tool.django-stubs]
+django_settings_module = "config.settings"

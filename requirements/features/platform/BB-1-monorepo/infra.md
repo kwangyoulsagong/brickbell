@@ -6,7 +6,7 @@
 
 ## pnpm dev 를 치면
 
-1. 처음이면 DB 를 새로 만들고, 서버 비밀 키도 만들어 `.env` 에 넣는다. 사람이 채울 것은 없다.
+1. 처음이면 DB 를 새로 만든다.
 2. PostgreSQL 과 Redis 를 켠다.
 3. DB 테이블을 최신으로 맞춘다.
 4. 웹, 서버, Celery 워커, 스토리북을 켠다.
@@ -90,10 +90,13 @@
 - **PostgreSQL 14 가 안 켜진다** — Homebrew 가 같이 쓰는 라이브러리를 올려서일 수 있다. 1번에서 확인하고, 안 되면 거기서 멈춘다.
 - **다 지우고 싶다** — `brew uninstall postgresql@18 redis`. 14 는 남는다.
 
-## 비밀값
+## 환경 변수
 
-공개 저장소라 이름만 적는다. 값은 각자 컴퓨터의 `.env` 에만 있다. 로컬 DB 는 내 컴퓨터에서만 접속되게 하고 비밀번호를 두지 않는다.
+`pnpm install` 을 하면 `apps/api/.env` 가 저절로 생긴다. 직접 채울 것은 없다. 이 파일은 git 에 올리지 않는다.
 
-- `DJANGO_SECRET_KEY` — 서버 비밀 키. 처음 켤 때 자동으로 만든다.
+- `DJANGO_SECRET_KEY` — Django 비밀 키. 사람마다 새로 만들어진다.
+- `DJANGO_DEBUG` — 로컬에서만 `true`.
 - `DATABASE_URL`, `REDIS_URL` — 서버가 쓸 DB 와 Redis 주소.
 - `API_ORIGIN` — 웹이 요청을 넘길 서버 주소. 안 적으면 `http://127.0.0.1:8000`.
+
+로컬 DB 는 내 컴퓨터에서만 접속되니 비밀번호를 두지 않았다.
