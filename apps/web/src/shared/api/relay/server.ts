@@ -24,6 +24,9 @@ export async function loadCachedServerQuery<TQuery extends OperationType>(
   variables: TQuery['variables'],
   revalidateSeconds: number,
 ): Promise<ServerQuery<TQuery>> {
+  // 개발 중에는 서버 코드가 자주 바뀐다. 옛 답이 남으면 이어 읽기가 실패한다.
+  if (process.env.NODE_ENV === 'development') return loadServerQuery<TQuery>(query, variables);
+
   const cacheKey = ['relay', getRequest(query).params.text ?? '', JSON.stringify(variables)];
   return unstable_cache(() => loadServerQuery<TQuery>(query, variables), cacheKey, { revalidate: revalidateSeconds })();
 }
