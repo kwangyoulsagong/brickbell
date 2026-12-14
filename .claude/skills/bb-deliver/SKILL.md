@@ -21,8 +21,8 @@ effort: low
 
 ## 2. 스펙
 - 본문이 바뀌었으면 루트 `README.md` 에 `## Changelog`(사유·커밋·영향) + `revised` 갱신.
-- 통과한 AC 를 루트에서 `[x]` 로 바꾼다. 맡은 AC 에 ❌ 가 없으면 "나눠서 하기" 표의 그 레이어를 done 으로.
-- 모든 레이어가 done 이고 모든 AC 가 `[x]` 일 때만 루트 `status: done`. 폴더는 옮기지 않는다.
+- 통과한 완료 조건을 루트에서 `[x]` 로 바꾼다. 그 묶음에 ❌ 가 없으면 "나눠서 하기" 표의 그 레이어를 done 으로.
+- 모든 레이어가 done 이고 모든 완료 조건이 `[x]` 일 때만 루트 `status: done`. 폴더는 옮기지 않는다.
 
 ## 3. 스키마·생성물
 - 서버 스키마가 바뀌었으면 `packages/graphql-schema/schema.graphql` 과 Relay `__generated__` 가 함께 스테이징됐는지.

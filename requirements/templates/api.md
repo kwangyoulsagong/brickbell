@@ -1,6 +1,6 @@
 # BB-{번호} {이번 요구사항} — api
 
-맡는 완료 조건: AC-{…} · 루트: [README.md](README.md) · 쓰는 테이블: [db.md](db.md)
+요구사항과 완료 조건: [README.md](README.md) · 쓰는 테이블: [db.md](db.md)
 
 지금은 {현재 상태}. {무엇을} {어떻게} 바꾼다.
 

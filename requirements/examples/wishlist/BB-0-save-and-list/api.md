@@ -1,6 +1,6 @@
 # BB-0 관심 세트 담기와 모아 보기 — api
 
-맡는 완료 조건: AC-3, AC-7, AC-9, AC-10 · 루트: [README.md](README.md) · 쓰는 테이블: [db.md](db.md)
+요구사항과 완료 조건: [README.md](README.md) · 쓰는 테이블: [db.md](db.md)
 
 지금은 관심 세트를 다루는 코드가 없다. `wishlist` context 를 만들고 담기 · 빼기 · 목록을 연다.
 
