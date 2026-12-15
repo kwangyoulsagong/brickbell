@@ -12,7 +12,7 @@ interface SceneBarProps {
 /** 장면 위의 장면 줄. 본체, 덩어리들, 맨 끝에 `덩어리 더하기`. 한 줄이고 넘치면 옆으로 민다 */
 export function SceneBar({ chips, sceneId, isDisabled, onOpen, onAdd }: SceneBarProps) {
   return (
-    <nav aria-label="장면" className="h-11 shrink-0 overflow-x-auto [scrollbar-width:none]">
+    <nav aria-label="장면" className="h-11 shrink-0 [scrollbar-width:none] overflow-x-auto">
       <ul className="flex h-11 w-max items-center gap-2">
         {chips.map(({ id, name, count }) => {
           const isSelected = id === sceneId;

@@ -4,7 +4,14 @@ import { createBuildStore, type BuildStorage } from './buildStore';
 import { readBuild, writeBuild } from './savedBuild';
 import type { SceneBrick } from './types';
 
-const brickOf = (key: number, step = 0): SceneBrick => ({ key, part: '3001', color: '4', at: [0, 280, 0], turn: 0, step });
+const brickOf = (key: number, step = 0): SceneBrick => ({
+  key,
+  part: '3001',
+  color: '4',
+  at: [0, 280, 0],
+  turn: 0,
+  step,
+});
 
 function fakeStorage(start: string | null = null) {
   const shelf = { value: start, fails: false };
@@ -101,7 +108,13 @@ describe('createBuildStore', () => {
   });
 
   it('BB-7 에서 저장한 것은 본체 하나, 단계 하나로 연다', async () => {
-    const old = JSON.stringify({ bricks: [['3867', '2', 0, 40, 0, 0], ['3001', '4', 0, 280, 0, 0]], color: '4' });
+    const old = JSON.stringify({
+      bricks: [
+        ['3867', '2', 0, 40, 0, 0],
+        ['3001', '4', 0, 280, 0, 0],
+      ],
+      color: '4',
+    });
     const store = createBuildStore(fakeStorage(old).storage);
     await store.load();
 
@@ -124,13 +137,20 @@ describe('readBuild', () => {
           id: 0,
           name: '본체',
           sections: [['1부', 2]],
-          bricks: [['3001', '4', 0, 280, 0, 0, 1], ['없는것', '4', 0, 0, 0, 0, 0], ['3001', '4', 0.5, 0, 0, 0, 0], null],
+          bricks: [
+            ['3001', '4', 0, 280, 0, 0, 1],
+            ['없는것', '4', 0, 0, 0, 0, 0],
+            ['3001', '4', 0.5, 0, 0, 0, 0],
+            null,
+          ],
         },
       ],
       color: '없는색',
     });
 
-    expect(readBuild(text).scenes[0]?.bricks).toEqual([{ part: '3001', color: '4', at: [0, 280, 0], turn: 0, step: 1 }]);
+    expect(readBuild(text).scenes[0]?.bricks).toEqual([
+      { part: '3001', color: '4', at: [0, 280, 0], turn: 0, step: 1 },
+    ]);
     expect(readBuild(text).color).toBe('4');
   });
 
@@ -162,7 +182,9 @@ describe('readBuild', () => {
   it('브릭 하나가 45자 안쪽이다', () => {
     const scene = { id: 0, name: '본체', sections: [{ name: '1부', steps: 1 }] };
     const one = writeBuild({
-      scenes: [{ ...scene, bricks: [{ part: '3176c01-f1', color: '1050', at: [-9600, -1280, -9600], turn: 0, step: 12 }] }],
+      scenes: [
+        { ...scene, bricks: [{ part: '3176c01-f1', color: '1050', at: [-9600, -1280, -9600], turn: 0, step: 12 }] },
+      ],
       color: '4',
     });
     const none = writeBuild({ scenes: [{ ...scene, bricks: [] }], color: '4' });

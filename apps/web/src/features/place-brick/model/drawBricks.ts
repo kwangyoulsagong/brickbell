@@ -39,7 +39,14 @@ function drawPart(sources: Sources, piece: BrickDraft, covered: ReadonlySet<numb
   const color = findColor(piece.color);
   if (!shape || !color) return [];
   const opacity = (color.isClear ? CLEAR_OPACITY : 1) * (style.fade ?? 1);
-  const drawn: DrawnBrick = { shape, at: piece.at, turn: piece.turn, rgb: toRgb(color.hex), opacity, coveredStuds: covered };
+  const drawn: DrawnBrick = {
+    shape,
+    at: piece.at,
+    turn: piece.turn,
+    rgb: toRgb(color.hex),
+    opacity,
+    coveredStuds: covered,
+  };
   if (style.outline) drawn.outline = style.outline;
   if (style.isPlain) drawn.isPlain = true;
   return [drawn];

@@ -126,13 +126,16 @@ export function createBuildStore(storage?: BuildStorage) {
   const commit = (scenes: readonly Scene[], place?: Partial<Place>) => {
     past = [...past, snapshot()].slice(-HISTORY_LIMIT);
     future = [];
-    show({ scenes, ...fitPlace(scenes, { sceneId: place?.sceneId ?? state.sceneId, step: place?.step ?? state.step }) });
+    show({
+      scenes,
+      ...fitPlace(scenes, { sceneId: place?.sceneId ?? state.sceneId, step: place?.step ?? state.step }),
+    });
     saveLater();
   };
 
   let loading: Promise<void> | null = null;
   const readSaved = async () => {
-  let saved = FIRST_BUILD;
+    let saved = FIRST_BUILD;
     let canSave = true;
     try {
       saved = readBuild(await shelfOf().read());
@@ -140,7 +143,13 @@ export function createBuildStore(storage?: BuildStorage) {
       canSave = false;
     }
     const scenes = withKeys(saved);
-    show({ scenes, color: saved.color, isLoaded: true, isSaved: canSave, ...fitPlace(scenes, { sceneId: 0, step: Infinity }) });
+    show({
+      scenes,
+      color: saved.color,
+      isLoaded: true,
+      isSaved: canSave,
+      ...fitPlace(scenes, { sceneId: 0, step: Infinity }),
+    });
   };
 
   return {

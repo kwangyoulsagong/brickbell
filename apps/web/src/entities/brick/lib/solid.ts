@@ -24,7 +24,11 @@ export function turnBox({ low, high }: Box, turn: number): Box {
   };
 }
 
-export function solidOf<Placed extends BrickDraft>(brick: Placed, shape: ConnectorShape, isGround: boolean): Solid<Placed> {
+export function solidOf<Placed extends BrickDraft>(
+  brick: Placed,
+  shape: ConnectorShape,
+  isGround: boolean,
+): Solid<Placed> {
   const { at, turn } = brick;
   const place = (steps: Steps) => addSteps(turnSteps(turn, steps), at);
   const placeBox = (box: Box): Box => {

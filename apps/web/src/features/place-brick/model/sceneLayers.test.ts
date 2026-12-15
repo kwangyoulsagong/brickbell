@@ -2,7 +2,14 @@ import { describe, expect, it } from 'vitest';
 import type { Scene, SceneBrick } from '@/entities/brick';
 import { rulesFor, sortBricks } from './sceneLayers';
 
-const brick = (key: number, step: number): SceneBrick => ({ key, part: '3001', color: '4', at: [0, 0, 0], turn: 0, step });
+const brick = (key: number, step: number): SceneBrick => ({
+  key,
+  part: '3001',
+  color: '4',
+  at: [0, 0, 0],
+  turn: 0,
+  step,
+});
 /** 1부는 단계 0~1, 2부는 단계 2~3 */
 const castle: Scene = {
   id: 0,
