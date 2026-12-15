@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
-import type { WorkbenchState } from '../model/workbench';
-import type { Workbench } from '../model/workbench';
+import type { Workbench, WorkbenchState } from '../model/workbench';
 
 interface HandButtonsProps {
   workbench: Workbench;
@@ -24,6 +23,14 @@ function HandButton({ children, onClick }: { children: ReactNode; onClick: () =>
  * 장면 바탕이 흰색이라 회색 면이라야 버튼으로 보인다
  */
 export function HandButtons({ workbench, state }: HandButtonsProps) {
+  if (state.question) {
+    return (
+      <div role="group" aria-label={state.question} className="flex gap-2">
+        <HandButton onClick={() => workbench.answer(true)}>빼기</HandButton>
+        <HandButton onClick={() => workbench.answer(false)}>그만두기</HandButton>
+      </div>
+    );
+  }
   if (state.held) {
     return (
       <div role="group" aria-label="들고 있는 브릭" className="flex gap-2">
@@ -34,6 +41,18 @@ export function HandButtons({ workbench, state }: HandButtonsProps) {
     );
   }
   if (state.selected === null) return null;
+  // 덩어리의 색은 덩어리 장면에서 바꾼다
+  if (state.selectedAssembly !== null) {
+    return (
+      <div role="group" aria-label="고른 덩어리" className="flex gap-2">
+        <HandButton onClick={workbench.moveSelected}>옮기기</HandButton>
+        <HandButton onClick={workbench.turnSelected}>돌리기</HandButton>
+        <HandButton onClick={workbench.removeSelected}>빼기</HandButton>
+        <HandButton onClick={workbench.splitSelected}>따로 떼기</HandButton>
+        <HandButton onClick={workbench.openSelected}>덩어리 열기</HandButton>
+      </div>
+    );
+  }
   return (
     <div role="group" aria-label="고른 브릭" className="flex gap-2">
       <HandButton onClick={workbench.moveSelected}>옮기기</HandButton>

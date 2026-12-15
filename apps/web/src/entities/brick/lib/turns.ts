@@ -53,10 +53,15 @@ const facingOf = (vector: Steps) =>
 const TURNED_FACINGS = TURNS.map((matrix) => FACING_VECTORS.map((vector) => facingOf(applyMatrix(matrix, vector))));
 export const turnFacing = (turn: number, facing: number) => TURNED_FACINGS[turn]?.[facing] ?? facing;
 
-function composeTurns(after: number, before: number): number {
+function findComposed(after: number, before: number): number {
   const key = [0, 2, 4].map((facing) => turnFacing(after, turnFacing(before, facing))).join();
   return TURNS.findIndex((_, turn) => [0, 2, 4].map((facing) => turnFacing(turn, facing)).join() === key);
 }
+/** 덩어리를 그릴 때마다 수만 번 부르므로 미리 표로 만든다 */
+const COMPOSED = TURNS.map((_, after) => TURNS.map((__, before) => findComposed(after, before)));
+
+/** before 로 돌린 다음 after 로 돌린 것. 덩어리 안의 브릭이 장면에서 보는 방향이다 */
+export const composeTurns = (after: number, before: number): number => COMPOSED[after]?.[before] ?? before;
 
 /** 그 방향을 축으로 시계 반대로 90도 돌린다 */
 const QUARTERS = FACING_VECTORS.map((vector, facing) => {

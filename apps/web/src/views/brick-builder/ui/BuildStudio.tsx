@@ -2,10 +2,24 @@
 
 import { Button } from 'design-system';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { boundsOfBoxes, createBuildStore, findBrickPart, type BuildStage } from '@/entities/brick';
+import {
+  assemblyIdOf,
+  boundsOfBoxes,
+  createBuildStore,
+  findBrickPart,
+  findScene,
+  isPlaced,
+  MAIN_SCENE,
+  placeOfStep,
+  type Box,
+  type BuildStage,
+  type BuildWorld,
+} from '@/entities/brick';
+import { listSections, SECTION_TIP, SECTION_TIP_COUNT, StepBar } from '@/features/cut-steps';
 import { InstructionDialog } from '@/features/make-instructions';
 import { BrickPicker, readFilter, writeFilter, type BrickFilter } from '@/features/pick-bricks';
 import { BuildScene, HandButtons, MESSAGES } from '@/features/place-brick';
+import { addAssemblyScene, AssemblyActions, listSceneChips, SceneBar } from '@/features/switch-scene';
 import { useUndoKeys } from '@/shared/lib';
 import { IconButton, PageTitle } from '@/shared/ui';
 import { useWorkbench } from '../lib/useWorkbench';
@@ -13,18 +27,21 @@ import { useWorkbench } from '../lib/useWorkbench';
 const UNSAVED_MESSAGE = '이 기기에 저장할 수 없어요. 나가기 전에 설명서로 저장해 주세요';
 const NO_3D_MESSAGE = '이 기기에서는 3D 를 볼 수 없어요. 다른 브라우저로 열어 주세요';
 const EMPTY_MESSAGE = '브릭을 하나 이상 놓아 주세요';
+/** 빈 덩어리 장면은 바닥 격자(16×16 칸)가 다 보이게 물러난다 */
+const GRID_BOUNDS: Box = { low: [-1600, 0, -1600], high: [1600, 240, 1600] };
 
 /** 주소는 이 화면이 replaceState 로만 바꾼다. 따로 알릴 일이 없다 */
 const keepStill = () => () => {};
 
+interface Opened {
+  world: BuildWorld;
+  angle: { yaw: number; pitch: number };
+}
+
 export function BuildStudio() {
-  const [store] = useState(createBuildStore);
-  const { bricks, color, isSaved, canUndo, canRedo } = useSyncExternalStore(
-    store.subscribe,
-    store.getState,
-    store.getServerState,
-  );
-  const { workbench, state } = useWorkbench(store);
+  const [store] = useState(() => createBuildStore());
+  const { workbench, state, build } = useWorkbench(store);
+  const { scenes, sceneId, step, hidesOthers, total, color, isSaved, canUndo, canRedo } = build;
   // 서버가 그린 첫 화면과 같아야 해서 주소는 연 다음에 읽는다
   const search = useSyncExternalStore(
     keepStill,
@@ -36,8 +53,10 @@ export function BuildStudio() {
   const [stage, setStage] = useState<BuildStage | null>(null);
   const [hasStage, setHasStage] = useState(true);
   const [notice, setNotice] = useState('');
-  const [angle, setAngle] = useState<{ yaw: number; pitch: number } | null>(null);
+  const [sectionTip, setSectionTip] = useState('');
+  const [opened, setOpened] = useState<Opened | null>(null);
   const stageRef = useRef<BuildStage | null>(null);
+  const hasTippedRef = useRef(false);
 
   useUndoKeys(store);
 
@@ -48,6 +67,15 @@ export function BuildStudio() {
       store.flush();
     };
   }, [store]);
+
+  const scene = findScene(scenes, sceneId);
+  const sectionCount = scene ? (listSections(scenes, scene)[placeOfStep(scene, step).section]?.count ?? 0) : 0;
+  useEffect(() => {
+    // 나누라고 강요하지 않는다. 한 번만 알려 준다
+    if (hasTippedRef.current || sectionCount <= SECTION_TIP_COUNT) return;
+    hasTippedRef.current = true;
+    setSectionTip(SECTION_TIP);
+  }, [sectionCount]);
 
   const keepStage = useCallback((created: BuildStage | null) => {
     stageRef.current = created;
@@ -61,31 +89,52 @@ export function BuildStudio() {
     setFilter(next);
   }, []);
 
-  const groundBounds = () => {
-    const solids = [...workbench.world.solids.values()];
-    return solids.length > 0 ? boundsOfBoxes(solids.map(({ bounds }) => bounds)) : null;
+  const sceneBounds = (): Box | null => {
+    const world = workbench.currentWorld();
+    const solids = [...world.solids.values()];
+    if (solids.length > 0) return boundsOfBoxes(solids.map(({ bounds }) => bounds));
+    return world.hasFloor ? null : GRID_BOUNDS;
   };
 
   const openInstructions = () => {
-    const hasBricks = [...workbench.world.solids.values()].some(({ isGround }) => !isGround);
+    const world = workbench.flatWorld();
+    const hasBricks = [...world.solids.values()].some(({ isGround }) => !isGround);
     if (!hasBricks) {
       setNotice(EMPTY_MESSAGE);
       return;
     }
     setNotice('');
-    setAngle(stageRef.current?.getAngle() ?? { yaw: 0.56, pitch: 0.56 });
+    setOpened({ world, angle: stageRef.current?.getAngle() ?? { yaw: 0.56, pitch: 0.56 } });
   };
 
-  const heldName = state.held ? findBrickPart(state.held)?.name : null;
-  const isFresh = bricks.length <= 1;
+  const heldAssembly = state.held ? assemblyIdOf(state.held) : null;
+  const heldName =
+    heldAssembly !== null
+      ? (findScene(scenes, heldAssembly)?.name ?? null)
+      : state.held
+        ? (findBrickPart(state.held)?.name ?? null)
+        : null;
+  const isAssemblyScene = sceneId !== MAIN_SCENE;
+  const isEmptyScene = (scene?.bricks.length ?? 0) === 0;
+  const isFresh = total <= 1;
+  const startHint = isAssemblyScene && isEmptyScene ? MESSAGES.firstInAssembly : MESSAGES.start;
   const hint =
-    (isFresh && heldName ? MESSAGES.start : heldName) ??
+    ((isFresh || (isAssemblyScene && isEmptyScene)) && heldName ? startHint : heldName) ??
     (state.selected !== null ? '고른 브릭으로 할 일을 골라 주세요' : '부품을 고르거나 브릭을 눌러 보세요');
-  const message = (hasStage ? '' : NO_3D_MESSAGE) || notice || state.message || (isSaved ? '' : UNSAVED_MESSAGE);
+  const isEnglishHint = heldName !== null && heldAssembly === null && hint === heldName;
+  const message =
+    (hasStage ? '' : NO_3D_MESSAGE) ||
+    state.question ||
+    notice ||
+    state.message ||
+    (isSaved ? '' : UNSAVED_MESSAGE) ||
+    // 알려 주기만 하는 말이라 다른 안내를 가리지 않는다
+    sectionTip;
   const isEmptyHint = state.held === null && state.selected === null;
+  const isBusy = !state.isReady;
 
   const instructionButton = (
-    <Button size="lg" className="w-full" isDisabled={!state.isReady} onClick={openInstructions}>
+    <Button size="lg" className="w-full" isDisabled={isBusy} onClick={openInstructions}>
       설명서 만들기
     </Button>
   );
@@ -98,7 +147,7 @@ export function BuildStudio() {
           <p className="text-secondary mt-2 hidden md:block">마음껏 쌓고 설명서로 저장하세요.</p>
         </div>
         <p className="font-number text-16 md:text-20 shrink-0 font-extrabold whitespace-nowrap">
-          <span className="font-sans">브릭</span> {bricks.length.toLocaleString('ko-KR')}
+          <span className="font-sans">브릭</span> {total.toLocaleString('ko-KR')}
           <span className="font-sans">개</span>
         </p>
       </div>
@@ -106,22 +155,44 @@ export function BuildStudio() {
       <div className="mt-3 md:mt-5 md:grid md:h-[clamp(600px,calc(100dvh-220px),720px)] md:grid-cols-[minmax(0,640fr)_minmax(0,372fr)] md:gap-5">
         {/* 좁은 화면에서는 장면이 위에 붙어 있다. 목록을 내려도 쌓는 모습이 보인다 */}
         <div className="bg-default sticky top-0 z-10 pb-2 md:static md:contents md:pb-0">
-          <section
-            aria-label="쌓는 곳"
-            className="bg-surface-card flex h-[300px] flex-col rounded-xl md:h-full md:min-h-0 md:p-4 [@media(max-height:699px)]:h-[240px]"
-          >
-            <div className="bg-surface-photo relative min-h-0 flex-1 overflow-hidden rounded-xl md:rounded-lg">
-              <BuildScene workbench={workbench} onReady={keepStage} bounds={state.isReady ? groundBounds() : null} />
-              <div className="absolute top-2 left-2 flex gap-1">
-                <IconButton icon="undo" label="되돌리기" isDisabled={!canUndo} onClick={store.undo} />
-                <IconButton icon="redo" label="다시 하기" isDisabled={!canRedo} onClick={store.redo} />
+          <section aria-label="쌓는 곳" className="bg-surface-card flex flex-col rounded-xl md:h-full md:min-h-0 md:p-4">
+            <SceneBar
+              chips={listSceneChips(scenes)}
+              sceneId={sceneId}
+              isDisabled={isBusy}
+              onOpen={workbench.openScene}
+              onAdd={() => addAssemblyScene(store)}
+            />
+            {/* 줄을 장면 안에 겹쳐 놓지 않는다. 겹치면 브릭을 겨냥하는 손가락이 줄을 누른다 */}
+            <div className="bg-surface-photo relative mt-2 h-[260px] shrink-0 overflow-hidden rounded-xl md:h-auto md:min-h-0 md:flex-1 md:shrink md:rounded-lg [@media(max-height:699px)]:h-[200px] md:[@media(max-height:699px)]:h-auto">
+              <BuildScene
+                workbench={workbench}
+                onReady={keepStage}
+                bounds={state.isReady ? sceneBounds() : null}
+                // 워크벤치가 장면을 바꾼 뒤의 번호라야 새 장면의 크기로 물러난다
+                fitKey={state.sceneId}
+              />
+              <div className="absolute top-2 right-[104px] left-2 flex [scrollbar-width:none] gap-2 overflow-x-auto">
+                {isAssemblyScene && scene ? (
+                  <AssemblyActions
+                    store={store}
+                    scene={scene}
+                    isPlaced={isPlaced(scenes, scene.id)}
+                    onAttach={workbench.holdAssembly}
+                    onMessage={setNotice}
+                  />
+                ) : null}
+                <div className="flex shrink-0 gap-1">
+                  <IconButton icon="undo" label="되돌리기" isDisabled={!canUndo} onClick={store.undo} />
+                  <IconButton icon="redo" label="다시 하기" isDisabled={!canRedo} onClick={store.redo} />
+                </div>
               </div>
               <div className="absolute top-2 right-2 flex gap-1">
                 <IconButton
                   icon="aim"
                   label="처음 각도로 보기"
                   onClick={() => {
-                    const bounds = groundBounds();
+                    const bounds = sceneBounds();
                     if (bounds) stage?.fit(bounds);
                   }}
                 />
@@ -131,8 +202,22 @@ export function BuildStudio() {
                 <HandButtons workbench={workbench} state={state} />
               </div>
             </div>
+            <div className="mt-2">
+              {scene ? (
+                <StepBar
+                  store={store}
+                  scene={scene}
+                  step={step}
+                  hidesOthers={hidesOthers}
+                  selectedStep={state.selectedStep}
+                  isDisabled={isBusy}
+                />
+              ) : (
+                <div className="h-11" />
+              )}
+            </div>
             <p
-              lang={heldName && !isFresh ? 'en' : undefined}
+              lang={isEnglishHint ? 'en' : undefined}
               className={`text-14 mt-3 hidden truncate text-center md:block ${isEmptyHint ? 'text-secondary' : 'font-bold'}`}
             >
               {hint}
@@ -146,7 +231,7 @@ export function BuildStudio() {
             <div className="mt-3 hidden md:block">{instructionButton}</div>
           </section>
           <p
-            lang={heldName && !isFresh ? 'en' : undefined}
+            lang={isEnglishHint && !message ? 'en' : undefined}
             className="text-14 mt-2 truncate text-center font-bold md:hidden"
           >
             {message || hint}
@@ -173,7 +258,9 @@ export function BuildStudio() {
       <p className="sr-only" aria-live="polite">
         {state.announcement}
       </p>
-      {angle ? <InstructionDialog world={workbench.world} angle={angle} onClose={() => setAngle(null)} /> : null}
+      {opened ? (
+        <InstructionDialog world={opened.world} angle={opened.angle} onClose={() => setOpened(null)} />
+      ) : null}
     </>
   );
 }

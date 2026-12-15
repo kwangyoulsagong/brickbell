@@ -1,9 +1,9 @@
 import type { BrickDraft } from '../model/types';
-import type { BrickShape } from './brickFile';
+import type { ConnectorShape } from './brickFile';
 import type { BuildWorld, Hit } from './buildWorld';
 import type { PartFace } from './faces';
 import { solidOf, subtractSteps, turnBox } from './solid';
-import { FACING_UP, FACING_VECTORS, oppositeFacing, turnSteps, turnToward, type Steps } from './turns';
+import { FACING_DOWN, FACING_UP, FACING_VECTORS, oppositeFacing, turnSteps, turnToward, type Steps } from './turns';
 
 const PITCH = 200;
 /** 이보다 먼 자리는 가리킨 곳이 아니다 */
@@ -20,7 +20,7 @@ const MOST_TRIES = 24;
 
 export interface Hand {
   part: string;
-  shape: BrickShape;
+  shape: ConnectorShape;
   isGround: boolean;
   color: string;
   face: PartFace;
@@ -120,6 +120,14 @@ function spotOnGround(world: BuildWorld, hand: Hand, { point }: Target): Spot {
   const snap = (axis: 0 | 2) => Math.round((point[axis] - (high[axis] - low[axis]) / 2) / PITCH) * PITCH - low[axis];
   const draft: BrickDraft = { part: hand.part, color: hand.color, at: [snap(0), -low[1], snap(2)], turn };
   return { draft, fits: world.canPlace(solidOf(draft, hand.shape, true)) };
+}
+
+/** 빈 덩어리 장면의 첫 브릭. 든 면이 아래를 보게 해서 격자 위 8mm 칸에 맞춘다 */
+export function spotOnGrid(hand: Hand, point: Steps): Spot {
+  const turn = turnToward(hand.face.facing, FACING_DOWN, hand.spin);
+  const { low, high } = turnBox(hand.shape.bounds, turn);
+  const snap = (axis: 0 | 2) => Math.round((point[axis] - (high[axis] - low[axis]) / 2) / PITCH) * PITCH - low[axis];
+  return { draft: { part: hand.part, color: hand.color, at: [snap(0), -low[1], snap(2)], turn }, fits: true };
 }
 
 /**

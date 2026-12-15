@@ -15,13 +15,13 @@ const STEPS: Record<'left' | 'right' | 'forward' | 'back', readonly [number, num
 };
 
 /** 키보드로 고르는 자리. 화살표는 보고 있는 쪽을 기준으로 움직인다 */
-export function createKeyboardCursor(world: BuildWorld) {
+export function createKeyboardCursor(worldOf: () => BuildWorld) {
   let column: [number, number] = [STUD_OFFSET, STUD_OFFSET];
   let level = Infinity;
 
   /** 그 칸에서 위를 보는 스터드의 높이들. 낮은 것부터 */
   const heightsAt = ([x, z]: readonly [number, number]) => {
-    const near = world.near({ low: [x - PITCH, -Infinity, z - PITCH], high: [x + PITCH, Infinity, z + PITCH] });
+    const near = worldOf().near({ low: [x - PITCH, -Infinity, z - PITCH], high: [x + PITCH, Infinity, z + PITCH] });
     const heights = near.flatMap(({ studs }) =>
       studs.filter(({ at, facing }) => facing === FACING_UP && at[0] === x && at[2] === z).map(({ at }) => at[1]),
     );
@@ -29,10 +29,14 @@ export function createKeyboardCursor(world: BuildWorld) {
   };
 
   const edges = () => {
-    const grounds = [...world.solids.values()].filter(({ isGround }) => isGround);
+    const solids = [...worldOf().solids.values()];
+    const grounds = solids.filter(({ isGround }) => isGround);
+    // 덩어리 장면에는 바닥판이 없다. 놓인 브릭 전체를 기준으로 센다
+    const edgeOf = grounds.length > 0 ? grounds : solids;
+    if (edgeOf.length === 0) return { left: 0, front: 0 };
     return {
-      left: Math.min(...grounds.map(({ bounds }) => bounds.low[0])),
-      front: Math.max(...grounds.map(({ bounds }) => bounds.high[2])),
+      left: Math.min(...edgeOf.map(({ bounds }) => bounds.low[0])),
+      front: Math.max(...edgeOf.map(({ bounds }) => bounds.high[2])),
     };
   };
 
