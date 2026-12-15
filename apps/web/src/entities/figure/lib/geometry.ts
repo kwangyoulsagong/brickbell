@@ -1,10 +1,10 @@
+import { FLOATS_PER_VERTEX, type Shape } from '@/shared/lib';
+
 /** 1 은 8mm 다. 위가 +y, 보는 사람 쪽이 +z */
 export type Vector = readonly [x: number, y: number, z: number];
 type ProfilePoint = readonly [a: number, b: number];
 
-/** 점마다 위치 셋과 방향 셋. 점 세 개가 면 하나다 */
-export type Shape = Float32Array<ArrayBuffer>;
-export const FLOATS_PER_VERTEX = 6;
+export { FLOATS_PER_VERTEX, type Shape };
 
 const FULL_TURN = Math.PI * 2;
 

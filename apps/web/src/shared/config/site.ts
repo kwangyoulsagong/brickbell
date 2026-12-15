@@ -6,3 +6,6 @@ export const PHOTO_REMOVAL_URL = `https://github.com/kwangyoulsagong/brickbell/i
 
 /** 헤더와 첫 화면, 피겨 화면이 같이 쓰는 주소. "미니피겨"를 넣지 않는다 — legal.md §3 */
 export const FIGURE_PATH = '/figure';
+
+/** 헤더와 브릭 쌓기 화면이 같이 쓰는 주소 */
+export const BUILD_PATH = '/build';

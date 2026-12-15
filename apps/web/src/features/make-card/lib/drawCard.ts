@@ -13,6 +13,7 @@ import {
   type DesignState,
   type PartSlot,
 } from '@/entities/figure';
+import { loadImage, tintImage } from '@/shared/lib';
 
 interface CardContent {
   design: DesignState;
@@ -76,30 +77,6 @@ function write(context: Context, text: string, x: number, y: number, style: Text
   context.fillText(text, x, y, maxWidth);
 }
 
-function loadImage(source: string): Promise<HTMLImageElement> {
-  const image = new Image();
-  image.fetchPriority = 'high';
-  image.src = source;
-  return image.decode().then(() => image);
-}
-
-/** 밝기만 있는 작은 그림에 고른 색을 입힌다 */
-function tint(image: HTMLImageElement, color: string): HTMLCanvasElement {
-  const canvas = Object.assign(document.createElement('canvas'), {
-    width: image.naturalWidth,
-    height: image.naturalHeight,
-  });
-  const context = canvas.getContext('2d');
-  if (!context) return canvas;
-  context.drawImage(image, 0, 0);
-  context.globalCompositeOperation = 'multiply';
-  context.fillStyle = color;
-  context.fillRect(0, 0, canvas.width, canvas.height);
-  context.globalCompositeOperation = 'destination-in';
-  context.drawImage(image, 0, 0);
-  return canvas;
-}
-
 function drawSteps(context: Context, { operations }: DesignState) {
   const steps = drawingSteps(operations);
   const columnWidth = CONTENT_WIDTH / steps.length;
@@ -156,7 +133,7 @@ async function partCell(context: Context, { picks }: DesignState, slot: PartSlot
   const color = picks.colors[part.kind];
   const label = SLOT_LABELS[slot];
   if (!part.thumbnail) return [{ label, value: part.name, draw: dot(context, color) }];
-  const picture = tint(await loadImage(part.thumbnail), color);
+  const picture = tintImage(await loadImage(part.thumbnail), color);
   return [
     {
       label,

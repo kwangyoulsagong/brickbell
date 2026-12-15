@@ -1,5 +1,5 @@
 import { createCamera } from './camera';
-import { toRgb } from './figureRenderer';
+import { toRgb } from '@/shared/lib';
 import type { Piece } from './figureShape';
 import { FLOATS_PER_VERTEX, rotation, type Vector } from './geometry';
 import { PAD_WIDTH } from './torsoDrawing';

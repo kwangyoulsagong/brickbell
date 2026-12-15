@@ -1,4 +1,5 @@
-import type { Bar, Point, Triangle } from './ldraw.ts';
+import type { Bar, Point, Triangle } from '../ldraw/ldraw.ts';
+import { toScreenAxes, turnPoint } from '../ldraw/turn.ts';
 
 /** 사람이 정한 쥐는 자리. at 은 LDraw 좌표, turn 은 도 단위로 x · y · z 순서로 돌린다 */
 export interface Grip {
@@ -10,7 +11,6 @@ export interface Grip {
 const LONGEST_BELOW_HAND = 46;
 /** 이보다 짧은 막대는 손가락이 걸리지 않는다 */
 const SHORTEST_BAR = 3;
-const DEGREE = Math.PI / 180;
 
 const subtract = (a: Point, b: Point): Point => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const dot = (a: Point, b: Point) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -19,20 +19,6 @@ const along = (origin: Point, direction: Point, distance: number): Point => [
   origin[1] + direction[1] * distance,
   origin[2] + direction[2] * distance,
 ];
-
-/** LDraw 는 아래가 +y, 앞이 -z 다. 화면은 위가 +y, 앞이 +z 다 */
-export const toScreenAxes = ([x, y, z]: Point): Point => [x, -y, -z];
-
-export function turnPoint([x, y, z]: Point, [turnX, turnY, turnZ]: Point): Point {
-  const spin = (a: number, b: number, degree: number): [number, number] => {
-    const [cosine, sine] = [Math.cos(degree * DEGREE), Math.sin(degree * DEGREE)];
-    return [a * cosine - b * sine, a * sine + b * cosine];
-  };
-  const [y1, z1] = spin(y, z, turnX);
-  const [z2, x2] = spin(z1, x, turnY);
-  const [x3, y3] = spin(x2, y1, turnZ);
-  return [x3, y3, z2];
-}
 
 /** 막대가 위를 보게 세우는 각도. 축에 나란한 막대만 있어서 한 번만 돌리면 된다 */
 function standUp([x, y, z]: Point): Point {

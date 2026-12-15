@@ -11,7 +11,8 @@
     "lint": "eslint .",
     "typecheck": "relay-compiler --validate && next typegen && tsc",
     "test": "vitest run",
-    "figure:parts": "node scripts/figure-parts/build.ts"
+    "figure:parts": "node scripts/figure-parts/build.ts",
+    "brick:parts": "node scripts/brick-parts/build.ts"
   },
   "dependencies": {
     "design-system": "workspace:*",

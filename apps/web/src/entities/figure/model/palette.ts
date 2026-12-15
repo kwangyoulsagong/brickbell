@@ -1,10 +1,7 @@
-export interface PaletteColor {
-  name: string;
-  value: string;
-}
+import type { SwatchColor } from '@/shared/ui';
 
 /** 그리기와 부품이 같이 쓰는 열두 색. 화면 색이 아니라 피겨의 색이라 토큰으로 두지 않는다 */
-export const FIGURE_COLORS: readonly PaletteColor[] = [
+export const FIGURE_COLORS: readonly SwatchColor[] = [
   { name: '검정', value: '#1b2a34' },
   { name: '흰색', value: '#f4f4f4' },
   { name: '파랑', value: '#1e5aa8' },
@@ -19,7 +16,7 @@ export const FIGURE_COLORS: readonly PaletteColor[] = [
   { name: '회색', value: '#969696' },
 ];
 
-export const SKIN_COLORS: readonly PaletteColor[] = [
+export const SKIN_COLORS: readonly SwatchColor[] = [
   { name: '노랑', value: '#f7c815' },
   { name: '살구', value: '#f2c193' },
   { name: '갈색', value: '#8a5a36' },

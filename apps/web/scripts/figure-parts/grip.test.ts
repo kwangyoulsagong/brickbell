@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { findGrip, placeInHand } from './grip.ts';
-import type { Point, Triangle } from './ldraw.ts';
+import type { Point, Triangle } from '../ldraw/ldraw.ts';
 
 const line = (from: Point, to: Point): Triangle[] => [[from, to, to]];
 const round = (point: Point) => point.map((value) => Math.round(value) + 0);

@@ -1,7 +1,7 @@
 'use client';
 
 import {
-  ColorSwatches,
+  FIGURE_COLORS,
   FIGURE_PARTS,
   SLOT_OF_KIND,
   type DesignStore,
@@ -9,6 +9,7 @@ import {
   type HandheldGroup,
   type PartKind,
 } from '@/entities/figure';
+import { ColorSwatches } from '@/shared/ui';
 import { PartGrid } from './PartGrid';
 
 interface PartPickerProps {
@@ -26,6 +27,7 @@ export function PartPicker({ store, picks, kind, group, label }: PartPickerProps
     <div className="flex flex-col gap-3 md:min-h-0 md:flex-1">
       {/* 목록이 길어서 색을 아래에 두면 닿지 않는다 */}
       <ColorSwatches
+        colors={FIGURE_COLORS}
         label={`${label} 색`}
         value={picks.colors[kind]}
         onChange={(color) => store.paintKind(kind, color)}

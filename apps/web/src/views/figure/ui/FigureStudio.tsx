@@ -13,9 +13,9 @@ import {
 } from '@/entities/figure';
 import { TorsoEditor } from '@/features/draw-torso';
 import { CardDialog, drawCard } from '@/features/make-card';
+import { useUndoKeys } from '@/shared/lib';
 import { IconButton, PageTitle } from '@/shared/ui';
 import { readTab, STUDIO_TABS, tabForArea, type StudioTab } from '../model/studioTabs';
-import { useUndoKeys } from '../lib/useUndoKeys';
 import { PANEL_ID, StudioTabs } from './StudioTabs';
 import { TabPanel } from './TabPanel';
 

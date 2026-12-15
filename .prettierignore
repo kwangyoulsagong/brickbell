@@ -7,6 +7,11 @@ requirements/
 # 생성물
 apps/web/src/entities/figure/model/parts.json
 apps/web/scripts/figure-parts/list.json
+apps/web/src/entities/brick/model/parts.json
+apps/web/src/entities/brick/model/themes.json
+apps/web/scripts/brick-parts/list.json
+apps/web/scripts/brick-parts/excluded.json
+apps/web/public/brick/
 pnpm-lock.yaml
 __generated__/
 *.graphql

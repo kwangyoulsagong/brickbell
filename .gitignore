@@ -11,6 +11,8 @@ node_modules/
 .turbo/
 dist/
 build/
+# 브릭 쌓기 화면의 주소다. 빌드 결과가 아니다
+!apps/web/app/build/
 storybook-static/
 coverage/
 *.tsbuildinfo
