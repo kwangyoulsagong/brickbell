@@ -1,7 +1,12 @@
+export { ChoiceChip } from './ChoiceChip';
+export { ColorSwatches, type SwatchColor } from './ColorSwatches';
 export { Icon, type IconName } from './Icon';
 export { IconButton } from './IconButton';
 export { LoadError } from './LoadError';
 export { PageTitle } from './PageTitle';
+export { PartCredit } from './PartCredit';
 export { PhotoNotice } from './PhotoNotice';
 export { SourceNotice } from './SourceNotice';
+export { Tile } from './Tile';
+export { Tint } from './Tint';
 export { TrademarkNotice } from './TrademarkNotice';

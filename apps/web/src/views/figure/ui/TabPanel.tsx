@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { ChoiceChip, findPart, type DesignStore, type FigurePicks } from '@/entities/figure';
+import { findPart, type DesignStore, type FigurePicks } from '@/entities/figure';
 import { BodyPicker, PartPicker } from '@/features/pick-parts';
+import { ChoiceChip } from '@/shared/ui';
 import { STUDIO_TABS, type StudioSection, type StudioTab } from '../model/studioTabs';
 
 interface TabPanelProps {

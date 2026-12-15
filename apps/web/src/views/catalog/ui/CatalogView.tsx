@@ -2,13 +2,11 @@
 
 import { chipVariants } from 'design-system';
 import { useState } from 'react';
-import { ThemeTile } from '@/entities/theme';
+import { findThemes, THEME_GROUPS, ThemeTile } from '@/entities/theme';
 import { useServerQuery, type ServerQuery } from '@/shared/api/relay';
 import { PageTitle, SourceNotice } from '@/shared/ui';
 import type { CatalogViewQuery } from '../api/__generated__/CatalogViewQuery.graphql';
 import { catalogViewQuery } from '../api/CatalogViewQuery';
-import { findThemes } from '../lib/findThemes';
-import { THEME_GROUPS } from '../lib/themeGroups';
 
 export function CatalogView({ serverQuery }: { serverQuery: ServerQuery<CatalogViewQuery> }) {
   const { themes } = useServerQuery(catalogViewQuery, serverQuery);

@@ -1,7 +1,7 @@
 'use client';
 
-import { ColorSwatches, FacePicture, FACES, SKIN_COLORS, type DesignStore, type FigurePicks } from '@/entities/figure';
-import { Tile } from './Tile';
+import { FacePicture, FACES, SKIN_COLORS, type DesignStore, type FigurePicks } from '@/entities/figure';
+import { ColorSwatches, Tile } from '@/shared/ui';
 
 export function BodyPicker({ store, picks }: { store: DesignStore; picks: FigurePicks }) {
   return (

@@ -3,7 +3,6 @@
 import { cn } from 'design-system';
 import { useRef, useState } from 'react';
 import {
-  ColorSwatches,
   FIGURE_COLORS,
   PAD_WIDTH,
   PAPER_COLOR,
@@ -15,7 +14,7 @@ import {
   type StrokeOperation,
   type TorsoSheet,
 } from '@/entities/figure';
-import { Icon, IconButton } from '@/shared/ui';
+import { ColorSwatches, Icon, IconButton } from '@/shared/ui';
 import { DEFAULT_BRUSH_WIDTH, DRAWING_TOOLS, TOOL_LABELS, type DrawingTool } from '../model/tools';
 import { BrushOptions, StickerOptions, TOOL_HINTS, WordOptions } from './ToolOptions';
 import { TorsoPad } from './TorsoPad';
@@ -119,6 +118,7 @@ export function TorsoEditor({ store, sheet, operations, onMessage }: TorsoEditor
           ) : null}
         </div>
         <ColorSwatches
+          colors={FIGURE_COLORS}
           label="그리는 색"
           value={tool === 'eraser' ? '' : color}
           onChange={(next) => {
