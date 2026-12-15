@@ -13,10 +13,9 @@ import {
   placeOfStep,
   type Box,
   type BuildStage,
-  type BuildWorld,
 } from '@/entities/brick';
 import { listSections, SECTION_TIP, SECTION_TIP_COUNT, StepBar } from '@/features/cut-steps';
-import { InstructionDialog } from '@/features/make-instructions';
+import { InstructionDialog, type InstructionSource } from '@/features/make-instructions';
 import { BrickPicker, readFilter, writeFilter, type BrickFilter } from '@/features/pick-bricks';
 import { BuildScene, HandButtons, MESSAGES } from '@/features/place-brick';
 import { addAssemblyScene, AssemblyActions, listSceneChips, SceneBar } from '@/features/switch-scene';
@@ -34,7 +33,7 @@ const GRID_BOUNDS: Box = { low: [-1600, 0, -1600], high: [1600, 240, 1600] };
 const keepStill = () => () => {};
 
 interface Opened {
-  world: BuildWorld;
+  source: InstructionSource;
   angle: { yaw: number; pitch: number };
 }
 
@@ -97,14 +96,14 @@ export function BuildStudio() {
   };
 
   const openInstructions = () => {
-    const world = workbench.flatWorld();
-    const hasBricks = [...world.solids.values()].some(({ isGround }) => !isGround);
+    const scenesOf = workbench.instructionScenes();
+    const hasBricks = [...scenesOf.worldOf(MAIN_SCENE).solids.values()].some(({ isGround }) => !isGround);
     if (!hasBricks) {
       setNotice(EMPTY_MESSAGE);
       return;
     }
     setNotice('');
-    setOpened({ world, angle: stageRef.current?.getAngle() ?? { yaw: 0.56, pitch: 0.56 } });
+    setOpened({ source: { scenes, ...scenesOf }, angle: stageRef.current?.getAngle() ?? { yaw: 0.56, pitch: 0.56 } });
   };
 
   const heldAssembly = state.held ? assemblyIdOf(state.held) : null;
@@ -155,7 +154,10 @@ export function BuildStudio() {
       <div className="mt-3 md:mt-5 md:grid md:h-[clamp(600px,calc(100dvh-220px),720px)] md:grid-cols-[minmax(0,640fr)_minmax(0,372fr)] md:gap-5">
         {/* 좁은 화면에서는 장면이 위에 붙어 있다. 목록을 내려도 쌓는 모습이 보인다 */}
         <div className="bg-default sticky top-0 z-10 pb-2 md:static md:contents md:pb-0">
-          <section aria-label="쌓는 곳" className="bg-surface-card flex flex-col rounded-xl md:h-full md:min-h-0 md:p-4">
+          <section
+            aria-label="쌓는 곳"
+            className="bg-surface-card flex flex-col rounded-xl md:h-full md:min-h-0 md:p-4"
+          >
             <SceneBar
               chips={listSceneChips(scenes)}
               sceneId={sceneId}
@@ -259,7 +261,7 @@ export function BuildStudio() {
         {state.announcement}
       </p>
       {opened ? (
-        <InstructionDialog world={opened.world} angle={opened.angle} onClose={() => setOpened(null)} />
+        <InstructionDialog source={opened.source} angle={opened.angle} onClose={() => setOpened(null)} />
       ) : null}
     </>
   );

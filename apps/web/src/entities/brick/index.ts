@@ -10,6 +10,8 @@ export {
   changeBrick,
   countBuild,
   countScene,
+  innerFirst,
+  stepCount,
   cutStep,
   deleteAssembly,
   findScene,
@@ -59,8 +61,17 @@ export {
   type ConnectorShape,
 } from './lib/brickFile';
 export { loadBrickShape, loadBrickShapes } from './lib/brickLibrary';
-export { countParts, listSteps, type PartCount } from './lib/buildSteps';
-export { createBuildStage, type BuildStage } from './lib/buildStage';
+export {
+  countParts,
+  findGroups,
+  groupOfStep,
+  indexGroups,
+  MOST_IN_STEP,
+  splitSteps,
+  type AutoStep,
+  type PartCount,
+} from './lib/buildSteps';
+export { createBuildStage, pictureProjector, type BuildStage, type Projector } from './lib/buildStage';
 export { createWorld, type BuildWorld, type Hit, type Ray, type Refusal, type WorldRules } from './lib/buildWorld';
 export { FLOOR_GRID, floorGridAt } from './lib/floorGrid';
 export { countRemoval, createSceneWorlds, isEmptyRemoval, type SceneWorlds, type Trial } from './lib/sceneWorlds';
@@ -69,5 +80,5 @@ export { facesOf, type PartFace } from './lib/faces';
 export { findSpot, spotOnGrid, type Hand, type Spot } from './lib/findSpot';
 export { START_PITCH, START_YAW } from './lib/orbit';
 export { solidOf, type Solid } from './lib/solid';
-export { composeTurns, FACING_UP, spinAround, turnFacing, type Steps } from './lib/turns';
+export { composeTurns, FACING_DOWN, FACING_UP, FACING_VECTORS, spinAround, turnFacing, type Steps } from './lib/turns';
 export { findClearAngle } from './lib/viewAngles';

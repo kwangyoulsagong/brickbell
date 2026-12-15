@@ -1,7 +1,7 @@
 import { assemblyIdOf, innerFirst, MAIN_SCENE, type Removal } from '../model/build';
 import { isBaseplate } from '../model/parts';
 import type { Brick, Scene, SceneBrick } from '../model/types';
-import { expandAssembly, isAssemblyShape, makeAssemblyShape, type AssemblyShape } from './assembly';
+import { makeAssemblyShape, type AssemblyShape } from './assembly';
 import type { BrickShape, ConnectorShape } from './brickFile';
 import { createWorld, type BuildWorld } from './buildWorld';
 import { solidOf } from './solid';
@@ -105,19 +105,6 @@ export function createSceneWorlds(parts: ReadonlyMap<string, BrickShape>, isClea
       }
       sync(previous);
       return { overlapping, hanging };
-    },
-    /** 설명서에 쓴다. 끼운 덩어리를 부품으로 펼친 본체의 월드다 */
-    flatten(): BuildWorld {
-      const flat = createWorld();
-      let key = 1;
-      for (const { brick, shape } of worldOf(MAIN_SCENE).solids.values()) {
-        const pieces = isAssemblyShape(shape) ? expandAssembly(brick, shape) : [brick];
-        for (const { part, color, at, turn } of pieces) {
-          const partShape = parts.get(part);
-          if (partShape) flat.add(solidOf({ key: key++, part, color, at, turn }, partShape, isBaseplate(part)));
-        }
-      }
-      return flat;
     },
   };
 }

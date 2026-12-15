@@ -1,6 +1,5 @@
-import { drawPages, loadPageFonts, PAGE, type DrawPicture, type PageProgress } from './drawPages';
+import { drawPages, loadPageFonts, PAGE, type PageProgress } from './drawPages';
 import { writePdf, type PdfPage } from './pdfFile';
-import type { Instructions } from '../model/instructions';
 
 const JPEG_QUALITY = 0.86;
 
@@ -23,24 +22,19 @@ function toJpeg(canvas: HTMLCanvasElement): Promise<PdfPage> {
 /** 한 장씩 그리면서 사이사이 쉰다. 100장을 만드는 동안 화면이 멈추지 않는다 */
 const rest = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 
+type PdfOptions = Omit<Parameters<typeof drawPages>[0], 'onPage'> & { onProgress: (progress: PageProgress) => void };
+
 /** 그만두면 null */
-export async function makePdf(
-  instructions: Instructions,
-  drawPicture: DrawPicture,
-  onProgress: (progress: PageProgress) => void,
-  isCancelled: () => boolean,
-): Promise<Blob | null> {
-  await loadPageFonts(instructions);
+export async function makePdf({ onProgress, ...options }: PdfOptions): Promise<Blob | null> {
+  await loadPageFonts(options.plan);
   const pages: PdfPage[] = [];
-  const isFinished = await drawPages(
-    instructions,
-    drawPicture,
-    async (page, progress) => {
+  const isFinished = await drawPages({
+    ...options,
+    onPage: async (page, progress) => {
       pages.push(await toJpeg(page));
       onProgress(progress);
       await rest();
     },
-    isCancelled,
-  );
+  });
   return isFinished ? writePdf(pages) : null;
 }

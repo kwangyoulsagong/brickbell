@@ -2,7 +2,8 @@ import type { Box } from './brickFile';
 import { createBrickRenderer, LAYER_NAMES, type DrawnBrick, type LayerName } from './brickRenderer';
 import type { Ray } from './buildWorld';
 import { createCamera, limitView, panView, START_PITCH, START_YAW, viewOf, type Camera, type View } from './orbit';
-import { FACING_VECTORS } from './turns';
+import { FACING_VECTORS, type Steps } from './turns';
+import { STEPS_PER_UNIT } from './brickFile';
 
 /** 화면이 아무리 선명해도 이보다 크게 그리지 않는다 */
 const LONGEST_SIDE = 1280;
@@ -26,6 +27,22 @@ function lightFrom(yaw: number): [number, number, number] {
  * 쌓은 것을 보여 주고 돌린다. 바뀐 것이 있을 때만 한 장 그린다.
  * 가만히 있거나, 탭이 가려졌거나, 화면 밖이면 아무 일도 하지 않는다.
  */
+/** 장면의 한 점이 그림의 어디에 오는지. 왼쪽 위가 0 이고 단위는 그림의 px 다 */
+export type Projector = (point: Steps) => [x: number, y: number];
+
+function projectorOf(camera: Camera, width: number, height: number): Projector {
+  return ([x, y, z]) => {
+    const [across, up] = camera.project([x / STEPS_PER_UNIT, y / STEPS_PER_UNIT, z / STEPS_PER_UNIT]);
+    return [((across + 1) / 2) * width, ((1 - up) / 2) * height];
+  };
+}
+
+/** takePicture 로 그린 그림에서 쓰는 Projector. 설명서의 화살표와 덩어리 윤곽을 그 위에 그린다 */
+export function pictureProjector(bounds: Box, angle: Pick<View, 'yaw' | 'pitch'>, width: number, height: number) {
+  const aspectRatio = width / height;
+  return projectorOf(createCamera(viewOf(bounds, aspectRatio, angle), aspectRatio), width, height);
+}
+
 export function createBuildStage(container: HTMLElement) {
   // 한 번 놓아준 그래픽 자리는 다시 쓸 수 없어서 캔버스를 매번 새로 만든다
   const canvas = document.createElement('canvas');
@@ -95,9 +112,11 @@ export function createBuildStage(container: HTMLElement) {
   canvas.addEventListener('webglcontextlost', handleContextLost);
   canvas.addEventListener('webglcontextrestored', handleContextRestored);
 
+  const lookListeners = new Set<() => void>();
   const look = (next: View) => {
     view = limitView(next);
     wake();
+    lookListeners.forEach((listener) => listener());
   };
 
   return {
@@ -123,6 +142,16 @@ export function createBuildStage(container: HTMLElement) {
       look(viewOf(bounds, aspect(), angle));
     },
     getAngle: (): Pick<View, 'yaw' | 'pitch'> => ({ yaw: view.yaw, pitch: view.pitch }),
+    /** 지금 보이는 그림에서 쓰는 Projector. 단위는 CSS px 다 */
+    projector(): Projector {
+      const { width, height } = size();
+      return projectorOf(camera(), width, height);
+    },
+    /** 보는 각도나 거리가 바뀔 때마다 부른다 */
+    onLook(listener: () => void): () => void {
+      lookListeners.add(listener);
+      return () => lookListeners.delete(listener);
+    },
     orbit(x: number, y: number) {
       look({ ...view, yaw: view.yaw - x * RADIANS_PER_PIXEL, pitch: view.pitch + y * RADIANS_PER_PIXEL });
     },
@@ -157,6 +186,7 @@ export function createBuildStage(container: HTMLElement) {
     },
     dispose() {
       isDisposed = true;
+      lookListeners.clear();
       cancelAnimationFrame(frame);
       resizeObserver.disconnect();
       observer.disconnect();
