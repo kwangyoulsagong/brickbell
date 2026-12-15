@@ -1,11 +1,11 @@
 import type { BrickDraft } from '../model/types';
-import type { Box, BrickShape, Socket, Stud } from './brickFile';
+import type { Box, ConnectorShape, Socket, Stud } from './brickFile';
 import { turnFacing, turnSteps, type Steps } from './turns';
 
 /** 자리와 방향까지 정해진 브릭. 모든 자리가 장면의 좌표다 */
 export interface Solid<Placed extends BrickDraft = BrickDraft> {
   brick: Placed;
-  shape: BrickShape;
+  shape: ConnectorShape;
   isGround: boolean;
   bounds: Box;
   body: readonly Box[];
@@ -24,7 +24,7 @@ export function turnBox({ low, high }: Box, turn: number): Box {
   };
 }
 
-export function solidOf<Placed extends BrickDraft>(brick: Placed, shape: BrickShape, isGround: boolean): Solid<Placed> {
+export function solidOf<Placed extends BrickDraft>(brick: Placed, shape: ConnectorShape, isGround: boolean): Solid<Placed> {
   const { at, turn } = brick;
   const place = (steps: Steps) => addSteps(turnSteps(turn, steps), at);
   const placeBox = (box: Box): Box => {

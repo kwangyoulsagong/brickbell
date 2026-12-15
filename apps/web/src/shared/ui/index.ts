@@ -3,6 +3,7 @@ export { ColorSwatches, type SwatchColor } from './ColorSwatches';
 export { Icon, type IconName } from './Icon';
 export { IconButton } from './IconButton';
 export { LoadError } from './LoadError';
+export { NameDialog } from './NameDialog';
 export { PageTitle } from './PageTitle';
 export { PartCredit } from './PartCredit';
 export { PhotoNotice } from './PhotoNotice';

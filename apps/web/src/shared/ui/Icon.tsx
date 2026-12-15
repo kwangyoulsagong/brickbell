@@ -20,6 +20,8 @@ const PATHS = {
   close: 'M6 6l12 12M18 6 6 18',
   aim: 'M12 5a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM12 2v3M12 19v3M2 12h3M19 12h3',
   restart: 'M4 4v5h5M5.500 15a7 7 0 1 0 1-7.500L4 9',
+  previous: 'M15 5 8 12l7 7',
+  next: 'm9 5 7 7-7 7',
 } as const;
 
 export type IconName = keyof typeof PATHS;

@@ -3,6 +3,7 @@ import {
   countParts,
   findClearAngle,
   findColor,
+  isPartShape,
   listSteps,
   type Box,
   type Brick,
@@ -63,7 +64,8 @@ export function drawStep(world: BuildWorld, step: InstructionStep): DrawnBrick[]
     !placed.has(other) || (findColor(world.solids.get(other)?.brick.color ?? '')?.isClear ?? false);
   return step.shown.flatMap(({ brick, shape, isGround }) => {
     const color = findColor(brick.color);
-    if (!color) return [];
+    // 설명서의 월드는 덩어리를 부품으로 펼친 것이라 모두 부품이다
+    if (!color || !isPartShape(shape)) return [];
     const rgb = toRgb(color.hex);
     const isFresh = fresh.has(brick.key);
     return {

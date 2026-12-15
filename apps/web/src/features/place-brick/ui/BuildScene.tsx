@@ -9,8 +9,10 @@ import type { Workbench } from '../model/workbench';
 interface BuildSceneProps {
   workbench: Workbench;
   onReady: (stage: BuildStage | null) => void;
-  /** 처음 열 때 이만큼이 다 보이게 물러난다 */
+  /** 처음 열 때와 장면을 바꿀 때 이만큼이 다 보이게 물러난다 */
   bounds: Box | null;
+  /** 이 값이 바뀌면 다시 물러난다. 지금 장면의 번호다 */
+  fitKey: number;
 }
 
 /** 손가락은 가만히 눌러도 조금 움직인다 */
@@ -44,12 +46,12 @@ const ORBIT_KEYS: Record<string, readonly [number, number]> = {
   ArrowDown: [0, 1],
 };
 
-export function BuildScene({ workbench, onReady, bounds }: BuildSceneProps) {
+export function BuildScene({ workbench, onReady, bounds, fitKey }: BuildSceneProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [stage, setStage] = useState<BuildStage | null>(null);
   const pressesRef = useRef(new Map<number, Press>());
   const pinchRef = useRef<{ distance: number; x: number; y: number } | null>(null);
-  const hasFittedRef = useRef(false);
+  const fittedKeyRef = useRef<number | null>(null);
   /** 두 손가락을 댄 동작은 손가락을 모두 뗄 때까지 놓기가 아니다 */
   const wasPinchingRef = useRef(false);
 
@@ -66,10 +68,10 @@ export function BuildScene({ workbench, onReady, bounds }: BuildSceneProps) {
   }, [workbench, onReady]);
 
   useEffect(() => {
-    if (!stage || !bounds || hasFittedRef.current) return;
-    hasFittedRef.current = true;
+    if (!stage || !bounds || fittedKeyRef.current === fitKey) return;
+    fittedKeyRef.current = fitKey;
     stage.fit(bounds);
-  }, [stage, bounds]);
+  }, [stage, bounds, fitKey]);
 
   const presses = pressesRef.current;
   const isHolding = () => workbench.getState().held !== null;

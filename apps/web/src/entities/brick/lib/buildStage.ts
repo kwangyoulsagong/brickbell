@@ -1,5 +1,5 @@
 import type { Box } from './brickFile';
-import { createBrickRenderer, type DrawnBrick, type LayerName } from './brickRenderer';
+import { createBrickRenderer, LAYER_NAMES, type DrawnBrick, type LayerName } from './brickRenderer';
 import type { Ray } from './buildWorld';
 import { createCamera, limitView, panView, START_PITCH, START_YAW, viewOf, type Camera, type View } from './orbit';
 import { FACING_VECTORS } from './turns';
@@ -34,7 +34,7 @@ export function createBuildStage(container: HTMLElement) {
   let renderer = createBrickRenderer(canvas);
   const isCalm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  const layers: Record<LayerName, readonly DrawnBrick[]> = { still: [], live: [] };
+  const layers: Record<LayerName, readonly DrawnBrick[]> = { back: [], still: [], live: [] };
   let view: View = { yaw: START_YAW, pitch: START_PITCH, distance: 40, target: [0, 0, 0] };
   let drop: { start: number; facing: number; onLanded: () => void } | null = null;
   let frame = 0;
@@ -89,8 +89,7 @@ export function createBuildStage(container: HTMLElement) {
   const handleContextLost = (event: Event) => event.preventDefault();
   const handleContextRestored = () => {
     renderer = createBrickRenderer(canvas);
-    renderer?.setLayer('still', layers.still);
-    renderer?.setLayer('live', layers.live);
+    for (const name of LAYER_NAMES) renderer?.setLayer(name, layers[name]);
     wake();
   };
   canvas.addEventListener('webglcontextlost', handleContextLost);

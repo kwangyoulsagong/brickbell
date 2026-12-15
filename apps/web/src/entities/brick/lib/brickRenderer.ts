@@ -18,10 +18,18 @@ export interface DrawnBrick {
   coveredStuds: ReadonlySet<number>;
   /** 진한 윤곽. 고른 브릭, 들고 있는 브릭, 이번 단계에 새로 놓는 브릭에 쓴다 */
   outline?: Rgb;
+  /** 스터드와 모서리 선 없이 면만 그린다. 지금 섹션이 아닌 브릭이다. 면이 절반 아래로 준다 */
+  isPlain?: boolean;
+  /** 면 없이 모서리 선만 제 색으로 그린다. 덩어리 장면의 바닥 격자다 */
+  isWire?: boolean;
 }
 
-/** still 은 놓인 브릭, live 는 손에 든 것과 방금 놓은 것이다. live 만 자주 바뀐다 */
-export type LayerName = 'still' | 'live';
+/**
+ * back 은 지금 섹션이 아닌 브릭과 바닥 격자, still 은 지금 섹션에 놓인 브릭, live 는 손에 든 것과 방금 놓은 것이다.
+ * 브릭을 하나 놓을 때 back 은 다시 올리지 않는다
+ */
+export type LayerName = 'back' | 'still' | 'live';
+export const LAYER_NAMES: readonly LayerName[] = ['back', 'still', 'live'];
 
 const INSTANCE_INPUTS = `
 in vec3 offset;
@@ -116,7 +124,7 @@ interface Batch {
   kind: BatchKind;
 }
 
-type BatchKind = 'solid' | 'clear' | 'outline';
+type BatchKind = 'solid' | 'clear' | 'plainSolid' | 'plainClear' | 'outline' | 'wire';
 type MeshSource = { mesh: Shape; edges: Float32Array<ArrayBuffer> };
 
 const SOLID_STUD = createStud(false);
@@ -138,10 +146,16 @@ function gather(bricks: readonly DrawnBrick[]): Map<BatchKind, Map<MeshSource, n
     sources.set(source, values);
     values.push(at[0] / STEPS_PER_UNIT, at[1] / STEPS_PER_UNIT, at[2] / STEPS_PER_UNIT, turn, ...color);
   };
-  for (const { shape, at, turn, rgb, opacity, coveredStuds, outline } of bricks) {
-    const kind = opacity < 1 ? 'clear' : 'solid';
+  for (const { shape, at, turn, rgb, opacity, coveredStuds, outline, isPlain, isWire } of bricks) {
+    if (isWire) {
+      add('wire', shape, at, turn, [...rgb, opacity]);
+      continue;
+    }
+    const isClear = opacity < 1;
+    const kind = isPlain ? (isClear ? 'plainClear' : 'plainSolid') : isClear ? 'clear' : 'solid';
     add(kind, shape, at, turn, [...rgb, opacity]);
     if (outline) add('outline', shape, at, turn, [...outline, 1]);
+    if (isPlain) continue;
     shape.studs.forEach((stud, index) => {
       if (!stud.isShared || coveredStuds.has(index)) return;
       const turned = turnSteps(turn, stud.at);
@@ -175,7 +189,7 @@ export function createBrickRenderer(canvas: HTMLCanvasElement) {
   }
 
   const geometries = new Map<MeshSource, Geometry>();
-  const layers: Record<LayerName, Batch[]> = { still: [], live: [] };
+  const layers: Record<LayerName, Batch[]> = { back: [], still: [], live: [] };
 
   const upload = (values: Float32Array<ArrayBuffer>): WebGLBuffer => {
     const buffer = gl.createBuffer();
@@ -244,7 +258,7 @@ export function createBrickRenderer(canvas: HTMLCanvasElement) {
   };
   /** 더 쓰지 않는 모양의 그래픽 메모리는 바로 놓아준다 */
   const releaseUnusedGeometries = () => {
-    const used = new Set([...layers.still, ...layers.live].map(({ geometry }) => geometry));
+    const used = new Set(LAYER_NAMES.flatMap((name) => layers[name]).map(({ geometry }) => geometry));
     for (const [source, geometry] of geometries) {
       if (used.has(geometry)) continue;
       gl.deleteBuffer(geometry.fill);
@@ -259,7 +273,7 @@ export function createBrickRenderer(canvas: HTMLCanvasElement) {
     draw: (batch: Batch) => void,
     program: WebGLProgram,
   ) => {
-    for (const name of ['still', 'live'] as const) {
+    for (const name of LAYER_NAMES) {
       gl.uniform3fv(gl.getUniformLocation(program, 'shift'), name === 'live' ? shift : [0, 0, 0]);
       for (const batch of layers[name]) if (kinds.includes(batch.kind)) draw(batch);
     }
@@ -316,14 +330,14 @@ export function createBrickRenderer(canvas: HTMLCanvasElement) {
 
       gl.enable(gl.POLYGON_OFFSET_FILL);
       gl.disable(gl.BLEND);
-      eachBatch(['solid'], shift, fill, fillProgram);
+      eachBatch(['solid', 'plainSolid'], shift, fill, fillProgram);
 
       // 투명한 브릭은 가장 가까운 면만 남긴다. 순서대로 줄 세우지 않아도 속의 면이 비치지 않는다
       gl.colorMask(false, false, false, false);
-      eachBatch(['clear'], shift, fill, fillProgram);
+      eachBatch(['clear', 'plainClear'], shift, fill, fillProgram);
       gl.colorMask(true, true, true, true);
       gl.enable(gl.BLEND);
-      eachBatch(['clear'], shift, fill, fillProgram);
+      eachBatch(['clear', 'plainClear'], shift, fill, fillProgram);
       gl.disable(gl.POLYGON_OFFSET_FILL);
 
       gl.useProgram(lineProgram);
@@ -333,6 +347,7 @@ export function createBrickRenderer(canvas: HTMLCanvasElement) {
       gl.uniform1f(isOutline, 0);
       eachBatch(['solid', 'clear'], shift, line, lineProgram);
       gl.uniform1f(isOutline, 1);
+      eachBatch(['wire'], shift, line, lineProgram);
       for (const [x, y] of OUTLINE_NUDGES) {
         gl.uniform2f(nudge, (x * 2 * OUTLINE_RADIUS * canvas.height) / canvas.width, y * 2 * OUTLINE_RADIUS);
         eachBatch(['outline'], shift, line, lineProgram);

@@ -33,16 +33,23 @@ export interface Box {
   high: Steps;
 }
 
-export interface BrickShape {
-  mesh: Shape;
-  /** 모서리 선의 두 끝 */
-  edges: Float32Array<ArrayBuffer>;
+/** 맞물리는 데 필요한 것만. 부품 하나일 수도, 덩어리 한 벌일 수도 있다 */
+export interface ConnectorShape {
   studs: readonly Stud[];
   sockets: readonly Socket[];
   /** 다른 브릭이 들어올 수 없는 곳 */
   body: readonly Box[];
   bounds: Box;
 }
+
+export interface BrickShape extends ConnectorShape {
+  mesh: Shape;
+  /** 모서리 선의 두 끝 */
+  edges: Float32Array<ArrayBuffer>;
+}
+
+/** 그릴 수 있는 부품 하나의 모양인지. 덩어리 한 벌은 그릴 모양이 없다 */
+export const isPartShape = (shape: ConnectorShape): shape is BrickShape => 'mesh' in shape;
 
 interface Header {
   points: number;
