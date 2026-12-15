@@ -78,7 +78,9 @@ export function makeAssemblyShape(world: BuildWorld, isClear: (color: string) =>
     });
   }
 
-  const sockets: Socket[] = solids.flatMap(({ sockets: own }) => own.filter(({ facing, at }) => !filled.has(spotKey(facing, at))));
+  const sockets: Socket[] = solids.flatMap(({ sockets: own }) =>
+    own.filter(({ facing, at }) => !filled.has(spotKey(facing, at))),
+  );
   const body: Box[] = solids.flatMap(({ body: own }) => own);
   return { pieces, studs, studOwners, sockets, body, bounds: boundsOfBoxes(body) };
 }

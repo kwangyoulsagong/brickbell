@@ -142,13 +142,4 @@ describe('장면 여럿', () => {
 
     expect(worlds.trial(after, before, 1).overlapping.get(0)).toHaveLength(1);
   });
-
-  it('설명서에는 끼운 덩어리를 부품으로 펼쳐 넣는다', () => {
-    const worlds = createSceneWorlds(parts, isClear);
-    worlds.sync(before);
-
-    const parts2 = [...worlds.flatten().solids.values()].map(({ brick: placed }) => placed.part).sort();
-
-    expect(parts2).toEqual([BRICK_2X4, BRICK_2X4, BRICK_1X1, BASEPLATE].sort());
-  });
 });

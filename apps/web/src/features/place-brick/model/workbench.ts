@@ -142,7 +142,15 @@ export function createWorkbench(store: BuildStore, paint: () => Paint) {
     ];
     if (!world.hasFloor) {
       const grid = toRgb(paint().grid);
-      drawn.push({ shape: FLOOR_GRID, at: floorGridAt(anchorBounds), turn: 0, rgb: grid, opacity: 1, coveredStuds: NO_STUDS, isWire: true });
+      drawn.push({
+        shape: FLOOR_GRID,
+        at: floorGridAt(anchorBounds),
+        turn: 0,
+        rgb: grid,
+        opacity: 1,
+        coveredStuds: NO_STUDS,
+        isWire: true,
+      });
     }
     painter?.show('back', drawn);
   };
@@ -368,12 +376,16 @@ export function createWorkbench(store: BuildStore, paint: () => Paint) {
   let opening: Promise<void> | null = null;
   const openSaved = async () => {
     const { scenes } = store.getState();
-    const ids = scenes.flatMap(({ bricks }) => bricks.flatMap(({ part }) => (assemblyIdOf(part) === null ? [part] : [])));
+    const ids = scenes.flatMap(({ bricks }) =>
+      bricks.flatMap(({ part }) => (assemblyIdOf(part) === null ? [part] : [])),
+    );
     const { shapes: loaded, failed } = await loadBrickShapes(ids);
     loaded.forEach((shape, id) => parts.set(id, shape));
     const { rejected } = worlds.sync(scenes);
     const hanging = new Map(scenes.map(({ id }) => [id, worlds.world(id).unsupported()]));
-    const removal: Removal = new Map(scenes.map(({ id }) => [id, [...(rejected.get(id) ?? []), ...(hanging.get(id) ?? [])]]));
+    const removal: Removal = new Map(
+      scenes.map(({ id }) => [id, [...(rejected.get(id) ?? []), ...(hanging.get(id) ?? [])]]),
+    );
     if (failed.length > 0) {
       say(MESSAGES.savedPartsFailed);
       return;
@@ -398,8 +410,8 @@ export function createWorkbench(store: BuildStore, paint: () => Paint) {
     },
     /** 지금 장면의 월드. 처음 각도로 물러날 때 쓴다 */
     currentWorld: () => world,
-    /** 설명서에 쓴다. 끼운 덩어리를 부품으로 펼친 본체다 */
-    flatWorld: () => worlds.flatten(),
+    /** 설명서에 쓴다. 장면마다의 월드와 부품 모양을 그대로 빌려준다 */
+    instructionScenes: () => ({ worldOf: worlds.world, shapeOf: worlds.shapeOf }),
     /** 처음 열 때. 저장해 둔 부품을 받고, 이제 놓을 수 없는 것은 뺀다 */
     open() {
       // 개발 모드는 effect 를 두 번 부른다. 한 번만 연다

@@ -113,9 +113,12 @@ function walkCells(names: Iterable<string>, ray: Ray, visit: (cell: string, leav
   const stepOf = (axis: 0 | 2) => Math.sign(toward[axis]);
   const [stepX, stepZ] = [stepOf(0), stepOf(2)];
   const nextEdge = (axis: 0 | 2, cell: number, step: number) =>
-    step === 0 ? Infinity : (((step > 0 ? cell + 1 : cell) * CELL - from[axis]) / toward[axis]);
+    step === 0 ? Infinity : ((step > 0 ? cell + 1 : cell) * CELL - from[axis]) / toward[axis];
   let [edgeX, edgeZ] = [nextEdge(0, cellX, stepX), nextEdge(2, cellZ, stepZ)];
-  const [deltaX, deltaZ] = [stepX === 0 ? Infinity : CELL / Math.abs(toward[0]), stepZ === 0 ? Infinity : CELL / Math.abs(toward[2])];
+  const [deltaX, deltaZ] = [
+    stepX === 0 ? Infinity : CELL / Math.abs(toward[0]),
+    stepZ === 0 ? Infinity : CELL / Math.abs(toward[2]),
+  ];
   while (cellX >= lowX && cellX <= highX && cellZ >= lowZ && cellZ <= highZ) {
     const leaving = Math.min(edgeX, edgeZ, leave);
     if (visit(`${cellX},${cellZ}`, leaving)) return;

@@ -155,7 +155,12 @@ export function splitSection(scenes: readonly Scene[], sceneId: number, step: nu
     const moved = Math.max(1, steps - kept);
     const name = `${scene.sections.length + 1}부`;
     const sections = scene.sections.flatMap((known, index) =>
-      index === section ? [{ ...known, steps: kept }, { name, steps: moved }] : [known],
+      index === section
+        ? [
+            { ...known, steps: kept },
+            { name, steps: moved },
+          ]
+        : [known],
     );
     return { ...scene, sections };
   });

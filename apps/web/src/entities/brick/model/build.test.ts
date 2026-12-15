@@ -17,7 +17,14 @@ import {
 import type { Scene, SceneBrick } from './types';
 
 let nextKey = 1;
-const brick = (part = '3001', step = 0): SceneBrick => ({ key: nextKey++, part, color: '4', at: [0, 0, 0], turn: 0, step });
+const brick = (part = '3001', step = 0): SceneBrick => ({
+  key: nextKey++,
+  part,
+  color: '4',
+  at: [0, 0, 0],
+  turn: 0,
+  step,
+});
 const scene = (id: number, bricks: SceneBrick[], steps = 1): Scene => ({
   id,
   name: id === 0 ? '본체' : `덩어리 ${id}`,
