@@ -16,7 +16,7 @@ validated: 2026-12-15
 | 섹션마다 표지, 다음 장에 부품표 | `plan.ts` · `lib/drawPages.ts` | `plan.test.ts` "섹션마다 표지와 부품표가 단계 앞에 온다". PDF 1·2쪽 | ✅ |
 | 섹션 부품표 합 = 전체 브릭 수 | `plan.ts` | `plan.test.ts` 두 섹션 4 + 3 = 7 = 작품 전체. 화면 1부 13 + 2부 6 = 전체 19 | ✅ |
 | 섹션 하나 PDF 에 그 섹션의 덩어리가 있다 | `lib/drawPages.ts` | "브릭 설명서 - 2부.pdf" 5쪽, 3쪽에 벽의 단계 | ✅ |
-| 한 쪽에 서로 다른 것이 섞이지 않는다 | `drawPages.ts` `packSteps` | `layout.test.ts` "한 쪽에 두 단계까지 담고…". 2부 PDF 에서 다른 벽은 4쪽과 5쪽에 따로 | ✅ |
+| 한 쪽에 서로 다른 것이 섞이지 않고, 한 단계뿐인 곳끼리는 같이 담는다 | `drawPages.ts` `packSteps` | `layout.test.ts` "한 쪽에 두 단계까지 담고…", "본체에서 단계가 하나뿐인 곳끼리는…", "덩어리 단계는 하나뿐이어도…" | ✅ |
 | 닫았다 열면 새로고침 뒤에도 마지막 장 | `model/lastPage.ts` | 10 / 13 에서 닫고 새로고침 뒤 다시 열면 10 / 13 (PC · 모바일). `lastPage.test.ts` 3개 | ✅ |
 | 0.5초 두 번 깜빡, 움직임 줄이기면 윤곽만 | `ui/InstructionDialog.tsx` | 누르고 40ms 뒤 그 브릭이 사라진 화면. reduce 에서 다각형 3개, 1.1초 뒤 0개 | ✅ |
 

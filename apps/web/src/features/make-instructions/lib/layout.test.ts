@@ -3,11 +3,11 @@ import type { StepPage } from '../model/plan';
 import { calloutSide, packSteps } from './drawPages';
 import { arrowOf, convexHull } from './overlay';
 
-const step = (thing: string, section = 0): StepPage => ({
+const step = (thing: string, section = 0, assembly: StepPage['assembly'] = null): StepPage => ({
   kind: 'step',
   section,
   number: 1,
-  assembly: null,
+  assembly,
   thing,
   picture: { sceneId: 0, count: 1, freshFrom: 0 },
   callouts: [],
@@ -18,6 +18,19 @@ describe('packSteps', () => {
     const sheets = packSteps([step('a'), step('a'), step('a'), step('b'), step('c'), step('c')]);
 
     expect(sheets.map((sheet) => sheet.map(({ thing }) => thing).join(''))).toEqual(['aa', 'a', 'b', 'cc']);
+  });
+
+  it('본체에서 단계가 하나뿐인 곳끼리는 한 쪽에 같이 담는다', () => {
+    const sheets = packSteps([step('a'), step('b'), step('c'), step('d'), step('d')]);
+
+    expect(sheets.map((sheet) => sheet.map(({ thing }) => thing).join(''))).toEqual(['ab', 'c', 'dd']);
+  });
+
+  it('덩어리 단계는 하나뿐이어도 다른 것과 같은 쪽에 담지 않는다', () => {
+    const wall = { id: 2, name: '벽', count: 2 };
+    const sheets = packSteps([step('a2', 0, wall), step('b')]);
+
+    expect(sheets).toHaveLength(2);
   });
 
   it('섹션이 바뀌면 같은 것을 만들어도 새 쪽이다', () => {

@@ -238,13 +238,24 @@ function drawCallouts(context: Context, step: StepPage, rendered: RenderedPictur
   }
 }
 
-/** 단계를 쪽에 나눠 담는다. 두 칸까지 담고, 만드는 것이 바뀌면 새 쪽을 연다 */
+/**
+ * 단계를 쪽에 나눠 담는다. 두 칸까지 담고, 만드는 것이 바뀌면 새 쪽을 연다.
+ * 본체에서 단계가 하나뿐인 곳(벽 하나 끼우기)끼리는 한 쪽에 같이 담는다. 그렇지 않으면 쪽마다 반이 빈다
+ */
 export function packSteps(steps: readonly StepPage[]): StepPage[][] {
+  const stepsPerThing = new Map<string, number>();
+  for (const { section, thing } of steps) {
+    const key = `${section}|${thing}`;
+    stepsPerThing.set(key, (stepsPerThing.get(key) ?? 0) + 1);
+  }
+  const isLone = (step: StepPage) => step.assembly === null && stepsPerThing.get(`${step.section}|${step.thing}`) === 1;
   const sheets: StepPage[][] = [];
   for (const step of steps) {
     const sheet = sheets.at(-1);
-    const isSame = sheet && sheet.length < 2 && sheet[0]?.thing === step.thing && sheet[0]?.section === step.section;
-    if (sheet && isSame) sheet.push(step);
+    const first = sheet?.[0];
+    const isSameSection = first?.section === step.section;
+    const isSameThing = first?.thing === step.thing || (first !== undefined && isLone(first) && isLone(step));
+    if (sheet && sheet.length < 2 && isSameSection && isSameThing) sheet.push(step);
     else sheets.push([step]);
   }
   return sheets;
