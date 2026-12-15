@@ -9,9 +9,9 @@
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { findGrip, placeInHand, type Grip } from './grip.ts';
-import { LdrawLibrary, type LdrawPart, type Point, type Triangle } from './ldraw.ts';
-import { encodeMesh, indexMesh } from './meshFile.ts';
-import { drawThumbnail } from './thumbnail.ts';
+import { LdrawLibrary, type LdrawPart, type Point, type Triangle } from '../ldraw/ldraw.ts';
+import { encodeMesh, indexMesh } from '../ldraw/meshFile.ts';
+import { drawThumbnail } from '../ldraw/thumbnail.ts';
 
 interface ListedPart {
   id: string;

@@ -29,7 +29,7 @@
 | web 내부 | FSD 레이어 방향만 허용 — `fe-fsd.md` |
 | api 내부 | DDD 레이어 방향만 허용 — `server-ddd.md` |
 | design-system | 도메인을 모른다. GraphQL·Relay·Next 를 import 하지 않는다 |
-| 외부 데이터 | 모두 `infrastructure` 의 어댑터를 거친다. 크롤링 금지 — `legal.md`. 예외: 피겨 부품(LDraw)은 개발자가 받은 파일을 `apps/web/scripts/figure-parts` 로 바꿔 결과만 커밋한다. 서버가 쓰지 않는 그림 파일이다 |
+| 외부 데이터 | 모두 `infrastructure` 의 어댑터를 거친다. 크롤링 금지 — `legal.md`. 예외: 피겨와 브릭의 부품 모양(LDraw), 테마별 부품 목록(Rebrickable CSV)은 개발자가 받은 파일을 `apps/web/scripts` 의 명령으로 바꿔 결과만 커밋한다. 서버가 쓰지 않는 파일이다 |
 | 배치 | Celery 태스크는 application 유스케이스를 부르기만 한다. 태스크 안에 규칙을 쓰지 않는다 |
 
 ## bounded context (apps/api)
