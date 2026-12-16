@@ -46,6 +46,8 @@ export function ThemeListView({ serverQuery }: { serverQuery: ServerQuery<ThemeL
       </Link>
       <PageTitle>{theme.name} 세트</PageTitle>
       {isEmpty ? null : <PhotoNotice />}
+      {/* 목록이 이어서 늘어나도 출처가 밀려나지 않게 위에 둔다 — legal.md §2 */}
+      <SourceNotice className={isEmpty ? 'mt-2' : 'mt-1'} />
 
       {theme.subThemes.length > 0 ? (
         <SubThemeChips subThemes={theme.subThemes} selected={selected} linkTo={linkTo} />
@@ -86,12 +88,15 @@ export function ThemeListView({ serverQuery }: { serverQuery: ServerQuery<ThemeL
               ))}
             </SetGrid>
           ) : (
-            <ThemeSets key={`${sort}-${subTheme}`} theme={theme} themeSlug={theme.slug} />
+            <ThemeSets
+              key={`${sort}-${subTheme}`}
+              theme={theme}
+              themeSlug={theme.slug}
+              totalCount={shownSubTheme?.setCount ?? theme.setCount}
+            />
           )}
         </section>
       )}
-
-      <SourceNotice />
     </>
   );
 }
