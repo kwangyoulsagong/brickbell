@@ -6,6 +6,7 @@ import { usePaginationFragment } from 'react-relay';
 import { graphql } from 'relay-runtime';
 import { SetCard, SetCardSkeleton } from '@/entities/lego-set';
 import { hasErrorCode } from '@/shared/api/relay';
+import { useStartAtTop } from '../lib/useStartAtTop';
 import { useVisibleRows } from '../lib/useVisibleRows';
 import type { ThemeSets_theme$key } from './__generated__/ThemeSets_theme.graphql';
 import type { ThemeSetsPaginationQuery } from './__generated__/ThemeSetsPaginationQuery.graphql';
@@ -49,6 +50,8 @@ export function ThemeSets({ theme, themeSlug, totalCount }: ThemeSetsProps) {
     theme,
   );
   const edges = data.sets.edges;
+  // 목록 끝을 재기 전에 맨 위로 가야 되돌린 자리에서 다음 쪽을 부르지 않는다
+  useStartAtTop();
   const { listRef, columnCount, rowWindow, isNearEnd } = useVisibleRows(edges.length);
   const [hasFailed, setHasFailed] = useState(false);
   // 이어 읽을 위치를 서버가 못 읽었다. 다시 불러오면 처음부터 받는다
