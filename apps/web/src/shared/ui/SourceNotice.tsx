@@ -1,7 +1,9 @@
+import { cn } from 'design-system';
+
 /** 출처 표시는 CSV 를 쓰는 조건이다 — legal.md §2 */
-export function SourceNotice() {
+export function SourceNotice({ className = 'mt-8' }: { className?: string }) {
   return (
-    <p className="text-13 text-secondary mt-8">
+    <p className={cn('text-13 text-secondary leading-5', className)}>
       세트 데이터 출처:{' '}
       <a
         href="https://rebrickable.com"

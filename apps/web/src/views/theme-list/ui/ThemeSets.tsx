@@ -1,24 +1,29 @@
 'use client';
 
 import { Button } from 'design-system';
-import { useState } from 'react';
+import { useEffect, useEffectEvent, useState, useTransition } from 'react';
 import { usePaginationFragment } from 'react-relay';
 import { graphql } from 'relay-runtime';
-import { SetCard } from '@/entities/lego-set';
+import { SetCard, SetCardSkeleton } from '@/entities/lego-set';
+import { hasErrorCode } from '@/shared/api/relay';
+import { useVisibleRows } from '../lib/useVisibleRows';
 import type { ThemeSets_theme$key } from './__generated__/ThemeSets_theme.graphql';
 import type { ThemeSetsPaginationQuery } from './__generated__/ThemeSetsPaginationQuery.graphql';
 import { SetGrid } from './SetGrid';
 
 const PAGE_SIZE = 24;
 const FIRST_ROW_COUNT = 4;
+const SKELETON_KEYS = ['first', 'second', 'third', 'fourth'] as const;
 
 interface ThemeSetsProps {
   theme: ThemeSets_theme$key;
   themeSlug: string;
+  /** 고른 테마나 하위 테마의 전체 세트 수. 카드가 몇 번째인지 읽어 줄 때 쓴다 */
+  totalCount: number;
 }
 
-export function ThemeSets({ theme, themeSlug }: ThemeSetsProps) {
-  const { data, hasNext, isLoadingNext, loadNext } = usePaginationFragment<
+export function ThemeSets({ theme, themeSlug, totalCount }: ThemeSetsProps) {
+  const { data, hasNext, isLoadingNext, loadNext, refetch } = usePaginationFragment<
     ThemeSetsPaginationQuery,
     ThemeSets_theme$key
   >(
@@ -43,47 +48,89 @@ export function ThemeSets({ theme, themeSlug }: ThemeSetsProps) {
     `,
     theme,
   );
+  const edges = data.sets.edges;
+  const { listRef, columnCount, rowWindow, isNearEnd } = useVisibleRows(edges.length);
   const [hasFailed, setHasFailed] = useState(false);
-  const [announcement, setAnnouncement] = useState('');
-  const shownCount = data.sets.edges.length;
+  // 이어 읽을 위치를 서버가 못 읽었다. 다시 불러오면 처음부터 받는다
+  const [mustRestart, setMustRestart] = useState(false);
+  const [hasLoadedMore, setHasLoadedMore] = useState(false);
+  const [isRestarting, startRestart] = useTransition();
 
-  const loadMore = () => {
-    setHasFailed(false);
-    setAnnouncement('');
+  const loadMore = useEffectEvent(() => {
     loadNext(PAGE_SIZE, {
       onComplete: (error) => {
         setHasFailed(error !== null);
-        if (!error) setAnnouncement('세트를 더 불러왔어요');
+        setMustRestart(error !== null && hasErrorCode(error, 'INVALID_CURSOR'));
+        if (!error) setHasLoadedMore(true);
       },
+    });
+  });
+
+  // 실패한 뒤에는 버튼을 누를 때까지 다시 부르지 않는다. 스크롤마다 같은 실패를 되풀이하지 않는다
+  const canLoadMore = isNearEnd && hasNext && !isLoadingNext && !hasFailed && !isRestarting;
+  useEffect(() => {
+    if (canLoadMore) loadMore();
+  }, [canLoadMore]);
+
+  const retry = () => {
+    if (!mustRestart) {
+      setHasFailed(false);
+      return;
+    }
+    startRestart(() => {
+      refetch(
+        {},
+        {
+          fetchPolicy: 'network-only',
+          onComplete: (error) => {
+            if (error) return;
+            setHasFailed(false);
+            setMustRestart(false);
+            window.scrollTo({ top: 0 });
+          },
+        },
+      );
     });
   };
 
+  const firstIndex = rowWindow ? rowWindow.firstRow * columnCount : 0;
+  const shownEdges = rowWindow ? edges.slice(firstIndex, rowWindow.endRow * columnCount) : edges;
+
   return (
     <>
-      <SetGrid>
-        {data.sets.edges.map(({ node }, index) => (
-          <li key={node.id}>
-            <SetCard set={node} themeSlug={themeSlug} isFirstRow={index < FIRST_ROW_COUNT} />
-          </li>
-        ))}
+      <SetGrid
+        ref={listRef}
+        style={rowWindow ? { paddingTop: rowWindow.paddingTop, paddingBottom: rowWindow.paddingBottom } : undefined}
+      >
+        {shownEdges.map(({ node }, shownIndex) => {
+          const index = firstIndex + shownIndex;
+          return (
+            <li key={node.id} aria-setsize={totalCount} aria-posinset={index + 1}>
+              <SetCard set={node} themeSlug={themeSlug} isFirstRow={index < FIRST_ROW_COUNT} />
+            </li>
+          );
+        })}
       </SetGrid>
       <p role="status" className="sr-only">
-        {announcement ? `${announcement}. 지금 ${shownCount}개가 보여요` : ''}
+        {hasLoadedMore ? `세트를 더 불러왔어요. 지금 ${edges.length}개가 보여요` : ''}
       </p>
-      {hasNext ? (
+      {hasNext && !hasFailed ? (
+        // 받기 전부터 한 줄 자리를 차지한다. 다음 쪽이 들어와도 푸터가 들썩이지 않는다
+        <SetGrid aria-hidden="true" className="mt-3 md:mt-4">
+          {SKELETON_KEYS.map((key, index) => (
+            <li key={key} className={index >= 2 ? 'hidden md:block' : undefined}>
+              <SetCardSkeleton />
+            </li>
+          ))}
+        </SetGrid>
+      ) : null}
+      {hasNext && hasFailed ? (
         <div className="mt-8 flex flex-col items-center gap-3">
-          {hasFailed ? (
-            <p role="alert" className="text-14 text-feedback-error">
-              더 불러오지 못했어요. 다시 눌러 주세요
-            </p>
-          ) : null}
-          <Button
-            variant="secondary"
-            isLoading={isLoadingNext}
-            onClick={loadMore}
-            className="w-full md:w-auto md:min-w-40"
-          >
-            더 보기
+          <p role="alert" className="text-14 text-feedback-error">
+            더 불러오지 못했어요
+          </p>
+          <Button variant="secondary" isLoading={isRestarting} onClick={retry} className="w-full md:w-auto md:min-w-40">
+            다시 불러오기
           </Button>
         </div>
       ) : null}
